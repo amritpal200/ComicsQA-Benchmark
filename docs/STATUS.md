@@ -5,6 +5,13 @@ Last updated: 2026-11-05 (independent review of story/event expansion; 28 focuse
 Current decision: depth maps are excluded from the benchmark (checked manually; not good enough).
 Current stage: **Story/event category supply targets met; independent review identified checker/complexity and P11 integration gaps before final selection.** See [2026-11-05 review](notes/benchmark1000_independent_review_2026-11-05.md). S9 feasibility selection remains provisional; long-relational/sentence/free-generation targets and final human review remain separate. Earlier: **P11 CPU implementation complete; full pack preparation and MN5 pilot pending**. Ordered legacy/native paraphrase and P10 synthesis packs, exact page crops, independent pack checks, configurable processor/runtime preflight, resumable HTTP jobs and bounded independent response validation are implemented. User will fill MN5 checkpoint/served ID/endpoint/context settings later. No actual processor/model inference/server job has run. Full CPU preparation is user-run; human review remains after Qwen and automated validation.
 
+**Next session (agreed 2026-11-16; user paused for a few days):** 1) fix the gaps from the 2026-11-05 review:
+   - independent check of complexity labels;
+   - event checker requires closed coverage;
+   - tag event presence shortcut;
+   - story stores → P11/S9 bridge.
+2) X4: prompt fixes + uniqueness judge. 3) X2 incl. long relational. 4) X5. 5) S9 → S1 → S10. 6) human verification at the end.
+
 ## How to update this file (all agents)
 Two agents work in this repo at the same time; this file is the shared source of truth.
 - Re-read the file just before editing it; change only the lines you need (no full rewrites).
