@@ -108,3 +108,27 @@ the store settings, and `check-story` re-applies it.
 - **Old stores:** without the flag, behaviour is unchanged, and old stores re-check as before.
 - **Why:** v1 split every name into words, so "the" in ordinary text made "Lord of the Coast" display as "the". About
   440 items showed such words.
+
+## Complexity certificate and event coverage (story_complexity.1, 2026-11-30)
+
+Fixes for findings 1–3 of the 2026-11-05 review. All changes are in the checker, so existing stores are re-checked,
+not rebuilt.
+
+- **Complexity labels** (`story_check.RULES` / `certify`):
+  - Each family has one fixed rule: `operations` (lookups), `depth` (longest chain of dependent lookups) and `pages`
+    (taken from the item's own evidence lines, events and next page).
+  - `story_hops` must equal operations, and `necessary_pages` must equal pages (`complexity_hops`, `complexity_pages`).
+  - A label set to 99 is now rejected.
+  - `shared_character` also needs both pages to be necessary: each page alone must show at least 2 named characters
+    (`page_not_necessary`).
+- **Event actor choice:**
+  - "Not drawn on the event page" needs closed `char_boxes` and `names` coverage on that page (`coverage_open`).
+  - The event's character must be drawn there (`event_actor_not_drawn`).
+- **Profile fields:**
+  - `depth` and `necessary_pages`;
+  - `shortcut: presence_only` for `event_actor_choice` (all 3 distractors are absent from the page, so presence alone
+    solves it).
+- **Re-check of every store:**
+  - story_v5 1,510/1,522 and story_v4 1,636/1,648: the 12 failures are `page_not_necessary`;
+  - events v1/v2, expand_v2, experimental_v2 and freegen_pilot_full: all pass;
+  - every declared label matched its certificate.

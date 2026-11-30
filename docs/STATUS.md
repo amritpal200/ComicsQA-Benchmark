@@ -44,6 +44,18 @@ Current stage: **Story/event category supply targets met; independent review ide
      - The v5/v2 stores supersede v4/v1 for selection; the old stores are kept.
    - Fix (additive, new store versions; human names unchanged): add a display-name rule that rejects stopwords and partial
      role names and excludes such identities from options and answers, then regenerate.
+1c) **Review findings 1–3 done 2026-11-30** (checker-side; see STORY_FAMILIES.md, "Complexity certificate"):
+   - complexity labels are re-derived per family; `shared_character` page necessity; event closed coverage and drawn
+     actor; profile `depth` / `necessary_pages` / `shortcut`; 4 new tests.
+   - Re-check: story_v5 1,510/1,522 and story_v4 1,636/1,648 (12 `page_not_necessary`); all other stores 100%.
+   - **Multi-hop supply after this: 202 natural items (target 220 → 18 short).** Depth 3 = 116 (all
+     next_speech_partner), depth 2 = 83.
+   - Story items with ≥3 necessary pages: 893, but these are breadth items (quote order, script error) at depth 1.
+     **Long-relational supply (dependent chains over ≥3 pages) is ~0, so X2 must add it.**
+   - The event presence shortcut is tagged on 81 `event_actor_choice` items; a harder same-page-distractor subset is not built.
+   - **Finding 5 (P11/S9 bridge):** the old `selection.py` is built around pool fields (legacy policy, primary groups,
+     top-1/top-2 features). The plan is a new S9 selector over content categories and caps, which also excludes the 83
+     pool records with role or partial names and items rejected by re-check. Story items need no Qwen rewording.
 2) X4: prompt fixes + uniqueness judge. 3) X2 incl. long relational. 4) X5. 5) S9 → S1 → S10. 6) human verification at the end.
 
 ## How to update this file (all agents)

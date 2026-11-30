@@ -63,6 +63,7 @@ def check(item, g, v, rich, cfg, events=None):
     if item['family'] in ('script_error', 'speaker_table', 'name_trap', 'line_of_character', 'next_line_speaker', 'page_line_order'):
         from .story_expand_check import check_expand  # expansion families (story_expand.1, story_experimental.1); existing families unchanged
         errors += check_expand(item, g, v, facts, vis, position, lines, cfg)
+        errors += _check_complexity(item, position)
         return {'verified': not errors, 'errors': errors}
     options = item.get('options', [])
     open_answer = item['family'] in ('quote_speaker_open', 'conversation_partner', 'next_speech_partner', 'shared_character')
@@ -121,6 +122,8 @@ def check(item, g, v, rich, cfg, events=None):
             if a['page_id'] == b['page_id'] or abs(position[a['page_id']] - position[b['page_id']]) < 3: errors.append('pages_too_close')
             if not (closed(a['page_id'], ('char_boxes', 'names')) and closed(b['page_id'], ('char_boxes', 'names'))): errors.append('coverage_open')
             if sorted(identified(a['page_id']) & identified(b['page_id'])) != [target]: errors.append('shared_not_unique')
+            # Both pages must be necessary: each page alone must leave at least two named candidates.
+            if min(len(identified(a['page_id'])), len(identified(b['page_id']))) < 2: errors.append('page_not_necessary')
             if target in (a.get('speaker'), b.get('speaker')): errors.append('shared_is_speaker')
             expected = ('Which named character is drawn both on the page where someone says "' + a['quote'] +
                         '" and on the page where someone says "' + b['quote'] + '"?')
@@ -156,11 +159,12 @@ def check(item, g, v, rich, cfg, events=None):
                         + '; '.join(o['letter'] + ') "' + o['text'] + '"' for o in options) + '. Answer with the four letters.')
             if item.get('question') != expected: errors.append('wording')
     elif item['family'] in ('event_actor_choice', 'event_order'):
-        errors += _check_event(item, facts, vis, position, events or {})
+        errors += _check_event(item, facts, vis, position, events or {}, closed)
     else:
         errors.append('family')
     # Page numbers may appear inside a quoted line, never in the question's own words.
     if re.search(r'\bpages? \d', re.sub(r'"[^"]*"', '', item.get('question', '')), re.I): errors.append('page_number_in_question')
+    errors += _check_complexity(item, position)
     return {'verified': not errors, 'errors': errors}
 
 
@@ -190,7 +194,7 @@ def _replace_subject(statement, by):
     return None if i < 0 else statement[:i] + by + statement[i + len('the outlined character'):]
 
 
-def _check_event(item, facts, vis, position, events):
+def _check_event(item, facts, vis, position, events, closed=None):
     """Event items: confirmed facts (yes for subject, no for control) and human page/presence facts."""
     errors = []
     saved = item['evidence'].get('events', [])
@@ -214,6 +218,9 @@ def _check_event(item, facts, vis, position, events):
                 gold.get('value') != LETTERS[ids.index(f['identity_id'])] or gold.get('display') != texts[ids.index(f['identity_id'])]:
             errors.append('gold')
         drawn = {x['args'][0] for x in facts.values() if x['rel'] == 'present' and x['args'][1] == page}
+        # "Not drawn" is only provable on a page whose character boxes and names are complete (review 2026-11-05, finding 2).
+        if closed is None or not closed(page, ('char_boxes', 'names')): errors.append('coverage_open')
+        if f['identity_id'] not in drawn: errors.append('event_actor_not_drawn')
         if any(c in drawn for c in ids if c != f['identity_id']): errors.append('distractor_drawn_on_page')
         for o in options:
             if not _visible(vis.get(o.get('identity_id')), o.get('text')): errors.append('name_not_readable:' + str(o.get('text')))
@@ -241,4 +248,38 @@ def _check_event(item, facts, vis, position, events):
         expected = ('Put these moments in the order they happen in the chapter, first to last: '
                     + ' '.join(o['letter'] + ') ' + o['text'] for o in options) + ' Answer with the four letters.')
         if item.get('question') != expected: errors.append('wording')
+    return errors
+
+
+# Complexity certificate (story_complexity.1; review 2026-11-05, finding 1). One fixed rule per family, recomputed from the
+# item's own evidence: operations = lookups the reader must make, depth = longest chain of lookups that depend on each
+# other, pages = pages the reader must use. The declared `story_hops` must equal operations and `necessary_pages` must
+# equal pages; a mismatch is an error. Page necessity for shared_character is checked against the graph in check().
+RULES = {'quote_speaker_open': (1, 1), 'quote_speaker_choice': (1, 1), 'name_trap': (1, 1), 'page_line_order': (1, 1),
+         'conversation_partner': (2, 2), 'event_actor_choice': (2, 2), 'line_of_character': (2, 2), 'next_line_speaker': (2, 2),
+         'next_speech_partner': (3, 3), 'shared_character': (3, 2),
+         'quote_order': (None, 1), 'speaker_table': (None, 1), 'script_error': (None, 1), 'event_order': (None, 1)}
+
+
+def certify(item, position):
+    """Returns {'operations', 'depth', 'pages', 'page_span'} or None for families without a rule (free generation)."""
+    rule = RULES.get(item.get('family'))
+    if rule is None: return None
+    ev = item.get('evidence', {})
+    pages = {l['page_id'] for l in ev.get('lines', [])} | {e['page_id'] for e in ev.get('events', [])}
+    if item['family'] == 'next_speech_partner' and ev.get('next_page'): pages.add(ev['next_page'])
+    if any(p not in position for p in pages): return {'operations': None, 'depth': None, 'pages': [], 'page_span': None}
+    pages = sorted(pages, key=position.get)
+    ops = rule[0] if rule[0] is not None else len(ev.get('events') or ev.get('lines', []))
+    span = position[pages[-1]] - position[pages[0]] + 1 if pages else None
+    return {'operations': ops, 'depth': rule[1], 'pages': pages, 'page_span': span}
+
+
+def _check_complexity(item, position):
+    c = certify(item, position)
+    if c is None: return []
+    declared = item.get('complexity') or {}
+    errors = []
+    if declared.get('story_hops') != c['operations']: errors.append('complexity_hops')
+    if declared.get('necessary_pages') != c['pages']: errors.append('complexity_pages')
     return errors

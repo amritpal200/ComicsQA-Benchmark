@@ -8,6 +8,7 @@ from collections import Counter
 from pathlib import Path
 from .io import digest, publish, read, separate, stable, verify_manifest
 from .pool import ADMITTED, LEGACY, PAIRED
+from .story_check import RULES
 
 SCHEMA = 'comics_qa.benchmark1000.story_profile.1'
 TARGETS = 'benchmark1000.story_targets.1'
@@ -107,7 +108,11 @@ def profile(item):
             'count_answer': item['answer_format'] == 'count', 'story_hops': hops if isinstance(hops, int) else None,
             'words': len(question.split()),
             'question_form': item.get('question_form'), 'track': item.get('track', 'official'),
-            'human_required': (item.get('verification') or {}).get('human') == 'required'}
+            'human_required': (item.get('verification') or {}).get('human') == 'required',
+            # Certified by story_check (story_complexity.1): depth of dependent lookups, number of necessary pages, known shortcut.
+            'depth': RULES.get(item.get('family'), (None, None))[1] if item['schema'] == STORY else None,
+            'necessary_pages': len(complexity.get('necessary_pages') or []) if item['schema'] == STORY else None,
+            'shortcut': 'presence_only' if item['schema'] == STORY and item['family'] == 'event_actor_choice' else None}
 
 
 def check_targets(targets):
@@ -139,7 +144,10 @@ def summarize(profiles, targets):
             'wording_style': count('wording_style'), 'unit_dependence': count('unit_dependence'), 'question_form': count('question_form'), 'track': count('track'),
             'caps': shares, 'categories': categories, 'multi_hop_with_certified_min_hops': deep,
             'total_shortfall_natural': sum(v['shortfall_natural'] for v in categories.values()),
-            'needs_human_verification': sum(bool(p.get('human_required')) for p in profiles)}
+            'needs_human_verification': sum(bool(p.get('human_required')) for p in profiles),
+            'shortcut': count('shortcut') if profiles and 'shortcut' in profiles[0] else {},
+            'multi_hop_depth': dict(sorted(Counter(str(p.get('depth')) for p in profiles if p['content_category'] == 'multi_hop').items())),
+            'story_items_with_3plus_necessary_pages': sum((p.get('necessary_pages') or 0) >= 3 for p in profiles)}
 
 
 def markdown(report):
