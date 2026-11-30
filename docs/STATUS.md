@@ -56,6 +56,10 @@ Current stage: **Story/event category supply targets met; independent review ide
    - **Finding 5 (P11/S9 bridge):** the old `selection.py` is built around pool fields (legacy policy, primary groups,
      top-1/top-2 features). The plan is a new S9 selector over content categories and caps, which also excludes the 83
      pool records with role or partial names and items rejected by re-check. Story items need no Qwen rewording.
+1d) **X2 relational families implemented 2026-11-30** (`relational-pilot`, see STORY_FAMILIES.md "Relational families X2"):
+   - clue_puzzle (`long_relational`), same_speaker, relation_check; relation_walk disabled (shortcut);
+   - pilot on 6 chapters 130/130; 3 new tests;
+   - full run `story_relational_v1` is user-run: expected about 230 clue puzzles plus about 400 + 400 multi-hop items.
 2) X4: prompt fixes + uniqueness judge. 3) X2 incl. long relational. 4) X5. 5) S9 → S1 → S10. 6) human verification at the end.
 
 ## How to update this file (all agents)

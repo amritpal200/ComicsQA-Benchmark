@@ -305,6 +305,12 @@ def main(argv=None):
     experimental.add_argument('--per-family', type=int, default=8)
     experimental.add_argument('--display-names', type=Path, help='Display-name config (e.g. configs/benchmark1000/display_names_v1.json): full names only, role descriptions filtered')
     experimental.add_argument('--out', type=Path, required=True)
+    relational = sub.add_parser('relational-pilot', help='Expansion X2: clue puzzle, relation walk, same speaker, relation check (long relational)')
+    relational.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
+    relational.add_argument('--chapter', action='append')
+    relational.add_argument('--per-family', type=int, default=8)
+    relational.add_argument('--display-names', type=Path, help='Display-name config (e.g. configs/benchmark1000/display_names_v1.json)')
+    relational.add_argument('--out', type=Path, required=True)
     fg_prep = sub.add_parser('prepare-freegen', help='Free generation: chapter evidence packs (page/window/selection/chapter)')
     fg_prep.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
     fg_prep.add_argument('--events', type=Path, help='Audited event facts to include (e.g. reports/benchmark1000/events_v1)')
@@ -403,6 +409,10 @@ def main(argv=None):
         elif args.command == 'experimental-pilot':
             from .story_experimental import run as experimental_run
             report = experimental_run(args.bench_root, args.out, args.chapter, _names(args, {'per_family': args.per_family}))
+            result = {'output': str(args.out), 'candidates': report['candidates'], 'families': report['families'], 'rejected': report['rejected']}
+        elif args.command == 'relational-pilot':
+            from .story_relational import run as relational_run
+            report = relational_run(args.bench_root, args.out, args.chapter, _names(args, {'per_family': args.per_family}))
             result = {'output': str(args.out), 'candidates': report['candidates'], 'families': report['families'], 'rejected': report['rejected']}
         elif args.command == 'prepare-freegen':
             from .freegen import prepare as fg_prepare

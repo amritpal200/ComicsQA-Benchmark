@@ -60,6 +60,12 @@ def check(item, g, v, rich, cfg, events=None):
     if item['family'] == 'free_generation':
         from .freegen_check import check_item  # free generation (freegen.1): typed claims; existing families unchanged
         return check_item(item, g, v, rich, cfg, events or {})
+    if item['family'] in ('clue_puzzle', 'relation_walk', 'same_speaker', 'relation_check'):
+        from .story_relational_check import check_relational  # X2 families (story_relational.1); existing families unchanged
+        errors += check_relational(item, g, v, facts, lines)
+        errors += _check_complexity(item, position)
+        if re.search(r'\bpages? \d', re.sub(r'"[^"]*"', '', item.get('question', '')), re.I): errors.append('page_number_in_question')
+        return {'verified': not errors, 'errors': errors}
     if item['family'] in ('script_error', 'speaker_table', 'name_trap', 'line_of_character', 'next_line_speaker', 'page_line_order'):
         from .story_expand_check import check_expand  # expansion families (story_expand.1, story_experimental.1); existing families unchanged
         errors += check_expand(item, g, v, facts, vis, position, lines, cfg)
@@ -258,7 +264,8 @@ def _check_event(item, facts, vis, position, events, closed=None):
 RULES = {'quote_speaker_open': (1, 1), 'quote_speaker_choice': (1, 1), 'name_trap': (1, 1), 'page_line_order': (1, 1),
          'conversation_partner': (2, 2), 'event_actor_choice': (2, 2), 'line_of_character': (2, 2), 'next_line_speaker': (2, 2),
          'next_speech_partner': (3, 3), 'shared_character': (3, 2),
-         'quote_order': (None, 1), 'speaker_table': (None, 1), 'script_error': (None, 1), 'event_order': (None, 1)}
+         'quote_order': (None, 1), 'speaker_table': (None, 1), 'script_error': (None, 1), 'event_order': (None, 1),
+         'clue_puzzle': (None, 2), 'relation_walk': (5, 5), 'same_speaker': (None, 2), 'relation_check': (5, 2)}
 
 
 def certify(item, position):
@@ -268,6 +275,7 @@ def certify(item, position):
     ev = item.get('evidence', {})
     pages = {l['page_id'] for l in ev.get('lines', [])} | {e['page_id'] for e in ev.get('events', [])}
     if item['family'] == 'next_speech_partner' and ev.get('next_page'): pages.add(ev['next_page'])
+    pages |= set(ev.get('next_pages') or [])  # relation_walk
     if any(p not in position for p in pages): return {'operations': None, 'depth': None, 'pages': [], 'page_span': None}
     pages = sorted(pages, key=position.get)
     ops = rule[0] if rule[0] is not None else len(ev.get('events') or ev.get('lines', []))

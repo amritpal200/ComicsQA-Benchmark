@@ -37,7 +37,9 @@ STORY_FAMILIES = {'quote_speaker_choice': ('dialogue', 'none'), 'quote_speaker_o
                   'event_actor_choice': ('event', 'page_presence'), 'event_order': ('event', 'none'),
                   'script_error': ('dialogue', 'none'), 'speaker_table': ('dialogue', 'none'), 'name_trap': ('dialogue', 'none'),
                   'line_of_character': ('dialogue', 'none'), 'next_line_speaker': ('dialogue', 'none'),
-                  'page_line_order': ('story_order', 'none')}
+                  'page_line_order': ('story_order', 'none'),
+                  'clue_puzzle': ('multi_hop', 'page_presence'), 'relation_walk': ('multi_hop', 'page_presence'),
+                  'same_speaker': ('multi_hop', 'none'), 'relation_check': ('multi_hop', 'page_presence')}
 BOX_WORDS = re.compile(r'text regions?|depictions?', re.I)
 PRESENCE_WORDS = re.compile(r'\bdrawn\b|\bappears?\b|\bshown\b', re.I)
 PROCEDURAL = re.compile(r'search only|use only pages|start immediately before|condition one|'
@@ -112,7 +114,8 @@ def profile(item):
             # Certified by story_check (story_complexity.1): depth of dependent lookups, number of necessary pages, known shortcut.
             'depth': RULES.get(item.get('family'), (None, None))[1] if item['schema'] == STORY else None,
             'necessary_pages': len(complexity.get('necessary_pages') or []) if item['schema'] == STORY else None,
-            'shortcut': 'presence_only' if item['schema'] == STORY and item['family'] == 'event_actor_choice' else None}
+            'shortcut': 'presence_only' if item['schema'] == STORY and item['family'] == 'event_actor_choice' else None,
+            'long_relational': 'long_relational' in (item.get('reasoning_tags') or [])}
 
 
 def check_targets(targets):
@@ -147,7 +150,8 @@ def summarize(profiles, targets):
             'needs_human_verification': sum(bool(p.get('human_required')) for p in profiles),
             'shortcut': count('shortcut') if profiles and 'shortcut' in profiles[0] else {},
             'multi_hop_depth': dict(sorted(Counter(str(p.get('depth')) for p in profiles if p['content_category'] == 'multi_hop').items())),
-            'story_items_with_3plus_necessary_pages': sum((p.get('necessary_pages') or 0) >= 3 for p in profiles)}
+            'story_items_with_3plus_necessary_pages': sum((p.get('necessary_pages') or 0) >= 3 for p in profiles),
+            'long_relational': sum(bool(p.get('long_relational')) for p in profiles)}
 
 
 def markdown(report):

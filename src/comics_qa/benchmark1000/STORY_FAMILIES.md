@@ -132,3 +132,39 @@ not rebuilt.
   - story_v5 1,510/1,522 and story_v4 1,636/1,648: the 12 failures are `page_not_necessary`;
   - events v1/v2, expand_v2, experimental_v2 and freegen_pilot_full: all pass;
   - every declared label matched its certificate.
+
+## Relational families X2 (`relational-pilot`, story_relational.1, 2026-11-30)
+
+Code: `story_relational.py`. Independent checker: `story_relational_check.py`, which rebuilds every relation from raw
+H/V facts. Human facts only; no page numbers. Every negative claim needs closed coverage.
+
+| Family | Form | Category / tag |
+|---|---|---|
+| `clue_puzzle` | "One named character fits all of these clues. (1) They are drawn on the page where someone says "…". (2) They speak on the page where someone else says "…". (3) They are not drawn on the page where someone says "…". Who is it?" | multi_hop, `long_relational` |
+| `same_speaker` | "Which of these lines is said by the same character who says "…"?" with four lines from distant pages | multi_hop (distant co-reference) |
+| `relation_check` | five statements ("the character who says A is drawn / also speaks on the page where someone says B"); answer = numbers of the false ones; false ones are near misses (within 2 pages) | multi_hop |
+| `relation_walk` | quote → speaker → next speaking page → only other named character → their next speaking page → answer | **not generated** (see below) |
+
+**Clue puzzles:**
+- Built target-first.
+- Clue kinds: drawn / speaks (someone else's line) / drawn but silent / not drawn. Each clue sits on a distinct page,
+  and the page span is at least 5.
+- Exactly one of all named (non-generic) characters of the chapter fits. Readability doesn't matter here, so a
+  character whose name is never written can't also fit.
+- Every clue is necessary: dropping any clue leaves at least 2 candidates.
+- At least one clue is positive, and the target never says an anchor line.
+- At most 2 puzzles per target, and two puzzles share at most one anchor line.
+
+**Relation walk:** disabled after the 6-chapter pilot. Every walk returned to the start character, because
+conversations alternate between two people, so "the speaker of the quote" would solve them all.
+
+**Pilot, 6 chapters:**
+
+| Family | Items | Re-check |
+|---|---:|---|
+| clue_puzzle | 28 (all `long_relational`) | pass |
+| same_speaker | 48 | pass |
+| relation_check | 42 | pass |
+| **Total** | **130** | **130/130** |
+
+The supply limit is that only 3–6 characters per chapter have a readable name.
