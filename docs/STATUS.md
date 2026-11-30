@@ -30,7 +30,18 @@ Current stage: **Story/event category supply targets met; independent review ide
      - 3 new tests;
      - real pilot on 2 chapters 147/147, with full names only;
      - old `story_expand_v1` still re-checks 544/544.
-     Regeneration (`story_v5`, `story_events_v2`, `story_expand_v2`, `story_experimental_v2`) is user-run.
+     **Regenerated 2026-11-30 (user-run, commit 0e23c52); all re-checks pass:**
+     - `story_v5`: 1,522 (was 1,648)
+     - `story_events_v2`: 393 (was 422)
+     - `story_expand_v2`: 434 (was 544)
+     - `story_experimental_v2`: 416 (was 468)
+     - 0 bad names shown; 0 role descriptions used.
+     - Chainsaw Man devils were added to the descriptive list (36 entries; written only as "a ___ devil").
+     - The drop comes from fewer characters with 4 usable distinct names (who-says choice 489→340, name trap 100→53).
+     - Profile (pool + story_v5 + events_v2): every target is still met except multi-hop (natural 214/220, shortfall 6).
+     - **Pool_v1 is not regenerated:** 83 of 3,915 records show a role/bad name; S9 must exclude pool items that use
+       `descriptive` identities or blocked forms.
+     - The v5/v2 stores supersede v4/v1 for selection; the old stores are kept.
    - Fix (additive, new store versions; human names unchanged): add a display-name rule that rejects stopwords and partial
      role names and excludes such identities from options and answers, then regenerate.
 2) X4: prompt fixes + uniqueness judge. 3) X2 incl. long relational. 4) X5. 5) S9 → S1 → S10. 6) human verification at the end.
