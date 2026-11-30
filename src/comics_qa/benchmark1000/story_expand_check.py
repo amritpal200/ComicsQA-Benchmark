@@ -25,6 +25,7 @@ def _mentions(text, forms):
 def _name(vis, c):
     """Display name rule, reimplemented: verified canonical name, else the longest verified form."""
     x = vis.get(c)
+    if x and 'display_name' in x: return x['display_name']  # display-name overlay: full name or None
     if not x or x.get('generic') or not x.get('verified_forms'): return None
     if x.get('canonical_visible') and x.get('canonical_name'): return x['canonical_name']
     return sorted(x['verified_forms'], key=lambda f: (-len(f), f))[0]

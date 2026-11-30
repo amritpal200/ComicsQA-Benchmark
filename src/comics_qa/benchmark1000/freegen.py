@@ -15,6 +15,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from .io import digest, member, publish, read, separate, stable
+from .story_names import overlay
 from .story_families import DEFAULTS as STORY_DEFAULTS, STORE, World, key
 
 VERSION = 'freegen.1'
@@ -124,7 +125,7 @@ def prepare(bench_root, out, chapters=None, overrides=None, events_root=None):
     if not set(chosen) <= set(available): raise ValueError('Unknown chapter scope')
     rows, sizes = [], []
     for cid in chosen:
-        g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins)
+        g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins); v = overlay(v, cfg)
         w = World(g, v, rich); order = reading_order(str(root / 'core/v1'), cid)
         quotable = {l['text_id'] for l in w.lines(cfg)}
         events = [f for f in facts if f['chapter_id'] == cid]
@@ -237,7 +238,7 @@ def ingest(bench_root, requests_root, responses_root, out):
     by_chapter = defaultdict(list)
     for r in doc['requests']: by_chapter[r['chapter_id']].append(r)
     for cid, reqs in sorted(by_chapter.items()):
-        g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins)
+        g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins); v = overlay(v, cfg)
         snap = {'graph': stable(g), 'visibility': stable(v), 'rich': stable(rich)}
         F = Facts(g, v, rich, cfg['core_root'], events)
         split = next(n['split'] for n in g['nodes'] if n['type'] == 'Chapter')

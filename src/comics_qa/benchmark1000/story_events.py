@@ -14,6 +14,7 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from .io import digest, publish, read, separate, stable, verify_manifest
+from .story_names import overlay
 from .story_families import DEFAULTS as STORY_DEFAULTS, LETTERS, STORE, World, key, make, names_in
 
 VERSION = 'story_events.1'
@@ -176,7 +177,7 @@ def run(bench_root, facts_root, audit_root, out, chapters=None, overrides=None):
                 if saved['config_sha256'] != stable(config): raise ValueError('Stale event checkpoint')
                 result = saved['payload']
             else:
-                g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins)
+                g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins); v = overlay(v, cfg)
                 result = chapter(g, v, rich, by_chapter[cid], cfg)
                 publish(path, {'config_sha256': stable(config), 'payload': result})
             outputs[str(path.relative_to(out))] = digest(path)

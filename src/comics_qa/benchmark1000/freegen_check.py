@@ -33,6 +33,7 @@ def _words(s):
 
 
 def _name(x):
+    if x and 'display_name' in x: return x['display_name']  # display-name overlay
     if not x or x.get('generic') or not x.get('verified_forms'): return None
     if x.get('canonical_visible') and x.get('canonical_name'): return x['canonical_name']
     return sorted(x['verified_forms'], key=lambda f: (-len(f), f))[0]

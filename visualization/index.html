@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ComicsQA Explorer</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/graph.js" defer></script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="/">Comics<span>QA</span> Explorer</a><nav id="tabs" aria-label="Walkthrough">
+<button data-tab="graph">Knowledge graph</button><button data-tab="dataset">Pages</button><button data-tab="crl">CRL lab</button>
+</nav></header>
+<main>
+<section class="chapter-banner">
+<div><p class="eyebrow">POPMANGA · CHAPTER GRAPH</p><h1 id="chapter-name">Dragon Ball · Chapter 2</h1>
+<p id="stats"></p></div>
+<img id="cover" alt="First comic page in this chapter">
+</section>
+<p id="status" role="status"></p>
+<div id="view"></div>
+</main>
+<dialog id="inspector"><div class="dialog-head"><h2 id="detail-title">Evidence</h2><form method="dialog"><button>Close</button></form></div><div id="detail"></div></dialog>
+</body>
+</html>

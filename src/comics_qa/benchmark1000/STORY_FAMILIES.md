@@ -86,3 +86,25 @@ Blue Exorcist c002, Assassination Classroom c001, Black Clover c001, One Piece c
 - The quote is shown as the normalized OCR consensus (lowercase). Qwen wording later (S10) may restore casing.
 - Distinctiveness relies on the text boxes being complete. Pages with open text-box coverage can hide an unboxed duplicate. This uses the same `closed_assumed` acceptance as the rest of the graph.
 - Human review is still pending for all items (agreed post-Qwen stage).
+
+## Display names (`--display-names`, display_names.1, 2026-11-30)
+
+Opt-in for `story-pilot`, `event-pilot`, `expand-pilot`, `experimental-pilot` and `prepare-freegen`:
+`--display-names configs/benchmark1000/display_names_v1.json`. Code: `story_names.py`; the config is pinned by hash in
+the store settings, and `check-story` re-applies it.
+
+- **Shown name:** always the full dataset name ("Rin Okumura", "Monkey D. Luffy"). Name parts are never shown.
+- **Usable character:** the full name or a real name part was read by both OCR models (CKG-2 v1) anywhere in the
+  chapter.
+- **Parts that never count:**
+  - stopwords;
+  - blocked ordinary words ("lord", "death", "clover");
+  - parts shared with another character of the chapter ("Okumura", "Kamado").
+- **Role descriptions** (36 reviewed dataset labels, incl. the Chainsaw Man devils, written only as "a ___ devil" such as "Lord of the Coast", "Orphanage Owner", "Moritaka's mom")
+  are not names. They are filtered out of name options and answers.
+- **Evaluation:** `answer.accepted_forms` holds the full name plus the parts unique to that character in the chapter.
+- **Result:** 182 usable chapter-characters. 37 role-description entries and 7 names whose only visible word is blocked
+  are excluded.
+- **Old stores:** without the flag, behaviour is unchanged, and old stores re-check as before.
+- **Why:** v1 split every name into words, so "the" in ordinary text made "Lord of the Coast" display as "the". About
+  440 items showed such words.

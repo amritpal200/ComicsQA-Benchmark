@@ -38,8 +38,12 @@ DEFAULTS = {'min_words': 4, 'min_chars': 16, 'max_similarity': 0.6, 'per_family'
             'order_lines': 4, 'seed': 0, 'pairs_per_kind': 3}
 
 
+from .story_names import overlay  # noqa: E402  (opt-in display-name overlay)
+
+
 def display_name(vis):
-    """Readable display form: verified canonical name, else the longest verified form."""
+    """Readable display form: verified canonical name, else the longest verified form (display-name overlay: full name)."""
+    if 'display_name' in vis: return vis['display_name']
     if vis.get('generic') or not vis.get('verified_forms'): return None
     if vis.get('canonical_visible') and vis.get('canonical_name'): return vis['canonical_name']
     return sorted(vis['verified_forms'], key=lambda f: (-len(f), f))[0]
@@ -421,7 +425,7 @@ def run(bench_root, out, chapters=None, overrides=None, chapter_fn=None, version
                 if saved['config_sha256'] != stable(config): raise ValueError('Stale story checkpoint')
                 result = saved['payload']
             else:
-                g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins)
+                g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins); v = overlay(v, cfg)
                 result = (chapter_fn or chapter)(g, v, rich, cfg)
                 publish(path, {'config_sha256': stable(config), 'payload': result})
             outputs[str(path.relative_to(out))] = digest(path)
@@ -451,7 +455,7 @@ def recheck(bench_root, store):
     for item in items: by_chapter[item['chapter_id']].append(item)
     results = []
     for cid, group in sorted(by_chapter.items()):
-        g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins)
+        g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins); v = overlay(v, cfg)
         snapshots = {'graph': stable(g), 'visibility': stable(v), 'rich': stable(rich)}
         for item in group:
             result = check(item, g, v, rich, cfg, events=events)

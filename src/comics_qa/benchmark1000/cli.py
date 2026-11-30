@@ -6,6 +6,13 @@ from .io import legacy_snapshot, publish, read, verify_snapshot
 from .store import ingest, load
 
 
+def _names(args, overrides):
+    """Add the opt-in display-name config (pinned by hash) to the run settings."""
+    if getattr(args, 'display_names', None) is None: return overrides
+    from .story_names import settings
+    return settings({**overrides, 'display_names': args.display_names})
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
@@ -251,6 +258,7 @@ def main(argv=None):
     story_pilot.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
     story_pilot.add_argument('--chapter', action='append')
     story_pilot.add_argument('--per-family', type=int, default=12)
+    story_pilot.add_argument('--display-names', type=Path, help='Display-name config (e.g. configs/benchmark1000/display_names_v1.json): full names only, role descriptions filtered')
     story_pilot.add_argument('--out', type=Path, required=True)
     story_check = sub.add_parser('check-story', help='Independent re-check of every story item against the evidence')
     story_check.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
@@ -283,16 +291,19 @@ def main(argv=None):
     ev_pilot.add_argument('--audit', type=Path, required=True)
     ev_pilot.add_argument('--chapter', action='append')
     ev_pilot.add_argument('--per-family', type=int, default=8)
+    ev_pilot.add_argument('--display-names', type=Path, help='Display-name config (e.g. configs/benchmark1000/display_names_v1.json): full names only, role descriptions filtered')
     ev_pilot.add_argument('--out', type=Path, required=True)
     expand = sub.add_parser('expand-pilot', help='Expansion families X1: script error, speaker table, name trap, line of character')
     expand.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
     expand.add_argument('--chapter', action='append')
     expand.add_argument('--per-family', type=int, default=8)
+    expand.add_argument('--display-names', type=Path, help='Display-name config (e.g. configs/benchmark1000/display_names_v1.json): full names only, role descriptions filtered')
     expand.add_argument('--out', type=Path, required=True)
     experimental = sub.add_parser('experimental-pilot', help='Experimental track: next-line speaker, same-page line order (MAGI reading order)')
     experimental.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
     experimental.add_argument('--chapter', action='append')
     experimental.add_argument('--per-family', type=int, default=8)
+    experimental.add_argument('--display-names', type=Path, help='Display-name config (e.g. configs/benchmark1000/display_names_v1.json): full names only, role descriptions filtered')
     experimental.add_argument('--out', type=Path, required=True)
     fg_prep = sub.add_parser('prepare-freegen', help='Free generation: chapter evidence packs (page/window/selection/chapter)')
     fg_prep.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
@@ -300,6 +311,7 @@ def main(argv=None):
     fg_prep.add_argument('--chapter', action='append')
     fg_prep.add_argument('--per-level', type=int, default=2)
     fg_prep.add_argument('--items-per-pack', type=int, default=8)
+    fg_prep.add_argument('--display-names', type=Path, help='Display-name config (e.g. configs/benchmark1000/display_names_v1.json): full names only, role descriptions filtered')
     fg_prep.add_argument('--out', type=Path, required=True)
     fg_run = sub.add_parser('run-freegen', help='Ask a local OpenAI-compatible endpoint for proposals (resumable)')
     fg_run.add_argument('--requests', type=Path, required=True)
@@ -359,7 +371,7 @@ def main(argv=None):
             result = create(args.requests, args.bench_root, args.out, args.max_evidence)
         elif args.command == 'story-pilot':
             from .story_families import run as story_run
-            report = story_run(args.bench_root, args.out, args.chapter, {'per_family': args.per_family})
+            report = story_run(args.bench_root, args.out, args.chapter, _names(args, {'per_family': args.per_family}))
             result = {'output': str(args.out), 'candidates': report['candidates'], 'families': report['families'],
                       'rejected': report['rejected'], 'release_status': 'not_approved'}
         elif args.command == 'check-story':
@@ -382,20 +394,20 @@ def main(argv=None):
             result = {'output': str(args.out), **record_audit(args.facts, args.decisions, args.out, args.max_errors)}
         elif args.command == 'event-pilot':
             from .story_events import run as event_run
-            report = event_run(args.bench_root, args.facts, args.audit, args.out, args.chapter, {'per_family': args.per_family})
+            report = event_run(args.bench_root, args.facts, args.audit, args.out, args.chapter, _names(args, {'per_family': args.per_family}))
             result = {'output': str(args.out), 'candidates': report['candidates'], 'families': report['families'], 'rejected': report['rejected']}
         elif args.command == 'expand-pilot':
             from .story_expand import run as expand_run
-            report = expand_run(args.bench_root, args.out, args.chapter, {'per_family': args.per_family})
+            report = expand_run(args.bench_root, args.out, args.chapter, _names(args, {'per_family': args.per_family}))
             result = {'output': str(args.out), 'candidates': report['candidates'], 'families': report['families'], 'rejected': report['rejected']}
         elif args.command == 'experimental-pilot':
             from .story_experimental import run as experimental_run
-            report = experimental_run(args.bench_root, args.out, args.chapter, {'per_family': args.per_family})
+            report = experimental_run(args.bench_root, args.out, args.chapter, _names(args, {'per_family': args.per_family}))
             result = {'output': str(args.out), 'candidates': report['candidates'], 'families': report['families'], 'rejected': report['rejected']}
         elif args.command == 'prepare-freegen':
             from .freegen import prepare as fg_prepare
             result = {'output': str(args.out), **fg_prepare(args.bench_root, args.out, args.chapter,
-                                                            {'per_level': args.per_level, 'items_per_pack': args.items_per_pack}, args.events)}
+                                                            _names(args, {'per_level': args.per_level, 'items_per_pack': args.items_per_pack}), args.events)}
         elif args.command == 'run-freegen':
             from .freegen import run as fg_run
             result = {'output': str(args.out), **fg_run(args.requests, args.endpoint, args.model, args.out, args.workers, args.limit, args.max_tokens)}

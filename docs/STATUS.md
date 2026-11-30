@@ -1,6 +1,6 @@
 # Project status and to-do
 
-Last updated: 2026-11-05 (independent review of story/event expansion; 28 focused tests and latest artifact hashes verified).
+Last updated: 2026-11-30 (interactive Dragon Ball chapter graph and real-data checks).
 
 Current decision: depth maps are excluded from the benchmark (checked manually; not good enough).
 Current stage: **Story/event category supply targets met; independent review identified checker/complexity and P11 integration gaps before final selection.** See [2026-11-05 review](notes/benchmark1000_independent_review_2026-11-05.md). S9 feasibility selection remains provisional; long-relational/sentence/free-generation targets and final human review remain separate. Earlier: **P11 CPU implementation complete; full pack preparation and MN5 pilot pending**. Ordered legacy/native paraphrase and P10 synthesis packs, exact page crops, independent pack checks, configurable processor/runtime preflight, resumable HTTP jobs and bounded independent response validation are implemented. User will fill MN5 checkpoint/served ID/endpoint/context settings later. No actual processor/model inference/server job has run. Full CPU preparation is user-run; human review remains after Qwen and automated validation.
@@ -10,6 +10,29 @@ Current stage: **Story/event category supply targets met; independent review ide
    - event checker requires closed coverage;
    - tag event presence shortcut;
    - story stores → P11/S9 bridge.
+1b) **Display-name defect (found 2026-11-30):**
+   - Story items show a character by its longest page-visible name form (CKG-2 `verified_forms`) when the full name is not visible.
+     This is fine for real names (Rin, Iruka). For about 23 role or descriptive names it yields a meaningless word, for example:
+     "Lord of the Coast"→"the", "Ging and Mito's Grandmother"→"and", "Orphanage Owner"→"Orphanage",
+     "Moritaka's mom"→"mom", "WOMAN FROM BAR"→"WOMAN", "The Promise Girl"→"Promise".
+   - About 440 items show such a word (about 94 as the answer): story_v4 218, events 55, expand 108, experimental 61.
+   - Cause (ours, not the dataset; confirmed 2026-11-30):
+     - the dataset gives the full role name (e.g. "Lord of the Coast", 13 boxes);
+     - `core/build_core.name_aliases` adds every word of a name as a `name_part` alias;
+     - CKG-2 then matched the common word "the" in ordinary OCR text ("THE WIND BLOWS…") as a visible name.
+   - Coverage: real names are shown only when both OCR models read them in that chapter. 190 of 425 named
+     chapter-characters qualify; 77 of these are written on only 1 page, so linking the name to the drawn person may be hard.
+     Worth a human-check sample.
+   - **Implemented 2026-11-30 (user decisions: full name only; a name part written anywhere in the chapter is enough;
+     stopwords never count; role descriptions labelled and filtered):**
+     - `--display-names configs/benchmark1000/display_names_v1.json`, code `story_names.py`;
+     - 36 role descriptions reviewed by AI (`needs_human_verification`); 182 usable chapter-characters;
+     - 3 new tests;
+     - real pilot on 2 chapters 147/147, with full names only;
+     - old `story_expand_v1` still re-checks 544/544.
+     Regeneration (`story_v5`, `story_events_v2`, `story_expand_v2`, `story_experimental_v2`) is user-run.
+   - Fix (additive, new store versions; human names unchanged): add a display-name rule that rejects stopwords and partial
+     role names and excludes such identities from options and answers, then regenerate.
 2) X4: prompt fixes + uniqueness judge. 3) X2 incl. long relational. 4) X5. 5) S9 → S1 → S10. 6) human verification at the end.
 
 ## How to update this file (all agents)
@@ -31,6 +54,8 @@ exact commands. Ground truth and source data are never modified.
 ## Done
 | Stage | Output | Notes |
 |---|---|---|
+| Interactive chapter graph (2026-11-30) | [visualization/README.md](../visualization/README.md) | Dragon Ball chapter 2 walkthrough opens on the real CKG network, with a named-character overview, dialogue and region views, page and type filters, adjustable neighborhoods, pan/zoom and source inspection. Real chapter filter checks, two Python integration tests, JS syntax and HTTP smoke passed. Browser rendering remains unverified on this host. |
+| Local pipeline explorer (2026-11-30) | [visualization/README.md](../visualization/README.md) | Read-only walkthrough of the 50-chapter catalog, original images, annotation layers, focused graph relations with premises, and live CRL with independent proof checks. Two real-data integration tests, JavaScript syntax and two-chapter HTTP smoke passed. Browser rendering remains unverified on this host. |
 | Expansion X3 free generation (2026-11-05) | `prepare-freegen`, `run-freegen`, `ingest-freegen`, `scripts/benchmark1000_generator_server.sh`; [FREEGEN.md](../src/comics_qa/benchmark1000/FREEGEN.md) | Full X1/X1b runs reviewed: `story_expand_v1` 544 (check 544/544), `story_experimental_v1` 468 (check 468/468). X3: evidence packs at 4 levels (max ~21k tokens), typed-claim proposals, independent claim checker, experimental-track store with `needs_uniqueness_check`; local Qwen3-VL-32B (Instruct-FP8 / Thinking) server with 32k context (new script; annotation server untouched). 4 new tests; real-data ingest trial 1 accepted / 1 rejected, check 1/1. Pilot (`freegen_pilot_full`, 28 packs): Instruct-FP8 217 proposed, 75 accepted (35%), check 75/75. The main losses are claim_false 69 and answer_not_cited 28. Thinking (BF16) does not fit: 8 of 9 responses ran out of tokens mid-reasoning, so Instruct is the generator. Next (CPU): prompt fixes from the rejection reasons, then a uniqueness judge (14B fits on an L40S). |
 | Expansion X1b experimental track (2026-11-05) | `experimental-pilot`, `story_experimental.py`; [plan](notes/expansion_plan.md) | User decisions 2026-11-05: experimental track where unaudited model facts may decide answers (flagged, separate stores, promoted only after audit); within-page reading order used there (core v1 `reading_order`); everything local, no MN5. Families: next-line speaker, same-page line order. Bounded 4 chapters: 51 items, 0 rejected, check 51/51; 1 new test. Full runs of X1 (`story_expand_v1`) and X1b (`story_experimental_v1`) user-run. |
 | Expansion X1 (2026-11-03) | `expand-pilot`, `story_expand.py`, `story_expand_check.py`; [plan](notes/expansion_plan.md) | Additive: script error spotting, speaker table, name-in-bubble trap, line of character with "says nothing on that page" (false premise). Human annotations + distinctiveness certificate only; story runner reused through optional parameters (defaults unchanged). Bounded 4 chapters: 89 items, 0 rejected, check 89/89; 4 new tests; other suites unchanged (13 Pillow/OR-Tools env errors on cudahpc30 Python 3.8 only). Full `story_expand_v1` user-run. Next: X2. |
@@ -156,6 +181,7 @@ In data, flagged items carry `verification.human = "required"` and `flags: ["nee
 | Story questions (dialogue, order, multi-hop, contrast) | `reports/benchmark1000/story_v4/` | Independent checker (H/V facts + distinctiveness rule) | Sample review of wording and answerability |
 | Experimental track (reading order) | `reports/benchmark1000/story_experimental_v1/` | MAGI-3 reading order on human boxes, unaudited | Audit within-page reading order on a sample; keep or drop the track |
 | Free-generation items | `reports/benchmark1000/freegen_*` | typed claims checked; answer uniqueness not proven | Check that each question has exactly one answer and reads naturally |
+| Role-description list (36) | `configs/benchmark1000/display_names_v1.json` | AI review of all 314 dataset names | Confirm which labels are roles, not names; check the uncertain list |
 | Final selected 1,000 + Qwen wording | after S9/S10 | — | Full release review (hash-bound review requests) |
 
 ## Open questions
