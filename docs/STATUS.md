@@ -76,7 +76,23 @@ Current stage: **Story/event category supply targets met; independent review ide
        category targets met.
      - Line-puzzle gold letters are skewed (A 30 / B 39 / C 51 / D 35); S9 should balance them.
      - `story_relational_v2` supersedes v1 for selection.
+1e) **Step 1 after the keep-all decision: one release file (2026-12-01).** `build-release` (`release.py`, [RELEASE.md](../src/comics_qa/benchmark1000/RELEASE.md),
+   source list `configs/benchmark1000/release_sources_v0.json`).
+   - Story stores are re-checked inside the build; pool, branch and contrast need bound `check-proofs` reports.
+   - Display-name rules are applied to every item, exact duplicates removed (pair members win), one item schema.
+   - Pool proof replay (`check-proofs`, 23 min): 3,762/3,762 verified.
+   - **Test build: 7,434 questions (official 6,943, experimental 491), 50 chapters.**
+     - Categories: perception 3,203 · multi_hop 1,260 · dialogue 1,047 · story_order 882 · character 427 · event 394 · contrast 221.
+     - Long relational 310; human-flagged 884.
+     - Excluded 131: pool names 77, story_v5 failed check 12, duplicates 42.
+   - Not included: visual_pilot_v1 (fairness review / image options) and sentences_v1 (with the evaluation protocol).
+   - Official build is user-run.
 2) X4: prompt fixes + uniqueness judge. 3) X2 incl. long relational. 4) X5. 5) S9 → S1 → S10. 6) human verification at the end.
+
+**Decision 2026-12-01 (user): no fixed 1,000 for now.**
+- Every question that passes its checks stays in the benchmark (more questions = broader capability testing).
+- A 1,000-item subset (S9) may be made at the very end, or not at all.
+- Category targets and caps now serve as minimum coverage, not as limits.
 
 ## How to update this file (all agents)
 Two agents work in this repo at the same time; this file is the shared source of truth.

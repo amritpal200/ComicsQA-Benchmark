@@ -1,0 +1,21 @@
+{
+  "schema": "comics_qa.benchmark.release_sources.1",
+  "version": "comicsqa.v0",
+  "decided": "2026-12-01: keep every question that passes its checks; newest version of each store only",
+  "sources": [
+    {"name": "pool_v1", "kind": "pool", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/pool_v1", "check": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/pool_v1.proofs.json", "track": "official"},
+    {"name": "branch_v1", "kind": "proof", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/branch_v1_admission", "check": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/branch_v1_admission.check.json", "track": "official"},
+    {"name": "contrast_v1", "kind": "proof", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/contrast_v1", "check": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/contrast_v1.check.json", "track": "official"},
+    {"name": "story_v5", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/story_v5", "track": "official"},
+    {"name": "story_events_v2", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/story_events_v2", "track": "official"},
+    {"name": "story_expand_v2", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/story_expand_v2", "track": "official"},
+    {"name": "story_relational_v2", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/story_relational_v2", "track": "official"},
+    {"name": "story_experimental_v2", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/story_experimental_v2", "track": "experimental"},
+    {"name": "freegen_pilot_full", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/freegen_pilot_full", "track": "experimental"}
+  ],
+  "not_included": {
+    "visual_pilot_v1": "45 outlined-character choice items: distractor fairness review pending (release_eligible false) and image options need the evaluation protocol",
+    "sentences_v1": "11 sentence-answer plans: scored by claims, added with the evaluation protocol",
+    "superseded": "story_v1-v4, story_events_v1, story_expand_v1, story_experimental_v1, story_relational_v1, freegen_pilot (partial), freegen_pilot_think (0 items)"
+  }
+}

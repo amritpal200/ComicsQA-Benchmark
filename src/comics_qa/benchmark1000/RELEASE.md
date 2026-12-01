@@ -1,0 +1,71 @@
+# ComicsQA release format (`build-release`, comicsqa.v0)
+
+Decision 2026-12-01 (user): no fixed 1,000. Every question that passes its checks stays in the benchmark. One release
+file holds them all. Code: `release.py`. Source list: `configs/benchmark1000/release_sources_v0.json`.
+
+## Build (from `Code/`)
+
+```bash
+B=/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000
+bash scripts/benchmark1000.sh check-proofs --store $B/pool_v1 --out $B/pool_v1.proofs.json   # ~25 min, once per pool version
+bash scripts/benchmark1000.sh build-release --out /data/151-3/comics/ComicsQA_Benchmark/release/comicsqa_v0   # ~15 min
+```
+
+**Which items are kept:**
+- Story stores are re-checked inside the build, so the current checker always applies.
+- Pool, branch and contrast use `check-proofs` reports bound to their store's manifest hash.
+- Only items that pass are kept.
+
+**Display names:** the rules in `display_names_v1.json` apply to every item, including old pool questions.
+- Answers show the full dataset name.
+- Role descriptions and meaningless name forms are excluded.
+
+**Duplicates:** an exact duplicate has the same chapter, question and answer. Contrast-pair members win over standalone
+copies.
+
+## Files
+
+- `items.jsonl`: one question per line.
+- `report.json`: counts per track, category, family, answer format and split; tags; exclusions by reason; sources not
+  included and why.
+- `manifest.json`: hashes of every source store, check report, source list, name config, code and output.
+  `release_status` is `not_approved` until human review.
+
+## Item (`comics_qa.benchmark.item.1`)
+
+| Field | Meaning |
+|---|---|
+| `id` | stable ID (`cqa:` + hash of chapter, question, options, answer) |
+| `chapter_id`, `split` | chapter; `seen` / `unseen` series |
+| `question`, `options` | text shown to the model; `options` = `[{letter, text}]` for choice/order questions, else `[]` |
+| `answer` | `{format, value, ...}`, see below |
+| `track` | `official` (answers decided by human annotations / verified OCR) or `experimental` (MAGI reading order or model-written questions; see `uses_model_facts`) |
+| `category`, `family`, `question_form` | content category (dialogue, character, event, story_order, multi_hop, contrast, perception), generator family, form |
+| `tags` | `long_relational`, `contrast_pair`, `shortcut:presence_only`, `procedural_wording`, `page_number_in_question`, `needs_uniqueness_check` |
+| `complexity` | `necessary_pages` (page numbers), `story_hops`, `depth` |
+| `needs_human_verification` | true for AI-checked facts (events, experimental, free generation); see the STATUS human queue |
+| `source` | store name and original item ID (full evidence and proofs stay in the source store) |
+
+## Answer formats (for the evaluation protocol)
+
+| `format` | `value` | Scoring hint |
+|---|---|---|
+| `character` | full dataset name | correct if the reply matches any of `accepted_forms` (full name or a part unique to that character in the chapter) |
+| `choice` | one letter | exact letter |
+| `order` | letters (or page numbers) in order | exact sequence |
+| `letters_per_line` | one letter per line | exact list; per-line partial credit optional |
+| `set` | numbers | exact set (order free) |
+| `count` | integer | exact |
+| `page` | page number | exact |
+| `comparison` | `more` / `fewer` / `same` | exact |
+| `yes_no` | `yes` / `no` | exact |
+| `line` | quoted line text | normalized text match (free-generation items only) |
+
+**Page numbers** in questions and answers are 1-based positions in the full chapter: page 1 is the chapter's first image
+(`p000`). The evaluation must show pages numbered the same way.
+
+## Not included in v0
+
+- **visual_pilot_v1:** 45 items, waiting for the distractor fairness review and image options.
+- **sentences_v1:** 11 sentence-answer plans, to be added with the evaluation protocol.
+- **Superseded versions:** older versions of each store.
