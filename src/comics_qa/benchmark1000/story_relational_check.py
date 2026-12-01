@@ -102,6 +102,44 @@ def check_relational(item, g, v, facts, lines):
                     ' '.join('(%d) %s' % (i + 1, CLUE[c['kind']].format(q=l['quote'])) for i, (c, l) in enumerate(zip(clues, lines))) + ' Who is it?')
         if item.get('question') != expected: errors.append('wording')
         _long_tag(item, [l['page_id'] for l in lines], G, errors)
+    elif fam == 'clue_puzzle_line':
+        clues, t = ev.get('clues', []), ev.get('target')
+        k = len(clues); options = item.get('options', [])
+        if k not in (3, 4) or len(lines) != k + 4 or [o.get('letter') for o in options] != list(LETTERS): return ['clue_shape']
+        anchors, shown = lines[:k], lines[k:]
+        if [c.get('text_id') for c in clues] != [l['text_id'] for l in anchors] or any(c['page_id'] != l['page_id'] for c, l in zip(clues, anchors)):
+            errors.append('clue_lines')
+        x = vis.get(t)
+        if t not in G.universe or not x or (x.get('name_overlay') or {}).get('kind', 'name') != 'name': errors.append('target_not_a_name')
+        clue_pages = [l['page_id'] for l in anchors]
+        if len(set(clue_pages)) != k: errors.append('pages_not_distinct')
+        sets = []
+        for c, l in zip(clues, anchors):
+            s = G.members(c.get('kind'), l['page_id'])
+            if s is None: errors.append('clue_kind'); continue
+            need = {'drawn': CHAR, 'speaks': TEXT, 'silent': CHAR + TEXT, 'not_drawn': CHAR}[c['kind']]
+            if not G.closed(l['page_id'], need): errors.append('coverage_open')
+            if l.get('speaker') == t: errors.append('target_is_anchor_speaker')
+            sets.append(s)
+        if errors: return errors
+        if set(G.universe).intersection(*sets) != {t}: errors.append('not_unique')
+        for i in range(k):
+            if len(set(G.universe).intersection(*[s for j, s in enumerate(sets) if j != i])) < 2: errors.append('clue_not_necessary:%d' % (i + 1))
+        if sum(c['kind'] == 'not_drawn' for c in clues) > 1: errors.append('too_many_negative_clues')
+        if [o.get('text_id') for o in options] != [l['text_id'] for l in shown] or any(o.get('text') != l['quote'] for o, l in zip(options, shown)):
+            errors.append('options_lines')
+        speakers = [l.get('speaker') for l in shown]
+        if speakers.count(t) != 1 or None in speakers or len(set(speakers)) != 4: errors.append('option_speakers')
+        elif item.get('answer', {}).get('value') != LETTERS[speakers.index(t)] or item['answer'].get('identity_id') != t: errors.append('gold')
+        if len({l['page_id'] for l in shown} | set(clue_pages)) != k + 4: errors.append('option_pages')
+        forms = (x or {}).get('verified_forms', [])
+        if any(_mentions(l['quote'], forms) for l in lines): errors.append('name_in_quote')
+        expected = ('One named character fits all of these clues. ' +
+                    ' '.join('(%d) %s' % (i + 1, CLUE[c['kind']].format(q=l['quote'])) for i, (c, l) in enumerate(zip(clues, anchors))) +
+                    ' Which of these lines is said by that character? Choose one: ' +
+                    '; '.join(o['letter'] + ') "' + o['text'] + '"' for o in options) + '.')
+        if item.get('question') != expected: errors.append('wording')
+        _long_tag(item, clue_pages, G, errors)
     elif fam == 'relation_walk':
         if len(lines) != 1 or len(ev.get('next_pages', [])) != 2: return ['walk_shape']
         l = lines[0]; a = l.get('speaker')

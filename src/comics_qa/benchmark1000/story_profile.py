@@ -39,7 +39,8 @@ STORY_FAMILIES = {'quote_speaker_choice': ('dialogue', 'none'), 'quote_speaker_o
                   'line_of_character': ('dialogue', 'none'), 'next_line_speaker': ('dialogue', 'none'),
                   'page_line_order': ('story_order', 'none'),
                   'clue_puzzle': ('multi_hop', 'page_presence'), 'relation_walk': ('multi_hop', 'page_presence'),
-                  'same_speaker': ('multi_hop', 'none'), 'relation_check': ('multi_hop', 'page_presence')}
+                  'same_speaker': ('multi_hop', 'none'), 'relation_check': ('multi_hop', 'page_presence'),
+                  'clue_puzzle_line': ('multi_hop', 'page_presence')}
 BOX_WORDS = re.compile(r'text regions?|depictions?', re.I)
 PRESENCE_WORDS = re.compile(r'\bdrawn\b|\bappears?\b|\bshown\b', re.I)
 PROCEDURAL = re.compile(r'search only|use only pages|start immediately before|condition one|'

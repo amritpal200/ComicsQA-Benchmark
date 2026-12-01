@@ -5,6 +5,7 @@
                   Built target-first (constraint accretion); exactly one character of the chapter fits; every clue is necessary.
 - relation_walk:  (disabled after pilot: walks return to the start; see generate) quote -> speaker A -> A's next speaking page P1 (only one other character drawn: B) -> B's next speaking page
                   P2 -> the only other named character drawn on P2. Five dependent steps.
+- clue_puzzle_line: the same clues, answered by choosing the hidden character's line among four (opt-in `line_puzzles`).
 - same_speaker:   'Which of these lines is said by the same character who says "<q>"?' Four lines from distant pages.
 - relation_check: five statements linking two quoted lines ("the character who says A is drawn / also speaks on the page where
                   someone says B"); answer = numbers of the false statements (false ones are near misses).
@@ -17,10 +18,10 @@ from collections import Counter, defaultdict
 from .story_families import LETTERS, World, character_answer, key, make, names_in
 
 VERSION = 'story_relational.1'
-FAMILIES = ('clue_puzzle', 'relation_walk', 'same_speaker', 'relation_check')
-FORMS = {'clue_puzzle': 'clue_puzzle', 'relation_walk': 'relation_walk', 'same_speaker': 'distant_coreference',
+FAMILIES = ('clue_puzzle', 'relation_walk', 'same_speaker', 'relation_check', 'clue_puzzle_line')
+FORMS = {'clue_puzzle': 'clue_puzzle', 'clue_puzzle_line': 'clue_puzzle', 'relation_walk': 'relation_walk', 'same_speaker': 'distant_coreference',
          'relation_check': 'relation_check'}
-DEFAULTS = {'per_family': 8, 'clues': (3, 4), 'clue_attempts': 1500, 'puzzles_per_target': 2, 'min_span': 5, 'statements': 5, 'min_gap': 3}
+DEFAULTS = {'per_family': 8, 'clues': (3, 4), 'clue_attempts': 1500, 'puzzles_per_target': 2, 'min_span': 5, 'statements': 5, 'min_gap': 3, 'max_not_drawn': 1}
 CHAR, TEXT = ('char_boxes', 'names'), ('text_boxes', 'speaker_links')
 CLUE_TEXT = {'drawn': 'They are drawn on the page where someone says "{q}".',
              'speaks': 'They speak on the page where someone else says "{q}".',
@@ -103,6 +104,76 @@ def clue_puzzle(w, r, lines, cfg):
                         [c[1]['page_id'] for c in chosen], k, t)
             sig = frozenset(c['text_id'] for c in clues)
             if sig in used or any(len(sig & u) > 1 for u in used): continue  # puzzles share at most one anchor line
+            items.append(_tag(item, list(pages), w, cfg)); per_identity[t] += 1; used.add(sig)
+            if per_identity[t] >= cfg['puzzles_per_target'] or len(items) >= cfg['per_family']: break
+    return items
+
+
+def clue_puzzle_line(w, r, lines, cfg):
+    """Clue puzzle whose answer is one of four lines, so the hidden character needs no readable name (any named, non-role
+    character). Wrong options are lines of other characters, near misses (fail exactly one clue) first. At most one
+    'not drawn' clue. Uniqueness is over all named characters, role descriptions included."""
+    items, per_identity, used = [], Counter(), set()
+    spoken = defaultdict(list)
+    for l in lines:
+        if l['speaker'] is not None: spoken[l['speaker']].append(l)
+    def real_name(c):
+        x = w.vis.get(c)
+        return bool(x) and not x.get('generic') and (x.get('name_overlay') or {}).get('kind', 'name') == 'name'
+    targets = sorted((c for c in r.universe if spoken[c] and real_name(c)), key=lambda c: (c in w.frequent, key(cfg['seed'], 'cpl-t', c)))
+    for t in targets:
+        if len(items) >= cfg['per_family']: break
+        forms = w.forms(t)
+        pool = []
+        for l in lines:
+            if l['speaker'] == t or names_in(l['quote'], forms): continue
+            for kind in CLUE_TEXT:
+                s = r.clue_set(kind, l['page_id'])
+                if t in s and r.closed_for(kind, l['page_id']): pool.append((kind, l, frozenset(s)))
+        rng = random.Random(key(cfg['seed'], 'cpl', t))
+        for _ in range(cfg['clue_attempts']):
+            k = rng.choice(cfg['clues']); rng.shuffle(pool)
+            chosen, cand, pages = [], set(r.universe), set()
+            for kind, l, s in pool:
+                if l['page_id'] in pages or sum(c[0] == kind for c in chosen) >= (cfg['max_not_drawn'] if kind == 'not_drawn' else 2): continue
+                new = cand & s
+                if new == cand: continue
+                if (new == {t}) != (len(chosen) == k - 1): continue
+                chosen.append((kind, l, s)); cand = new; pages.add(l['page_id'])
+                if len(chosen) == k: break
+            if len(chosen) != k or cand != {t}: continue
+            if any(len(set(r.universe).intersection(*[c[2] for j, c in enumerate(chosen) if j != i])) < 2 for i in range(k)): continue
+            if max(w.pos[p] for p in pages) - min(w.pos[p] for p in pages) + 1 < cfg['min_span']: continue
+            sig = frozenset(c[1]['text_id'] for c in chosen)
+            if sig in used or any(len(sig & u) > 1 for u in used): continue
+            golds = sorted((l for l in spoken[t] if l['page_id'] not in pages and not names_in(l['quote'], forms)),
+                           key=lambda x: key(cfg['seed'], 'cpl-g', x['text_id']))
+            if not golds: continue
+            gold = golds[0]
+            misses = {c: sum(c not in x[2] for x in chosen) for c in r.universe}
+            others = sorted((l for l in lines if l['speaker'] not in (None, t) and l['page_id'] not in pages | {gold['page_id']}
+                             and not names_in(l['quote'], forms)),
+                            key=lambda x: (misses.get(x['speaker'], 99), key(cfg['seed'], 'cpl-d', t, x['text_id'])))
+            picked, seen_pages, seen_speakers = [], {gold['page_id']}, {t}
+            for l in others:
+                if l['page_id'] in seen_pages or l['speaker'] in seen_speakers: continue
+                picked.append(l); seen_pages.add(l['page_id']); seen_speakers.add(l['speaker'])
+                if len(picked) == 3: break
+            if len(picked) != 3: continue
+            shown = sorted([gold] + picked, key=lambda x: key(cfg['seed'], 'cpl-o', x['text_id']))
+            options = [{'letter': LETTERS[i], 'text': x['quote'], 'text_id': x['text_id']} for i, x in enumerate(shown)]
+            clues = [{'kind': kind, 'text_id': l['text_id'], 'page_id': l['page_id']} for kind, l, _ in chosen]
+            question = ('One named character fits all of these clues. ' +
+                        ' '.join('(%d) %s' % (i + 1, CLUE_TEXT[c[0]].format(q=c[1]['quote'])) for i, c in enumerate(chosen)) +
+                        ' Which of these lines is said by that character? Choose one: ' +
+                        '; '.join(o['letter'] + ') "' + o['text'] + '"' for o in options) + '.')
+            evidence = {'lines': [c[1] for c in chosen] + shown, 'clues': clues, 'target': t, 'universe_size': len(r.universe),
+                        'near_misses': sorted(x['speaker'] for x in picked if misses.get(x['speaker']) == 1),
+                        'coverage': {c[1]['page_id']: _cov(w, c[1]['page_id'], CHAR + TEXT if c[0] == 'silent' else CHAR if c[0] != 'speaks' else TEXT)
+                                     for c in chosen}}
+            item = make(w, 'clue_puzzle_line', question, options, {'type': 'choice', 'value': LETTERS[shown.index(gold)], 'identity_id': t,
+                        'text_id': gold['text_id']}, 'multiple_choice', 'branch_combine', evidence,
+                        [c[1]['page_id'] for c in chosen] + [x['page_id'] for x in shown], k + 1, t)
             items.append(_tag(item, list(pages), w, cfg)); per_identity[t] += 1; used.add(sig)
             if per_identity[t] >= cfg['puzzles_per_target'] or len(items) >= cfg['per_family']: break
     return items
@@ -220,6 +291,7 @@ def generate(g, v, rich, cfg):
     # relation_walk is not generated: on the 6-chapter pilot every walk returned to the start character (conversations
     # alternate between two people), so 'answer the speaker of the quote' would solve all of them (shortcut). Code kept.
     items = clue_puzzle(w, r, lines, cfg) + same_speaker(w, r, lines, cfg) + relation_check(w, r, lines, cfg)
+    if cfg.get('line_puzzles'): items += clue_puzzle_line(w, r, lines, cfg)  # opt-in (story_relational_v2+); v1 unchanged
     for item in items:
         item['version'] = VERSION
         item['question_form'] = FORMS[item['family']]

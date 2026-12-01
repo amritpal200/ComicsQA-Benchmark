@@ -168,3 +168,14 @@ conversations alternate between two people, so "the speaker of the quote" would 
 | **Total** | **130** | **130/130** |
 
 The supply limit is that only 3–6 characters per chapter have a readable name.
+
+**Line-answer clue puzzles** (`clue_puzzle_line`, opt-in with `--line-puzzles`, 2026-11-30): the same clues, but the
+answer is one of four lines: "Which of these lines is said by that character?"
+
+- **Target:** any named character that has a quotable line, so a readable name is not required. Role descriptions are
+  never targets, but uniqueness still counts them.
+- **Clues:** at most one "not drawn" clue.
+- **Wrong options:** lines by three other characters on distinct pages, near misses (fail exactly one clue) first.
+- **Pilot, 6 chapters:** 25 puzzles, all `long_relational`, 143/143 re-check; 16 of them use 3 near-miss distractors.
+- **Effect:** more chapters get long relational questions.
+

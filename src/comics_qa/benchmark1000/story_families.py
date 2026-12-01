@@ -33,7 +33,7 @@ STORE = 'comics_qa.benchmark1000.story_store.1'
 FAMILIES = ('quote_speaker_choice', 'quote_speaker_open', 'quote_order', 'conversation_partner', 'next_speech_partner', 'shared_character',
             'event_actor_choice', 'event_order', 'script_error', 'speaker_table', 'name_trap', 'line_of_character',
             'next_line_speaker', 'page_line_order', 'free_generation',
-            'clue_puzzle', 'relation_walk', 'same_speaker', 'relation_check')
+            'clue_puzzle', 'relation_walk', 'same_speaker', 'relation_check', 'clue_puzzle_line')
 LETTERS = 'ABCD'
 DEFAULTS = {'min_words': 4, 'min_chars': 16, 'max_similarity': 0.6, 'per_family': 12, 'per_answer_identity': 3,
             'order_lines': 4, 'seed': 0, 'pairs_per_kind': 3}

@@ -83,3 +83,24 @@ class RelationalTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class LinePuzzleTests(unittest.TestCase):
+    def test_line_answer_puzzle(self):
+        g, v, r = world()
+        cfg = dict(CFG, line_puzzles=True)
+        items = [i for i in chapter(g, v, r, cfg)['items'] if i['family'] == 'clue_puzzle_line']
+        self.assertTrue(items)
+        for item in items:
+            self.assertEqual(check(item, g, v, r, cfg), {'verified': True, 'errors': []}, item['question'])
+            self.assertIn('long_relational', item['reasoning_tags'])
+            self.assertLessEqual(sum(c['kind'] == 'not_drawn' for c in item['evidence']['clues']), 1)
+            gold = next(l for l in item['evidence']['lines'] if l['text_id'] == item['answer']['text_id'])
+            self.assertEqual(gold['speaker'], item['evidence']['target'])
+        bad = copy.deepcopy(items[0]); bad['answer']['value'] = 'A' if bad['answer']['value'] != 'A' else 'B'
+        self.assertIn('gold', check(bad, g, v, r, cfg)['errors'])
+        # A role description is never the hidden "named character".
+        v2 = copy.deepcopy(v)
+        for x in v2['visibility']:
+            if x['identity_id'] == items[0]['evidence']['target']: x['name_overlay'] = {'kind': 'descriptive'}
+        self.assertIn('target_not_a_name', check(items[0], g, v2, r, cfg)['errors'])

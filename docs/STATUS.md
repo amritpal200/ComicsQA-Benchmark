@@ -59,7 +59,17 @@ Current stage: **Story/event category supply targets met; independent review ide
 1d) **X2 relational families implemented 2026-11-30** (`relational-pilot`, see STORY_FAMILIES.md "Relational families X2"):
    - clue_puzzle (`long_relational`), same_speaker, relation_check; relation_walk disabled (shortcut);
    - pilot on 6 chapters 130/130; 3 new tests;
-   - full run `story_relational_v1` is user-run: expected about 230 clue puzzles plus about 400 + 400 multi-hop items.
+   - **Full run 2026-11-30 (user-run):** `story_relational_v1` 793 items, re-check 793/793:
+     - clue_puzzle 147 (all `long_relational`, 33/50 chapters, 70 distinct answers, ≤4 per answer);
+     - same_speaker 387; relation_check 259.
+   - `story_profile_v7` (pool + story_v5 + events_v2 + relational_v1): **every category target met** (multi-hop natural 1,007).
+   - **Long relational is 147 of 200.** 17 chapters have no puzzle: on average they have only 2.3 readable names (9.8
+     named characters vs 4.2 readable in chapters that do have puzzles).
+   - 55 of 147 puzzles use two "not drawn" clues.
+   - **Implemented 2026-11-30:** `clue_puzzle_line` (`--line-puzzles`), with line answers, any named non-role target,
+     ≤1 "not drawn" clue and near-miss distractors.
+     - Pilot on 6 chapters: 25 puzzles (143/143 with the other families).
+     - The full run `story_relational_v2` (a superset of v1, which is unchanged) is user-run; expected ≥ 250 long relational.
 2) X4: prompt fixes + uniqueness judge. 3) X2 incl. long relational. 4) X5. 5) S9 → S1 → S10. 6) human verification at the end.
 
 ## How to update this file (all agents)

@@ -60,7 +60,7 @@ def check(item, g, v, rich, cfg, events=None):
     if item['family'] == 'free_generation':
         from .freegen_check import check_item  # free generation (freegen.1): typed claims; existing families unchanged
         return check_item(item, g, v, rich, cfg, events or {})
-    if item['family'] in ('clue_puzzle', 'relation_walk', 'same_speaker', 'relation_check'):
+    if item['family'] in ('clue_puzzle', 'relation_walk', 'same_speaker', 'relation_check', 'clue_puzzle_line'):
         from .story_relational_check import check_relational  # X2 families (story_relational.1); existing families unchanged
         errors += check_relational(item, g, v, facts, lines)
         errors += _check_complexity(item, position)
@@ -265,7 +265,8 @@ RULES = {'quote_speaker_open': (1, 1), 'quote_speaker_choice': (1, 1), 'name_tra
          'conversation_partner': (2, 2), 'event_actor_choice': (2, 2), 'line_of_character': (2, 2), 'next_line_speaker': (2, 2),
          'next_speech_partner': (3, 3), 'shared_character': (3, 2),
          'quote_order': (None, 1), 'speaker_table': (None, 1), 'script_error': (None, 1), 'event_order': (None, 1),
-         'clue_puzzle': (None, 2), 'relation_walk': (5, 5), 'same_speaker': (None, 2), 'relation_check': (5, 2)}
+         'clue_puzzle': (None, 2), 'relation_walk': (5, 5), 'same_speaker': (None, 2), 'relation_check': (5, 2),
+         'clue_puzzle_line': (None, 3)}
 
 
 def certify(item, position):
@@ -279,6 +280,7 @@ def certify(item, position):
     if any(p not in position for p in pages): return {'operations': None, 'depth': None, 'pages': [], 'page_span': None}
     pages = sorted(pages, key=position.get)
     ops = rule[0] if rule[0] is not None else len(ev.get('events') or ev.get('lines', []))
+    if item['family'] == 'clue_puzzle_line': ops = len(ev.get('clues', [])) + 1  # clues + finding the line's speaker
     span = position[pages[-1]] - position[pages[0]] + 1 if pages else None
     return {'operations': ops, 'depth': rule[1], 'pages': pages, 'page_span': span}
 
