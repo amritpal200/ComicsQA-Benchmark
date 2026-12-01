@@ -86,7 +86,8 @@ Current stage: **Story/event category supply targets met; independent review ide
      - Long relational 310; human-flagged 884.
      - Excluded 131: pool names 77, story_v5 failed check 12, duplicates 42.
    - Not included: visual_pilot_v1 (fairness review / image options) and sentences_v1 (with the evaluation protocol).
-   - Official build is user-run.
+   - **Official build done 2026-12-01 (user-run):** `/data/151-3/comics/ComicsQA_Benchmark/release/comicsqa_v0`
+     (items.jsonl, report.json, manifest.json), 7,434 questions, byte-identical to the test build. Commit ddc5492.
 2) X4: prompt fixes + uniqueness judge. 3) X2 incl. long relational. 4) X5. 5) S9 → S1 → S10. 6) human verification at the end.
 
 **Decision 2026-12-01 (user): no fixed 1,000 for now.**
