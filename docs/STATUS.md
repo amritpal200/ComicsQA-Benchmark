@@ -69,7 +69,13 @@ Current stage: **Story/event category supply targets met; independent review ide
    - **Implemented 2026-11-30:** `clue_puzzle_line` (`--line-puzzles`), with line answers, any named non-role target,
      ≤1 "not drawn" clue and near-miss distractors.
      - Pilot on 6 chapters: 25 puzzles (143/143 with the other families).
-     - The full run `story_relational_v2` (a superset of v1, which is unchanged) is user-run; expected ≥ 250 long relational.
+     - **Full run 2026-12-01 (user-run):** `story_relational_v2` 948 items, re-check 948/948.
+       - The 793 v1 items are reproduced with identical IDs.
+       - 155 line puzzles (30 chapters, 74 distinct targets).
+     - `story_profile_v8`: **long relational 302 (target 200 met)**, in 36/50 chapters; multi-hop natural 1,162; all
+       category targets met.
+     - Line-puzzle gold letters are skewed (A 30 / B 39 / C 51 / D 35); S9 should balance them.
+     - `story_relational_v2` supersedes v1 for selection.
 2) X4: prompt fixes + uniqueness judge. 3) X2 incl. long relational. 4) X5. 5) S9 → S1 → S10. 6) human verification at the end.
 
 ## How to update this file (all agents)
