@@ -69,3 +69,26 @@ copies.
 - **visual_pilot_v1:** 45 items, waiting for the distractor fairness review and image options.
 - **sentences_v1:** 11 sentence-answer plans, to be added with the evaluation protocol.
 - **Superseded versions:** older versions of each store.
+
+## Public package (`export-public`, step 2)
+
+Decision 2026-12-01 (user): this repo defines the benchmark (data, prompts, scoring, documentation). It does **not** run
+models, and it does not fix image size or context handling: those are the evaluator's choices.
+
+```bash
+bash scripts/benchmark1000.sh export-public --release <release dir> --out <package dir>
+```
+
+The package (code: `public.py`, kit: `public_kit/`) contains:
+- **`data/questions.jsonl`:** no answers; each question has its ready `prompt` text.
+- **`data/answers.jsonl`:** kept separate, so answers can be withheld later. Public vs hidden answers is decided at the
+  end.
+- **`data/chapters.jsonl`:** every page in order, with its PopManga path and sha256. Images are not redistributed.
+- **`prompts.json`:** the prompt templates.
+- **`comicsqa_score.py`:** the official scorer, standard library only.
+- **`README.md`:** the benchmark card, generated with statistics.
+- **`manifest.json`:** hashes of every file.
+
+**Headline score:** official-track accuracy averaged over content categories. Plain accuracy is reported too.
+
+**Check:** feeding the gold answers as predictions gives 100.00% on all 7,430 questions, and empty predictions give 0%.

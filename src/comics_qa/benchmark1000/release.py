@@ -21,7 +21,7 @@ from pathlib import Path
 from .io import digest, publish, read, separate, stable
 
 SCHEMA = 'comics_qa.benchmark.item.1'
-VERSION = 'comicsqa.v0'
+VERSION = 'comicsqa.v0.1'  # v0.1: comparison 'equal'->'same', free-generation line sequences excluded
 STORY_STORE = 'comics_qa.benchmark1000.story_store.1'
 
 
@@ -80,12 +80,14 @@ def _answer(item, names):
         return {'format': 'character', 'value': name, 'accepted_forms': list(forms), 'identity_id': ident}, None
     if t == 'choice': return {'format': 'choice', 'value': v}, None
     if t in ('sequence',) and fmt == 'multi_part': return {'format': 'letters_per_line', 'value': v}, None
-    if t == 'sequence' and all(isinstance(x, str) for x in v): return {'format': 'order', 'value': v}, None
+    if t == 'sequence' and all(isinstance(x, str) for x in v):
+        if not all(len(x) == 1 and x.isupper() for x in v): return None, 'answer_line_sequence_not_scorable'  # free-generation line lists
+        return {'format': 'order', 'value': v}, None
     if t in ('sequence', 'set') and all(isinstance(x, int) for x in v):
         return {'format': 'set' if t == 'set' or fmt == 'set' else 'order', 'value': v}, None
     if t in ('int', 'count'): return {'format': 'count', 'value': v}, None
     if t == 'page': return {'format': 'page', 'value': v}, None
-    if t == 'cmp': return {'format': 'comparison', 'value': v, 'accepted_forms': ['more', 'fewer', 'same']}, None
+    if t == 'cmp': return {'format': 'comparison', 'value': {'equal': 'same', 'less': 'fewer', 'greater': 'more'}.get(v, v)}, None
     if t == 'bool': return {'format': 'yes_no', 'value': 'yes' if v else 'no'}, None
     if t == 'line': return {'format': 'line', 'value': v}, None
     return None, 'answer_format_unknown:' + str(t)

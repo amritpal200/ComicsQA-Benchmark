@@ -1,6 +1,6 @@
 # Project status and to-do
 
-Last updated: 2026-11-30 (interactive Dragon Ball chapter graph and real-data checks).
+Last updated: 2026-12-01 (local ComicsQA v0 question and image browser verified).
 
 Current decision: depth maps are excluded from the benchmark (checked manually; not good enough).
 Current stage: **Story/event category supply targets met; independent review identified checker/complexity and P11 integration gaps before final selection.** See [2026-11-05 review](notes/benchmark1000_independent_review_2026-11-05.md). S9 feasibility selection remains provisional; long-relational/sentence/free-generation targets and final human review remain separate. Earlier: **P11 CPU implementation complete; full pack preparation and MN5 pilot pending**. Ordered legacy/native paraphrase and P10 synthesis packs, exact page crops, independent pack checks, configurable processor/runtime preflight, resumable HTTP jobs and bounded independent response validation are implemented. User will fill MN5 checkpoint/served ID/endpoint/context settings later. No actual processor/model inference/server job has run. Full CPU preparation is user-run; human review remains after Qwen and automated validation.
@@ -88,6 +88,17 @@ Current stage: **Story/event category supply targets met; independent review ide
    - Not included: visual_pilot_v1 (fairness review / image options) and sentences_v1 (with the evaluation protocol).
    - **Official build done 2026-12-01 (user-run):** `/data/151-3/comics/ComicsQA_Benchmark/release/comicsqa_v0`
      (items.jsonl, report.json, manifest.json), 7,434 questions, byte-identical to the test build. Commit ddc5492.
+1f) **Step 2: public benchmark package (2026-12-01).** User decisions:
+   - the repo defines the benchmark (data, prompts, scorer, card); no model-running code; no downscaling choices;
+   - images are not redistributed (PopManga paths + hashes);
+   - public vs hidden answers is decided at the end.
+   Implementation: `export-public` (`public.py`, `public_kit/prompts.json`, `public_kit/comicsqa_score.py`; RELEASE.md).
+   - The scorer is standard-library only. Headline = official accuracy averaged over categories (counting is 46% of
+     official questions).
+   - Release v0.1: comparison `equal`→`same`; 4 free-generation line-sequence answers excluded as not scorable →
+     **7,430 questions**.
+   - Gold-as-prediction check gives 100.00%; 5 scorer tests.
+   - The official v0.1 build and package are user-run.
 2) X4: prompt fixes + uniqueness judge. 3) X2 incl. long relational. 4) X5. 5) S9 → S1 → S10. 6) human verification at the end.
 
 **Decision 2026-12-01 (user): no fixed 1,000 for now.**
@@ -114,6 +125,7 @@ exact commands. Ground truth and source data are never modified.
 ## Done
 | Stage | Output | Notes |
 |---|---|---|
+| ComicsQA v0 release browser (2026-12-01) | [visualization/README.md](../visualization/README.md#browse-comicsqa-v0) | Local `/release` view for 7,434 questions, 50 chapters and 1,864 cited pages. Metadata filters, saved answers, gallery and browser-local page labels with JSON export. Verified every page reference and image existence. JS filtering checks, HTTP smoke and two existing explorer tests passed. Browser rendering remains unverified on this host. Port collision message and alternate `--port 8766` launch verified on cudahpc51. |
 | Interactive chapter graph (2026-11-30) | [visualization/README.md](../visualization/README.md) | Dragon Ball chapter 2 walkthrough opens on the real CKG network, with a named-character overview, dialogue and region views, page and type filters, adjustable neighborhoods, pan/zoom and source inspection. Real chapter filter checks, two Python integration tests, JS syntax and HTTP smoke passed. Browser rendering remains unverified on this host. |
 | Local pipeline explorer (2026-11-30) | [visualization/README.md](../visualization/README.md) | Read-only walkthrough of the 50-chapter catalog, original images, annotation layers, focused graph relations with premises, and live CRL with independent proof checks. Two real-data integration tests, JavaScript syntax and two-chapter HTTP smoke passed. Browser rendering remains unverified on this host. |
 | Expansion X3 free generation (2026-11-05) | `prepare-freegen`, `run-freegen`, `ingest-freegen`, `scripts/benchmark1000_generator_server.sh`; [FREEGEN.md](../src/comics_qa/benchmark1000/FREEGEN.md) | Full X1/X1b runs reviewed: `story_expand_v1` 544 (check 544/544), `story_experimental_v1` 468 (check 468/468). X3: evidence packs at 4 levels (max ~21k tokens), typed-claim proposals, independent claim checker, experimental-track store with `needs_uniqueness_check`; local Qwen3-VL-32B (Instruct-FP8 / Thinking) server with 32k context (new script; annotation server untouched). 4 new tests; real-data ingest trial 1 accepted / 1 rejected, check 1/1. Pilot (`freegen_pilot_full`, 28 packs): Instruct-FP8 217 proposed, 75 accepted (35%), check 75/75. The main losses are claim_false 69 and answer_not_cited 28. Thinking (BF16) does not fit: 8 of 9 responses ran out of tokens mid-reasoning, so Instruct is the generator. Next (CPU): prompt fixes from the rejection reasons, then a uniqueness judge (14B fits on an L40S). |

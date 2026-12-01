@@ -1,0 +1,21 @@
+{
+  "schema": "comicsqa.prompts.1",
+  "version": "comicsqa.v0",
+  "how_to_use": "Show the model all pages of the item's chapter as images, in chapter order, each labelled 'Page N' (N = 1..number of pages; the order and N come from chapters.jsonl). Then give the text: header + question + answer instruction + final-line rule. Every item in questions.jsonl already carries this text in its 'prompt' field. How images are sized or encoded is up to the evaluator.",
+  "header": "You are given all {n_pages} pages of one manga chapter as images, in order, labelled Page 1 to Page {n_pages}. The pages are Japanese manga translated into English, so panels and speech bubbles inside a page are read from right to left. Answer the question using only these pages.",
+  "page_label": "Page {n}",
+  "answer_instructions": {
+    "character": "Answer with the character's name only.",
+    "choice": "Answer with the letter of the correct option only (A, B, C or D).",
+    "order_letters": "Answer with the letters in the correct order, separated by commas (for example: B, D, A, C).",
+    "order_numbers": "Answer with the page numbers in the correct order, separated by commas.",
+    "letters_per_line": "Answer with one letter per line, in the order of the lines, separated by commas.",
+    "set": "Answer with all the requested numbers, separated by commas. If there are none, answer: none.",
+    "count": "Answer with a single whole number.",
+    "page": "Answer with the page number only.",
+    "comparison": "Answer with one word: more, fewer or same.",
+    "yes_no": "Answer with yes or no.",
+    "line": "Answer with the exact line as it is written in the speech bubble."
+  },
+  "final_line": "End your reply with a last line of the form 'Final answer: <answer>'."
+}

@@ -1,6 +1,6 @@
 {
   "schema": "comics_qa.benchmark.release_sources.1",
-  "version": "comicsqa.v0",
+  "version": "comicsqa.v0.1",
   "decided": "2026-12-01: keep every question that passes its checks; newest version of each store only",
   "sources": [
     {"name": "pool_v1", "kind": "pool", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/pool_v1", "check": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/pool_v1.proofs.json", "track": "official"},

@@ -20,6 +20,8 @@ class ReleaseAnswerTests(unittest.TestCase):
         self.assertEqual(_answer(item('count', type='int', value=7), NAMES)[0], {'format': 'count', 'value': 7})
         self.assertEqual(_answer(item('boolean', type='bool', value=False), NAMES)[0], {'format': 'yes_no', 'value': 'no'})
         self.assertEqual(_answer(item('multiple_choice', type='cmp', value='more'), NAMES)[0]['format'], 'comparison')
+        self.assertEqual(_answer(item('multiple_choice', type='cmp', value='equal'), NAMES)[0]['value'], 'same')
+        self.assertEqual(_answer(item('sequence', type='sequence', value=['a line', 'another']), NAMES)[1], 'answer_line_sequence_not_scorable')
         self.assertEqual(_answer(item('x', type='weird', value=1), NAMES)[1], 'answer_format_unknown:weird')
 
     def test_question_names(self):

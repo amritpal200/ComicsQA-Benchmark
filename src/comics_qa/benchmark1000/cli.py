@@ -317,6 +317,10 @@ def main(argv=None):
     release.add_argument('--sources', type=Path, default=Path(__file__).resolve().parents[3] / 'configs/benchmark1000/release_sources_v0.json')
     release.add_argument('--display-names', type=Path, default=Path(__file__).resolve().parents[3] / 'configs/benchmark1000/display_names_v1.json')
     release.add_argument('--out', type=Path, required=True)
+    public = sub.add_parser('export-public', help='Public benchmark package: questions/answers/chapters, prompts, scorer, card')
+    public.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
+    public.add_argument('--release', type=Path, required=True)
+    public.add_argument('--out', type=Path, required=True)
     fg_prep = sub.add_parser('prepare-freegen', help='Free generation: chapter evidence packs (page/window/selection/chapter)')
     fg_prep.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
     fg_prep.add_argument('--events', type=Path, help='Audited event facts to include (e.g. reports/benchmark1000/events_v1)')
@@ -424,6 +428,9 @@ def main(argv=None):
             from .release import build
             report = build(args.sources, args.bench_root, args.out, args.display_names)
             result = {'output': str(args.out), 'items': report['items'], 'tracks': report['tracks'], 'excluded': sum(report['excluded'].values())}
+        elif args.command == 'export-public':
+            from .public import build as build_public
+            result = {'output': str(args.out), **build_public(args.release, args.bench_root, args.out)}
         elif args.command == 'prepare-freegen':
             from .freegen import prepare as fg_prepare
             result = {'output': str(args.out), **fg_prepare(args.bench_root, args.out, args.chapter,
