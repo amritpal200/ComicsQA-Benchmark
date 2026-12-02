@@ -7,6 +7,7 @@ distinctiveness of every quote and the order of pages.
 """
 import difflib
 import re
+from collections import defaultdict
 from comics_qa.evidence.graph.rich.model import normalize
 
 LETTERS = 'ABCD'
@@ -63,6 +64,10 @@ def check(item, g, v, rich, cfg, events=None):
     if item['family'] in ('clue_puzzle', 'relation_walk', 'same_speaker', 'relation_check', 'clue_puzzle_line'):
         from .story_relational_check import check_relational  # X2 families (story_relational.1); existing families unchanged
         errors += check_relational(item, g, v, facts, lines)
+        if (item.get('evidence') or {}).get('form_rule') == 'choice_when_unnamed':
+            gen = {n['id'] for n in g['nodes'] if n['type'] == 'Character' and n.get('generic')}
+            base = item['question'].split(' Choose one: ')[0] if item.get('options') else item['question']
+            errors += _choice_rule(item, facts, gen, vis, item.get('answer', {}).get('identity_id'), lines, base)
         errors += _check_complexity(item, position)
         if re.search(r'\bpages? \d', re.sub(r'"[^"]*"', '', item.get('question', '')), re.I): errors.append('page_number_in_question')
         return {'verified': not errors, 'errors': errors}
@@ -72,7 +77,13 @@ def check(item, g, v, rich, cfg, events=None):
         errors += _check_complexity(item, position)
         return {'verified': not errors, 'errors': errors}
     options = item.get('options', [])
-    open_answer = item['family'] in ('quote_speaker_open', 'conversation_partner', 'next_speech_partner', 'shared_character')
+    # Unnamed-people rule (form_rule 'choice_when_unnamed'): partner-type questions take 4 named options exactly when
+    # unnamed people are drawn on the answer pages; the base wording is then followed by the option list.
+    rule = (item.get('evidence') or {}).get('form_rule') == 'choice_when_unnamed'
+    partner_choice = rule and bool(options) and item['family'] in PARTNER
+    q_text = item.get('question', '').split(' Choose one: ')[0] if partner_choice else item.get('question')
+    target = item.get('answer', {}).get('identity_id')
+    open_answer = item['family'] in ('quote_speaker_open', 'conversation_partner', 'next_speech_partner', 'shared_character') and not partner_choice
     if open_answer and options: errors.append('options')
     if not open_answer and ([o.get('letter') for o in options] != list(LETTERS[:len(options)]) or len(options) != 4): errors.append('options')
     if open_answer:
@@ -103,7 +114,7 @@ def check(item, g, v, rich, cfg, events=None):
             if line.get('speaker') not in drawn: errors.append('speaker_not_drawn')
             if sorted(c for c in drawn if c != line.get('speaker') and c not in generic) != [target]: errors.append('partner_not_unique')
             expected = 'Someone says "' + line['quote'] + '". Which other named character is drawn on the same page as this line?'
-            if item.get('question') != expected: errors.append('wording')
+            if q_text != expected: errors.append('wording')
     elif item['family'] == 'next_speech_partner':
         if lines:
             line = lines[0]; s = line.get('speaker'); p = line['page_id']
@@ -121,7 +132,7 @@ def check(item, g, v, rich, cfg, events=None):
                 if sorted(identified(q) - {s}) != [target]: errors.append('partner_not_unique')
             expected = ('The character who says "' + line['quote'] + '" speaks again later in the chapter. '
                         'On the next page where this character speaks, which other named character is drawn?')
-            if item.get('question') != expected: errors.append('wording')
+            if q_text != expected: errors.append('wording')
     elif item['family'] == 'shared_character':
         if len(lines) == 2:
             a, b = lines
@@ -133,7 +144,7 @@ def check(item, g, v, rich, cfg, events=None):
             if target in (a.get('speaker'), b.get('speaker')): errors.append('shared_is_speaker')
             expected = ('Which named character is drawn both on the page where someone says "' + a['quote'] +
                         '" and on the page where someone says "' + b['quote'] + '"?')
-            if item.get('question') != expected: errors.append('wording')
+            if q_text != expected: errors.append('wording')
     elif item['family'] == 'quote_speaker_choice':
         if len(lines) != 1: errors.append('lines')
         else:
@@ -168,6 +179,7 @@ def check(item, g, v, rich, cfg, events=None):
         errors += _check_event(item, facts, vis, position, events or {}, closed)
     else:
         errors.append('family')
+    if rule and item['family'] in PARTNER: errors += _choice_rule(item, facts, generic, vis, target, lines, q_text)
     # Page numbers may appear inside a quoted line, never in the question's own words.
     if re.search(r'\bpages? \d', re.sub(r'"[^"]*"', '', item.get('question', '')), re.I): errors.append('page_number_in_question')
     errors += _check_complexity(item, position)
@@ -190,6 +202,11 @@ def check_pair(members):
     elif ca['kind'] == 'partner':
         if a['family'] != 'conversation_partner' or la.get('speaker') != lb.get('speaker') or la['page_id'] == lb['page_id']:
             errors.append('pair_not_same_speaker')
+        ea, eb = a['evidence'], b['evidence']
+        if ea.get('pair_choice') or eb.get('pair_choice') or a.get('options') or b.get('options'):
+            # one form for both members: same options, and at least one member has unnamed people on its page
+            if not (ea.get('pair_choice') and eb.get('pair_choice')) or a['options'] != b['options'] or not (ea.get('unnamed_pages') or eb.get('unnamed_pages')):
+                errors.append('pair_choice_form')
     else:
         errors.append('pair_kind')
     return errors
@@ -293,3 +310,41 @@ def _check_complexity(item, position):
     if declared.get('story_hops') != c['operations']: errors.append('complexity_hops')
     if declared.get('necessary_pages') != c['pages']: errors.append('complexity_pages')
     return errors
+
+
+PARTNER = ('conversation_partner', 'next_speech_partner', 'shared_character', 'clue_puzzle')
+
+
+def _choice_rule(item, facts, generic, vis, target, lines, base_question):
+    """Recomputed from raw facts: unnamed (generic) people on the answer pages <=> 4 named options; wrong options fail."""
+    ev, fam, options = item['evidence'], item['family'], item.get('options') or []
+    if fam == 'conversation_partner': pages = [lines[0]['page_id']] if lines else []
+    elif fam == 'next_speech_partner': pages = [ev.get('next_page')]
+    elif fam == 'shared_character': pages = [l['page_id'] for l in lines]
+    else: pages = [c['page_id'] for c in ev.get('clues', []) if c.get('kind') in ('drawn', 'speaks', 'silent')]
+    drawn = defaultdict(set)
+    for f in facts.values():
+        if f['rel'] == 'present': drawn[f['args'][1]].add(f['args'][0])
+    bad = sorted({p for p in pages if drawn[p] & generic})
+    errors = []
+    if sorted(ev.get('unnamed_pages', [])) != bad: errors.append('unnamed_pages')
+    # A contrast-pair member may carry options without unnamed people when its partner needs them (check_pair verifies).
+    if bool(bad) != bool(options) and not (ev.get('pair_choice') and options and 'contrast' in item): return errors + ['choice_rule_form']
+    if not options: return errors
+    ids = [o.get('identity_id') for o in options]
+    if [o.get('letter') for o in options] != list(LETTERS) or len(set(ids)) != 4 or len({o.get('text') for o in options}) != 4: errors.append('options')
+    if ids.count(target) != 1 or item['answer'].get('value') != LETTERS[ids.index(target)] or item['answer'].get('type') != 'choice': errors.append('gold')
+    for o in options:
+        if not _visible(vis.get(o.get('identity_id')), o.get('text')): errors.append('name_not_readable:' + str(o.get('text')))
+    speaker = lines[0].get('speaker') if lines else None
+    for c in ids:
+        if c == target: continue
+        if fam == 'conversation_partner' and (pages[0] in {p for p, cs in drawn.items() if c in cs} or c == speaker): errors.append('wrong_option_fits')
+        if fam == 'next_speech_partner' and (c in drawn[pages[0]] or c == speaker): errors.append('wrong_option_fits')
+        if fam == 'shared_character' and all(c in drawn[p] for p in pages): errors.append('wrong_option_fits')
+    if any(' ' + _words(f) + ' ' in ' ' + _words(l['quote']) + ' ' for l in lines for c in ids for f in (vis.get(c) or {}).get('verified_forms', [])):
+        errors.append('name_in_quote')
+    expected = base_question + ' Choose one: ' + '; '.join(o['letter'] + ') ' + o['text'] for o in options) + '.'
+    if item.get('question') != expected: errors.append('wording')
+    return errors
+

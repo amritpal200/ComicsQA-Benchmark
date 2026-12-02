@@ -292,6 +292,9 @@ def generate(g, v, rich, cfg):
     # alternate between two people), so 'answer the speaker of the quote' would solve all of them (shortcut). Code kept.
     items = clue_puzzle(w, r, lines, cfg) + same_speaker(w, r, lines, cfg) + relation_check(w, r, lines, cfg)
     if cfg.get('line_puzzles'): items += clue_puzzle_line(w, r, lines, cfg)  # opt-in (story_relational_v2+); v1 unchanged
+    if cfg.get('choice_when_unnamed'):  # opt-in unnamed-people rule for open clue puzzles (story_families.apply_choice_rule)
+        from .story_families import apply_choice_rule
+        items = apply_choice_rule(w, items, cfg)
     for item in items:
         item['version'] = VERSION
         item['question_form'] = FORMS[item['family']]

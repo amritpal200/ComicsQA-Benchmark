@@ -102,6 +102,12 @@ Current stage: **Story/event category supply targets met; independent review ide
    - **v0.2 (2026-12-01):** `name_pages` and `options_removable`/`open_answer` per question (user request: future filters).
      - Test build 7,430; gold check 100%; 2 new tests.
      - Removable: 621. Not removable: 1,935. Name pages present for every character answer.
+1g) **Unnamed-people rule (2026-12-02, user decision):**
+   - Partner/shared/clue questions become 4-option choice only when unnamed people are drawn on the answer pages, else
+     they stay open (`--choice-when-unnamed`). Partner contrast pairs share options.
+   - Old pool and free generation are only tagged `unnamed_also_drawn` (release v0.3).
+   - Pilot on 6 chapters 216/216 + 146/146; tests pass.
+   - Needs user-run regeneration: story_v6, story_relational_v3, then release v0.3 and package.
 2) X4: prompt fixes + uniqueness judge. 3) X2 incl. long relational. 4) X5. 5) S9 → S1 → S10. 6) human verification at the end.
 
 **Decision 2026-12-01 (user): no fixed 1,000 for now.**

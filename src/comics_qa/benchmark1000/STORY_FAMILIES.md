@@ -179,3 +179,31 @@ answer is one of four lines: "Which of these lines is said by that character?"
 - **Pilot, 6 chapters:** 25 puzzles, all `long_relational`, 143/143 re-check; 16 of them use 3 near-miss distractors.
 - **Effect:** more chapters get long relational questions.
 
+## Unnamed-people rule (`--choice-when-unnamed`, 2026-12-02)
+
+User decision: a question asking for a named character drawn on a page is ambiguous when unnamed people (annotated
+"none") are also drawn on the page(s) the answer depends on. A reader cannot always tell which figures the story names.
+
+**Which pages count:**
+- conversation partner: the line's page;
+- next speech partner: the next speaking page;
+- shared character: both pages;
+- clue puzzle: the pages of its positive clues (drawn / speaks / silent).
+
+**What happens:**
+- **Unnamed people on those pages:** the question gets four named options. The wrong options provably fail:
+  - not drawn on that page, and not the speaker (partner questions);
+  - not drawn on both pages (shared character);
+  - not the target (clue puzzle).
+- **Otherwise:** the question stays open.
+- **No 3 readable wrong options:** the question is dropped.
+- **Partner contrast pairs:** if either member is ambiguous, both members get the same four options (both answers plus
+  two characters on neither page), so the pair keeps one form.
+- `evidence.form_rule` / `unnamed_pages` / `pair_choice` record the decision. The checker (`story_check._choice_rule`,
+  `check_pair`) recomputes it from raw facts.
+
+**Pilot on 6 chapters:** 216 + 146 items, re-check 100%.
+
+**Release:** open character questions that still have unnamed people on their pages (old pool, free generation) get
+the tag `unnamed_also_drawn` and are not changed.
+

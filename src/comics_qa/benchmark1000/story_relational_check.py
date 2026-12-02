@@ -80,7 +80,8 @@ def check_relational(item, g, v, facts, lines):
     if any(l['page_id'] not in G.pos for l in lines): return ['unknown_page']
     if fam == 'clue_puzzle':
         clues, t = ev.get('clues', []), ev.get('target')
-        if len(clues) not in (3, 4) or len(clues) != len(lines) or item.get('options'): return ['clue_shape']
+        choice = ev.get('form_rule') == 'choice_when_unnamed' and bool(item.get('options'))  # options verified in story_check._choice_rule
+        if len(clues) not in (3, 4) or len(clues) != len(lines) or (item.get('options') and not choice): return ['clue_shape']
         if [c.get('text_id') for c in clues] != [l['text_id'] for l in lines] or any(c['page_id'] != l['page_id'] for c, l in zip(clues, lines)):
             errors.append('clue_lines')
         if len({l['page_id'] for l in lines}) != len(lines): errors.append('pages_not_distinct')
@@ -97,10 +98,11 @@ def check_relational(item, g, v, facts, lines):
         for i in range(len(sets)):
             if len(set(G.universe).intersection(*[s for j, s in enumerate(sets) if j != i])) < 2: errors.append('clue_not_necessary:%d' % (i + 1))
         if not any(c['kind'] in ('drawn', 'speaks', 'silent') for c in clues): errors.append('no_positive_clue')
-        _open_answer(item, vis, t, lines, errors)
+        if not choice: _open_answer(item, vis, t, lines, errors)
+        elif item.get('answer', {}).get('identity_id') != t: errors.append('answer')
         expected = ('One named character fits all of these clues. ' +
                     ' '.join('(%d) %s' % (i + 1, CLUE[c['kind']].format(q=l['quote'])) for i, (c, l) in enumerate(zip(clues, lines))) + ' Who is it?')
-        if item.get('question') != expected: errors.append('wording')
+        if (item.get('question', '').split(' Choose one: ')[0] if choice else item.get('question')) != expected: errors.append('wording')
         _long_tag(item, [l['page_id'] for l in lines], G, errors)
     elif fam == 'clue_puzzle_line':
         clues, t = ev.get('clues', []), ev.get('target')

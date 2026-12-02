@@ -22,7 +22,7 @@ from pathlib import Path
 from .io import digest, publish, read, separate, stable
 
 SCHEMA = 'comics_qa.benchmark.item.1'
-VERSION = 'comicsqa.v0.2'  # v0.1: comparison 'equal'->'same', line sequences excluded; v0.2: name_pages, options_removable/open_answer
+VERSION = 'comicsqa.v0.3'  # v0.1: comparison fix; v0.2: name_pages, options_removable/open_answer; v0.3: unnamed-people rule
 STORY_STORE = 'comics_qa.benchmark1000.story_store.1'
 
 
@@ -179,12 +179,16 @@ def build(sources_path, bench_root, out, names_path):
                           ({'shortcut:' + p['shortcut']} if p.get('shortcut') else set()) |
                           ({'procedural_wording'} if p['wording_style'] == 'procedural' else set()) |
                           ({'page_number_in_question'} if p['page_reference'] else set()) |
-                          ({'needs_uniqueness_check'} if 'needs_uniqueness_check' in flags else set()))
+                          ({'needs_uniqueness_check'} if 'needs_uniqueness_check' in flags else set()) |
+                          ({'unnamed_also_drawn'} if unnamed else set()))
             complexity = item.get('complexity') or {}
             pos = {pid: n for n, pid in enumerate(_chapter_pages(str(bench_root), item['chapter_id']), 1)}
             pages = [pos[x] for x in complexity.get('necessary_pages') or [] if x in pos]
             options = [{'letter': o['letter'], 'text': o['text']} for o in item.get('options') or [] if 'letter' in o]
             removable, why_open, open_answer = _open_answer(item, names)
+            # Only questions that ask which named character is drawn/appears/fits (not "who says ...", decided by the speaker link).
+            unnamed = (answer['format'] == 'character' and re.search(r'named character|\bdrawn\b|\bappears?\b', item['question'], re.I) is not None
+                       and _unnamed_on(str(bench_root), item['chapter_id'], tuple(pages_of(item))))
             core = {'chapter_id': item['chapter_id'], 'question': item['question'], 'options': options, 'answer': answer}
             rows.append({'schema': SCHEMA, 'version': VERSION, 'id': 'cqa:' + stable(core)[:24], **core,
                          'split': item['split'], 'track': s['track'] if item.get('track') != 'experimental' else 'experimental',
@@ -226,3 +230,24 @@ def _chapter_pages(bench_root, chapter_id):
         c = json.loads(raw)
         if c['chapter_id'] == chapter_id: return tuple(c['page_ids'])
     raise ValueError('Unknown chapter ' + chapter_id)
+
+
+def pages_of(item):
+    return (item.get('complexity') or {}).get('necessary_pages') or []
+
+
+@lru_cache(maxsize=4096)
+def _unnamed_on(bench_root, chapter_id, page_ids):
+    """True if a character annotated without a name ("none") is drawn on any of these pages (open character answers:
+    the reader may not know which drawn figure is "named"; user decision 2026-12-02: tag, do not change)."""
+    pages = _core_pages(bench_root)
+    return any(not c.get('named') for p in page_ids for c in pages.get(p, {}).get('characters', []))
+
+
+@lru_cache(maxsize=1)
+def _core_pages(bench_root):
+    out = {}
+    for raw in (Path(bench_root) / 'core/v1/pages.jsonl').read_text().splitlines():
+        p = json.loads(raw); out[p['page_id']] = {'characters': [{'named': c.get('named')} for c in p.get('characters', [])]}
+    return out
+

@@ -381,11 +381,98 @@ def validate(item):
     return item
 
 
+# Unnamed-people rule (user decision 2026-12-02; opt-in cfg['choice_when_unnamed']). A question that asks for a named
+# character drawn on a page is ambiguous to a reader when unnamed people (annotated "none") are also drawn on the page(s)
+# the answer depends on. Such questions get four named options (the wrong ones provably fail the condition); questions
+# without unnamed people on those pages stay open. evidence.form_rule / unnamed_pages record this for the checker.
+CHOICE_RULE = 'choice_when_unnamed'
+
+
+def answer_pages(item):
+    """Pages whose drawn characters decide the answer, or None for families without this rule."""
+    ev, fam = item['evidence'], item['family']
+    if fam == 'conversation_partner': return [ev['lines'][0]['page_id']]
+    if fam == 'next_speech_partner': return [ev['next_page']]
+    if fam == 'shared_character': return [l['page_id'] for l in ev['lines']]
+    if fam == 'clue_puzzle': return [c['page_id'] for c in ev['clues'] if c['kind'] in ('drawn', 'speaks', 'silent')]
+    return None
+
+
+def unnamed_pages(w, pages):
+    return sorted({p for p in pages for c in w.on_page_ids[p] if c in w.generic}, key=w.pos.get)
+
+
+def wrong_option(w, item, c):
+    """True if character c provably does not satisfy the question (closed coverage is already required on these pages)."""
+    ev, fam = item['evidence'], item['family']
+    if fam == 'conversation_partner': return ev['lines'][0]['page_id'] not in w.presence.get(c, set()) and c != ev['lines'][0]['speaker']
+    if fam == 'next_speech_partner': return ev['next_page'] not in w.presence.get(c, set()) and c != ev['lines'][0]['speaker']
+    if fam == 'shared_character': return not all(l['page_id'] in w.presence.get(c, set()) for l in ev['lines'])
+    return c != item['answer']['identity_id']  # clue_puzzle: the target is the only named character fitting all clues
+
+
+def apply_choice_rule(w, items, cfg):
+    """Ambiguous items become 4-option questions (or are dropped if 3 readable wrong options do not exist); contrast pairs
+    whose members would change form are dropped (both members keep one form)."""
+    out, drop_pairs = [], set()
+    for item in items:
+        pages = answer_pages(item)
+        if pages is None: out.append(item); continue
+        bad = unnamed_pages(w, pages)
+        item['evidence'] = {**item['evidence'], 'form_rule': CHOICE_RULE, 'unnamed_pages': bad}
+        if 'contrast' in item: out.append(item); continue  # pairs are handled together below
+        if not bad: out.append(item); continue
+        gold = item['answer']['identity_id']
+        near = {c: sum(p in w.presence.get(c, set()) for p in pages) for c in w.names}
+        pool = sorted((c for c in w.names if c != gold and w.names[c] != w.names[gold] and wrong_option(w, item, c)),
+                      key=lambda c: (-near[c], c not in w.speaks, key(cfg['seed'], 'cw', item['item_id'], c)))
+        picked, shown = [], {w.names[gold]}
+        for c in pool:
+            if w.names[c] in shown or any(names_in(l['quote'], w.forms(c)) for l in item['evidence']['lines']): continue
+            picked.append(c); shown.add(w.names[c])
+            if len(picked) == 3: break
+        if len(picked) != 3: continue
+        order = sorted([gold] + picked, key=lambda c: key(cfg['seed'], 'cw-o', item['item_id'], c))
+        options = [{'letter': LETTERS[i], 'text': w.names[c], 'identity_id': c} for i, c in enumerate(order)]
+        item['question'] = item['question'] + ' Choose one: ' + '; '.join(o['letter'] + ') ' + o['text'] for o in options) + '.'
+        item['options'] = options
+        item['answer'] = {'type': 'choice', 'value': LETTERS[order.index(gold)], 'identity_id': gold, 'display': w.names[gold]}
+        item['answer_format'] = 'multiple_choice'
+        item['evidence']['option_visibility'] = {c: w.vis[c]['verified_evidence_ids'] for c in order}
+        item['item_id'] = 'story:' + stable(core_of(item))
+        out.append(item)
+    # Partner contrast pairs: if either member is ambiguous, both members get the same four options (both answers + two
+    # characters on neither page), so the pair keeps one form and still differs only in the line.
+    pairs = defaultdict(list)
+    for i in out:
+        if 'contrast' in i and i['family'] == 'conversation_partner': pairs[i['contrast']['pair_id']].append(i)
+    for pid, members in pairs.items():
+        if len(members) != 2 or not any(m['evidence']['unnamed_pages'] for m in members): continue
+        golds = [m['answer']['identity_id'] for m in members]; speaker = members[0]['evidence']['lines'][0]['speaker']
+        pages = [m['evidence']['lines'][0]['page_id'] for m in members]
+        pool = sorted((c for c in w.names if c not in golds and c != speaker and not any(p in w.presence.get(c, set()) for p in pages)
+                       and w.names[c] not in {w.names[g] for g in golds}),
+                      key=lambda c: (c not in w.speaks, key(cfg['seed'], 'cw-pair', pid, c)))
+        pool = [c for c in pool if not any(names_in(m['evidence']['lines'][0]['quote'], w.forms(c)) for m in members)]
+        if len(pool) < 2 or len({w.names[g] for g in golds}) != 2: drop_pairs.add(pid); continue
+        order = sorted(golds + pool[:2], key=lambda c: key(cfg['seed'], 'cw-pair-o', pid, c))
+        options = [{'letter': LETTERS[i], 'text': w.names[c], 'identity_id': c} for i, c in enumerate(order)]
+        for m, gold in zip(members, golds):
+            m['question'] = m['question'] + ' Choose one: ' + '; '.join(o['letter'] + ') ' + o['text'] for o in options) + '.'
+            m['options'] = options
+            m['answer'] = {'type': 'choice', 'value': LETTERS[order.index(gold)], 'identity_id': gold, 'display': w.names[gold]}
+            m['answer_format'] = 'multiple_choice'
+            m['evidence'] = {**m['evidence'], 'pair_choice': True, 'option_visibility': {c: w.vis[c]['verified_evidence_ids'] for c in order}}
+            m['item_id'] = 'story:' + stable(core_of(m))
+    return [i for i in out if i.get('contrast', {}).get('pair_id') not in drop_pairs]
+
+
 def chapter(g, v, rich, cfg):
     from .story_check import check, check_pair
     w = World(g, v, rich); lines = w.lines(cfg)
     items = (quote_speaker_choice(w, lines, cfg) + quote_order(w, lines, cfg) + conversation_partner(w, lines, cfg)
              + next_speech_partner(w, lines, cfg) + shared_character(w, lines, cfg) + contrast_pairs(w, lines, cfg))
+    if cfg.get(CHOICE_RULE): items = apply_choice_rule(w, items, cfg)
     results = {i['item_id']: check(i, g, v, rich, cfg) for i in items}
     members = defaultdict(list)
     for i in items:

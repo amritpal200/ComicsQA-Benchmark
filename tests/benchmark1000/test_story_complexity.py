@@ -55,5 +55,32 @@ class EventCoverageTests(unittest.TestCase):
         self.assertEqual(tags, {'event_actor_choice': 'presence_only', 'event_order': None})
 
 
+class UnnamedChoiceRuleTests(unittest.TestCase):
+    """User decision 2026-12-02: 4 named options exactly when unnamed people are drawn on the answer pages."""
+    def test_partner_becomes_choice_only_with_unnamed_people(self):
+        cfg = dict(CFG, choice_when_unnamed=True)
+        clean = {1: ['s__rin', 's__yukio'], 2: ['s__yukio', 's__mephisto'], 3: ['s__mephisto', 's__shiro'], 4: ['s__shiro', 's__kuro'],
+                 5: ['s__rin', 's__kuro'], 6: ['s__yukio', 's__kuro']}
+        g, v, r = world(presence=clean)
+        open_items = [i for i in chapter(g, v, r, cfg)['items'] if i['family'] == 'conversation_partner']
+        self.assertTrue(open_items)
+        for i in open_items:
+            self.assertEqual((i['options'], i['evidence']['unnamed_pages']), ([], []))
+            self.assertEqual(check(i, g, v, r, cfg), {'verified': True, 'errors': []})
+        crowd = {p: ws + ['s__unnamed1'] for p, ws in clean.items()}
+        g2, v2, r2 = world(presence=crowd)
+        choice = [i for i in chapter(g2, v2, r2, cfg)['items'] if i['family'] == 'conversation_partner']
+        self.assertTrue(choice)
+        for i in choice:
+            self.assertEqual(len(i['options']), 4)
+            self.assertIn(' Choose one: ', i['question'])
+            self.assertEqual(check(i, g2, v2, r2, cfg), {'verified': True, 'errors': []})
+            gold = i['answer']['identity_id']; page = i['evidence']['lines'][0]['page_id']
+            for o in i['options']:
+                if o['identity_id'] != gold: self.assertNotIn(o['identity_id'], {c for p, ws in crowd.items() for c in ws if g2['page_ids'][p - 1] == page})
+        # The same open question is rejected when unnamed people are on its page, and a choice question without them.
+        self.assertIn('choice_rule_form', check(open_items[0], g2, v2, r2, cfg)['errors'])
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -259,6 +259,7 @@ def main(argv=None):
     story_pilot.add_argument('--chapter', action='append')
     story_pilot.add_argument('--per-family', type=int, default=12)
     story_pilot.add_argument('--display-names', type=Path, help='Display-name config (e.g. configs/benchmark1000/display_names_v1.json): full names only, role descriptions filtered')
+    story_pilot.add_argument('--choice-when-unnamed', action='store_true', help='Partner/clue questions get 4 named options when unnamed people are drawn on the answer pages')
     story_pilot.add_argument('--out', type=Path, required=True)
     story_check = sub.add_parser('check-story', help='Independent re-check of every story item against the evidence')
     story_check.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
@@ -311,6 +312,7 @@ def main(argv=None):
     relational.add_argument('--per-family', type=int, default=8)
     relational.add_argument('--line-puzzles', action='store_true', help='Also generate clue puzzles answered by a line (any named character)')
     relational.add_argument('--display-names', type=Path, help='Display-name config (e.g. configs/benchmark1000/display_names_v1.json)')
+    relational.add_argument('--choice-when-unnamed', action='store_true', help='Partner/clue questions get 4 named options when unnamed people are drawn on the answer pages')
     relational.add_argument('--out', type=Path, required=True)
     release = sub.add_parser('build-release', help='One benchmark file from all checked stores (display names, dedup, one schema)')
     release.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
@@ -387,7 +389,7 @@ def main(argv=None):
             result = create(args.requests, args.bench_root, args.out, args.max_evidence)
         elif args.command == 'story-pilot':
             from .story_families import run as story_run
-            report = story_run(args.bench_root, args.out, args.chapter, _names(args, {'per_family': args.per_family}))
+            report = story_run(args.bench_root, args.out, args.chapter, _names(args, {'per_family': args.per_family, **({'choice_when_unnamed': True} if args.choice_when_unnamed else {})}))
             result = {'output': str(args.out), 'candidates': report['candidates'], 'families': report['families'],
                       'rejected': report['rejected'], 'release_status': 'not_approved'}
         elif args.command == 'check-story':
@@ -422,7 +424,7 @@ def main(argv=None):
             result = {'output': str(args.out), 'candidates': report['candidates'], 'families': report['families'], 'rejected': report['rejected']}
         elif args.command == 'relational-pilot':
             from .story_relational import run as relational_run
-            report = relational_run(args.bench_root, args.out, args.chapter, _names(args, {'per_family': args.per_family, **({'line_puzzles': True} if args.line_puzzles else {})}))
+            report = relational_run(args.bench_root, args.out, args.chapter, _names(args, {'per_family': args.per_family, **({'line_puzzles': True} if args.line_puzzles else {}), **({'choice_when_unnamed': True} if args.choice_when_unnamed else {})}))
             result = {'output': str(args.out), 'candidates': report['candidates'], 'families': report['families'], 'rejected': report['rejected']}
         elif args.command == 'build-release':
             from .release import build
