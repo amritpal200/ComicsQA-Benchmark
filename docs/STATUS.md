@@ -99,6 +99,9 @@ Current stage: **Story/event category supply targets met; independent review ide
      **7,430 questions**.
    - Gold-as-prediction check gives 100.00%; 5 scorer tests.
    - The official v0.1 build and package are user-run.
+   - **v0.2 (2026-12-01):** `name_pages` and `options_removable`/`open_answer` per question (user request: future filters).
+     - Test build 7,430; gold check 100%; 2 new tests.
+     - Removable: 621. Not removable: 1,935. Name pages present for every character answer.
 2) X4: prompt fixes + uniqueness judge. 3) X2 incl. long relational. 4) X5. 5) S9 → S1 → S10. 6) human verification at the end.
 
 **Decision 2026-12-01 (user): no fixed 1,000 for now.**

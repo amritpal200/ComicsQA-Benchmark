@@ -15,13 +15,14 @@ Page numbers in questions and answers are 1-based positions in the full chapter 
 Source records are never changed.
 """
 import json
+import re
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 from .io import digest, publish, read, separate, stable
 
 SCHEMA = 'comics_qa.benchmark.item.1'
-VERSION = 'comicsqa.v0.1'  # v0.1: comparison 'equal'->'same', free-generation line sequences excluded
+VERSION = 'comicsqa.v0.2'  # v0.1: comparison 'equal'->'same', line sequences excluded; v0.2: name_pages, options_removable/open_answer
 STORY_STORE = 'comics_qa.benchmark1000.story_store.1'
 
 
@@ -39,7 +40,10 @@ def _names(bench_root, chapter_id, names_path):
     root = Path(bench_root)
     _, v, _ = load_world(root / 'evidence/ckg/v1', root / 'evidence/name_visibility/v1', chapter_id)
     doc, sha = load_overlay(names_path)
-    return {x['identity_id']: (x.get('display_name'), tuple(x.get('verified_forms', []))) for x in apply(v, doc, sha)['visibility']}
+    order = {pid: n for n, pid in enumerate(_chapter_pages(bench_root, chapter_id), 1)}
+    return {x['identity_id']: (x.get('display_name'), tuple(x.get('verified_forms', [])),
+                               tuple(sorted(order[p] for p in x.get('visible_on_pages', []) if p in order)))
+            for x in apply(v, doc, sha)['visibility']}
 
 
 def _story_items(root, bench_root):
@@ -75,7 +79,7 @@ def _answer(item, names):
     t, v = a.get('type'), a.get('value')
     if t in ('character', 'char'):
         ident = a.get('identity_id') or a.get('ref')  # free generation stores the character as 'ref'
-        name, forms = names.get(ident, (None, ()))
+        name, forms = names.get(ident, (None, (), ()))[:2]
         if not name: return None, 'answer_name_not_usable'
         return {'format': 'character', 'value': name, 'accepted_forms': list(forms), 'identity_id': ident}, None
     if t == 'choice': return {'format': 'choice', 'value': v}, None
@@ -91,6 +95,52 @@ def _answer(item, names):
     if t == 'bool': return {'format': 'yes_no', 'value': 'yes' if v else 'no'}, None
     if t == 'line': return {'format': 'line', 'value': v}, None
     return None, 'answer_format_unknown:' + str(t)
+
+
+# Families whose options can be removed: the open answer stays unique and readable (decision 2026-12-01).
+OPEN_OK = {'quote_speaker_choice': 'speaker of the quoted line is unique (human link) and has a readable name',
+           'next_line_speaker': 'speaker of the next line is unique and has a readable name',
+           'name_trap': 'speaker is unique and readable; the name trap is lost without options',
+           'speaker_table': 'each line has one readable speaker'}
+OPEN_NO = {'event_actor_choice': 'wrong options were chosen as characters not on the page; the description alone was not checked to single out one character',
+           'line_of_character': 'answer is one of the shown lines or "says nothing"',
+           'same_speaker': 'answer is one of the shown lines', 'clue_puzzle_line': 'answer is one of the shown lines',
+           'quote_order': 'options are the lines to order', 'event_order': 'options are the moments to order',
+           'page_line_order': 'options are the lines to order'}
+
+
+def _open_answer(item, names):
+    """(removable, reason, open answer or None) for items with options; (None, None, None) without options."""
+    if not item.get('options'): return None, None, None
+    fam = item.get('family')
+    if fam in OPEN_NO: return False, OPEN_NO[fam], None
+    if fam not in OPEN_OK: return False, 'not reviewed for open answers', None
+    by_letter = {o['letter']: o.get('identity_id') for o in item['options']}
+    def char(i):
+        name, forms = names.get(i, (None, (), ()))[:2]
+        return None if not name else {'value': name, 'accepted_forms': list(forms), 'identity_id': i}
+    if fam == 'speaker_table':
+        per = [char(by_letter.get(x)) for x in item['answer']['value']]
+        if None in per: return False, 'a speaker name is not usable', None
+        return True, OPEN_OK[fam], {'format': 'character_per_line', 'value': [c['value'] for c in per],
+                                    'accepted_forms': [c['accepted_forms'] for c in per]}
+    c = char(by_letter.get(item['answer']['value']))
+    if c is None: return False, 'answer name not usable', None
+    return True, OPEN_OK[fam], {'format': 'character', **c}
+
+
+def _shown_names(item, answer, names):
+    """Displayed character name -> pages (1-based) where that name (or a real part of it) is written in the chapter."""
+    out = {}
+    outside = re.sub(r'"[^"]*"', ' ', item['question']) + ' ' + ' '.join(o.get('text', '') for o in item.get('options') or [] if o.get('identity_id'))
+    for i, (name, forms, pages) in names.items():
+        if name and re.search(r'(?<![\w])' + re.escape(name) + r'(?![\w])', outside): out[name] = list(pages)
+    for form, i in _question_names(item):
+        name, forms, pages = names.get(i, (None, (), ()))
+        if name: out[name] = list(pages)
+    if answer.get('format') == 'character':
+        out[answer['value']] = list(names.get(answer['identity_id'], (None, (), ()))[2])
+    return dict(sorted(out.items()))
 
 
 def build(sources_path, bench_root, out, names_path):
@@ -134,6 +184,7 @@ def build(sources_path, bench_root, out, names_path):
             pos = {pid: n for n, pid in enumerate(_chapter_pages(str(bench_root), item['chapter_id']), 1)}
             pages = [pos[x] for x in complexity.get('necessary_pages') or [] if x in pos]
             options = [{'letter': o['letter'], 'text': o['text']} for o in item.get('options') or [] if 'letter' in o]
+            removable, why_open, open_answer = _open_answer(item, names)
             core = {'chapter_id': item['chapter_id'], 'question': item['question'], 'options': options, 'answer': answer}
             rows.append({'schema': SCHEMA, 'version': VERSION, 'id': 'cqa:' + stable(core)[:24], **core,
                          'split': item['split'], 'track': s['track'] if item.get('track') != 'experimental' else 'experimental',
@@ -141,6 +192,8 @@ def build(sources_path, bench_root, out, names_path):
                          'question_form': item.get('question_form'), 'tags': tags,
                          'complexity': {'necessary_pages': pages, 'story_hops': complexity.get('story_hops'), 'depth': p.get('depth')},
                          'needs_human_verification': human, 'uses_model_facts': item.get('uses_model_facts', []),
+                         'name_pages': _shown_names(item, answer, names),
+                         'options_removable': removable, 'options_removable_reason': why_open, 'open_answer': open_answer,
                          'source': {'store': s['name'], 'item_id': item['item_id']}})
     rows.sort(key=lambda r: (r['track'], r['chapter_id'], r['category'], r['id']))
     if len({r['id'] for r in rows}) != len(rows): raise ValueError('Release ID collision')
@@ -156,6 +209,7 @@ def build(sources_path, bench_root, out, names_path):
               'needs_human_verification': sum(r['needs_human_verification'] for r in rows),
               'tags': dict(sorted(Counter(t for r in rows for t in r['tags']).items())),
               'excluded': dict(sorted(excluded.items())), 'page_numbering': '1-based position in the full chapter',
+              'options_removable': count(lambda r: str(r['options_removable'])),
               'not_included': plan.get('not_included', {})}
     publish(out / 'report.json', report)
     publish(out / 'manifest.json', {'schema': 'comics_qa.benchmark.release_manifest.1', 'version': VERSION, 'sources': source_info,

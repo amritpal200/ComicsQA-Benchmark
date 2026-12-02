@@ -42,9 +42,11 @@ copies.
 | `track` | `official` (answers decided by human annotations / verified OCR) or `experimental` (MAGI reading order or model-written questions; see `uses_model_facts`) |
 | `category`, `family`, `question_form` | content category (dialogue, character, event, story_order, multi_hop, contrast, perception), generator family, form |
 | `tags` | `long_relational`, `contrast_pair`, `shortcut:presence_only`, `procedural_wording`, `page_number_in_question`, `needs_uniqueness_check` |
-| `complexity` | `necessary_pages` (page numbers), `story_hops`, `depth` |
+| `complexity` | `necessary_pages`: pages holding the facts that decide the answer (quote pages, clue pages, option-line pages, searched ranges). Pages where names are written and pages checked only to prove absence are not included. Also `story_hops` and `depth` |
 | `needs_human_verification` | true for AI-checked facts (events, experimental, free generation); see the STATUS human queue |
 | `source` | store name and original item ID (full evidence and proofs stay in the source store) |
+| `name_pages` | for each character name shown (question, options, answer): pages where that name, or a real part of it, is written anywhere in the chapter, read the same by both OCR models; may be unrelated to the question (v0.2) |
+| `options_removable`, `options_removable_reason`, `open_answer` | whether the question stays valid without its options; if yes, the answer without options (full name + accepted forms, or one name per line for speaker tables); `null` for questions without options (v0.2) |
 
 ## Answer formats (for the evaluation protocol)
 
@@ -92,3 +94,12 @@ The package (code: `public.py`, kit: `public_kit/`) contains:
 **Headline score:** official-track accuracy averaged over content categories. Plain accuracy is reported too.
 
 **Check:** feeding the gold answers as predictions gives 100.00% on all 7,430 questions, and empty predictions give 0%.
+
+**Removing options (v0.2):**
+- **Can be removed:** who-says choice (336), speaker table (117), next-line speaker (115), name trap (53).
+- **Must stay:** ordering questions, same speaker, line-answer clue puzzles, "which of these lines does X say", and event
+  "who does it". For the event questions, the description alone was never checked to single out one character on the
+  page.
+
+In the public package, `name_pages` and `open_answer` are in `answers.jsonl`, because they reveal answer names.
+

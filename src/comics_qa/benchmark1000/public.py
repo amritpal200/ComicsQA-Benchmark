@@ -61,8 +61,11 @@ def build(release, bench_root, out):
                           'options': i['options'], 'answer_kind': k, 'prompt': prompt(templates, n_pages[i['chapter_id']], i['question'], k),
                           'track': i['track'], 'split': i['split'], 'category': i['category'], 'family': i['family'],
                           'question_form': i.get('question_form'), 'tags': i['tags'], 'necessary_pages': i['complexity']['necessary_pages'],
-                          'needs_human_verification': i['needs_human_verification'], 'uses_model_facts': i['uses_model_facts']})
-        answers.append({'id': i['id'], 'answer_kind': k, 'answer': {x: y for x, y in i['answer'].items() if x != 'format'}})
+                          'needs_human_verification': i['needs_human_verification'], 'uses_model_facts': i['uses_model_facts'],
+                          'options_removable': i.get('options_removable'), 'options_removable_reason': i.get('options_removable_reason')})
+        # name_pages and the open answer reveal answer names, so they live with the answers.
+        answers.append({'id': i['id'], 'answer_kind': k, 'answer': {x: y for x, y in i['answer'].items() if x != 'format'},
+                        'open_answer': i.get('open_answer'), 'name_pages': i.get('name_pages', {})})
     (out / 'data').mkdir(parents=True, exist_ok=True)
     for name, rows in (('questions', questions), ('answers', answers), ('chapters', chapter_rows)):
         (out / 'data' / (name + '.jsonl')).write_text(''.join(json.dumps(r, ensure_ascii=False, sort_keys=True) + '\n' for r in rows))
@@ -161,8 +164,8 @@ kind, split and tag, are reported too.
 
 | File | Content |
 |---|---|
-| `data/questions.jsonl` | question, options, `answer_kind`, ready `prompt`, track, category, family, tags, necessary pages, flags |
-| `data/answers.jsonl` | gold answer per question (`value`, plus `accepted_forms` for names) |
+| `data/questions.jsonl` | question, options, `answer_kind`, ready `prompt`, track, category, family, tags, necessary pages (pages holding the facts that decide the answer), flags, `options_removable` (whether the question stays valid without its options) |
+| `data/answers.jsonl` | gold answer per question (`value`, plus `accepted_forms` for names); `open_answer` (the answer without options, where `options_removable`); `name_pages` (for each character name shown, the pages where that name is written) |
 | `data/chapters.jsonl` | chapters and their pages (PopManga path, hash, size, spread flag) |
 | `prompts.json` | prompt templates |
 | `comicsqa_score.py` | official scorer (Python 3, standard library only) |

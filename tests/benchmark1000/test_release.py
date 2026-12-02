@@ -36,5 +36,28 @@ class ReleaseRefTests(unittest.TestCase):
         self.assertEqual((a['value'], a['identity_id']), ('Rin Okumura', 's__rin'))
 
 
+from comics_qa.benchmark1000.release import _open_answer, _shown_names  # noqa: E402
+NAMES3 = {'s__rin': ('Rin Okumura', ('Rin', 'Rin Okumura'), (2, 5)), 's__yuk': ('Yukio Okumura', ('Yukio', 'Yukio Okumura'), (3,)),
+          's__role': (None, (), ())}
+OPTS = [{'letter': 'A', 'text': 'Rin Okumura', 'identity_id': 's__rin'}, {'letter': 'B', 'text': 'Yukio Okumura', 'identity_id': 's__yuk'}]
+
+
+class ReleaseFilterTests(unittest.TestCase):
+    def test_open_answer_rules(self):
+        ok = _open_answer({'family': 'quote_speaker_choice', 'options': OPTS, 'answer': {'value': 'B'}}, NAMES3)
+        self.assertEqual((ok[0], ok[2]['value'], ok[2]['accepted_forms']), (True, 'Yukio Okumura', ['Yukio', 'Yukio Okumura']))
+        self.assertFalse(_open_answer({'family': 'event_actor_choice', 'options': OPTS, 'answer': {'value': 'A'}}, NAMES3)[0])
+        self.assertFalse(_open_answer({'family': 'new_family', 'options': OPTS, 'answer': {'value': 'A'}}, NAMES3)[0])
+        self.assertEqual(_open_answer({'family': 'quote_order', 'options': [], 'answer': {'value': []}}, NAMES3), (None, None, None))
+        t = _open_answer({'family': 'speaker_table', 'options': OPTS, 'answer': {'value': ['A', 'B', 'A']}}, NAMES3)[2]
+        self.assertEqual(t['value'], ['Rin Okumura', 'Yukio Okumura', 'Rin Okumura'])
+
+    def test_shown_names(self):
+        item = {'question': 'Who says "rin okumura is here"? Choose one: A) Rin Okumura; B) Yukio Okumura.', 'options': OPTS}
+        self.assertEqual(_shown_names(item, {'format': 'choice', 'value': 'A'}, NAMES3), {'Rin Okumura': [2, 5], 'Yukio Okumura': [3]})
+        item = {'question': 'Who says "hello there friend"?', 'options': []}
+        self.assertEqual(_shown_names(item, {'format': 'character', 'value': 'Rin Okumura', 'identity_id': 's__rin'}, NAMES3), {'Rin Okumura': [2, 5]})
+
+
 if __name__ == '__main__':
     unittest.main()
