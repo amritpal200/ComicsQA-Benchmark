@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ComicsQA v0 · Release browser</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/release.css">
+<script src="/release.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="/release">Comics<span>QA</span> v0</a><a href="/">Knowledge graph explorer →</a></header>
+<main class="release-main">
+<section class="release-banner"><img id="banner-image" alt="" hidden><div>
+<p class="eyebrow">BENCHMARK BROWSER</p>
+<h1>ComicsQA v0</h1>
+<p id="release-summary" role="status">Loading release…</p>
+</div></section>
+<div class="release-layout" id="workspace" hidden>
+<aside class="card filters" aria-label="Question filters">
+<div class="filter-head"><h2>Filters</h2><button type="button" id="reset">Reset</button></div>
+<div id="filters"></div>
+</aside>
+<section class="release-results">
+<div class="filter-head">
+<nav aria-label="Result view">
+<button id="questions-view" aria-pressed="true" type="button">Questions</button>
+<button id="pages-view" aria-pressed="false" type="button">Comic pages</button>
+</nav>
+<button id="export" type="button" hidden>Export page labels</button>
+</div>
+<p class="muted" id="result-count" aria-live="polite"></p>
+<div id="items"></div>
+<div id="pagination" class="controls"></div>
+</section>
+</div>
+</main>
+<dialog id="page-dialog">
+<div class="dialog-head"><h2 id="page-title"></h2><form method="dialog"><button>Close</button></form></div>
+<div id="page-body"></div>
+</dialog>
+</body>
+</html>

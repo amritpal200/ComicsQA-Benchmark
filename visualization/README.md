@@ -14,7 +14,26 @@ Open **http://127.0.0.1:8765**. If Python is running on a remote machine, forwar
 ssh -N -L 8765:127.0.0.1:8765 YOUR_SSH_HOST
 ```
 
+If port 8765 is already in use, run `python3 visualization/server.py --port 8766` and open **http://127.0.0.1:8766/release**. Forward remote port **8766** if needed.
+
 The server binds to loopback. The default benchmark root is `/data/151-3/comics/ComicsQA_Benchmark`. Use `--root /path/to/ComicsQA_Benchmark` for another artifact root and `--images /path/to/images` if the dataset images live elsewhere. The graph and companion loaders still enforce their existing input contracts. Restart the process after replacing a saved artifact since it caches the most recent chapter worlds.
+
+## Browse ComicsQA v0
+
+Start the same server and open **http://127.0.0.1:8765/release**, or click **Browse v0** in the graph explorer. The browser reads the saved `release/comicsqa_v0` under the data root. Use `--release /path/to/release` to point at another compatible snapshot.
+
+- **Questions** shows the recorded answer, options, tags, and saved evidence pages for each item. Search by question, answer, chapter, or ID and combine the metadata filters.
+- **Comic pages** shows each page cited by the matching questions once. The category labels on each card describe those questions. They can overlap on one page. Click an image to open it and inspect linked questions or move through the chapter.
+- **My page labels** accepts comma-separated labels on any opened image. The page-label filter applies in the gallery, and **Export page labels** downloads them as JSON keyed by page ID. Labels are stored in the browser and are specific to its origin and benchmark version.
+
+The v0 snapshot contains 7,434 questions across 50 chapters, including 491 experimental items. Its saved manifest reports that release approval is pending. The gallery resolves the saved 1-based evidence positions through the core chapter's ordered page IDs.
+
+To validate v0 questions and gallery filtering against the saved data:
+
+```bash
+PYTHONPATH=visualization PYTHONDONTWRITEBYTECODE=1 python3 -c 'from server import Explorer,DEFAULT_ROOT; print(Explorer(DEFAULT_ROOT).release_catalog().decode())' \
+  | node visualization/test_release.js
+```
 
 ## Walk through Dragon Ball, chapter 2
 

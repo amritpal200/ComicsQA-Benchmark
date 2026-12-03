@@ -152,6 +152,8 @@ last `Final answer:` line and scores exact matches per answer kind:
 - letters: exact;
 - orders: exact sequence;
 - sets: order-free;
+- lists of characters ("Name all of them"): correct only with every name and no extra name; a partial score (names
+  found divided by gold names plus wrong extra names) is reported separately as extra information;
 - numbers: exact.
 
 Missing predictions count as wrong.

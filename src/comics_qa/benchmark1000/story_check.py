@@ -34,6 +34,38 @@ def _visible(vis, form):
     return bool(vis) and not vis.get('generic') and form in vis.get('verified_forms', [])
 
 
+def _written(text):
+    import unicodedata
+    return {x for x in re.findall(r'[^\W_]+', unicodedata.normalize('NFKC', text or '').casefold()) if len(x) >= 2}
+
+
+def _outside(cfg, g, v, rich):
+    """Other-series wrong options allowed in this chapter (outside_names.1), recomputed here from the pinned list file:
+    another series, and no word of the name written in any OCR reading of the chapter or in its characters' names."""
+    if not cfg.get('outside_names'): return {}
+    k = (cfg['outside_names'], cfg.get('outside_names_sha256'), g['chapter_id'], len(rich['transcripts']))
+    if k not in _OUTSIDE: _OUTSIDE[k] = _outside_uncached(cfg, g, v, rich)
+    return _OUTSIDE[k]
+
+
+_OUTSIDE = {}
+
+
+def _outside_uncached(cfg, g, v, rich):
+    import hashlib
+    import json
+    from pathlib import Path
+    raw = Path(cfg['outside_names']).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != cfg.get('outside_names_sha256'): raise ValueError('Outside-name list changed')
+    seen = set()
+    for t in rich['transcripts']:
+        for r in (t.get('consensus'), t.get('magi_text'), t.get('paddle_text')): seen |= _written(r)
+    for x in v['visibility']: seen |= _written(x.get('canonical_name'))
+    series = g['chapter_id'].split('__')[0]
+    return {e['identity_id']: e['name'] for e in json.loads(raw)['names']
+            if e['identity_id'].split('__')[0] != series and e['series'] != series and not (_written(e['name']) & seen)}
+
+
 def check(item, g, v, rich, cfg, events=None):
     errors = []
     facts = {f['fact_id']: f for f in g['facts'] if f['origin'] in ('H', 'V') and f['answer_eligible']}
@@ -67,7 +99,13 @@ def check(item, g, v, rich, cfg, events=None):
         if (item.get('evidence') or {}).get('form_rule') == 'choice_when_unnamed':
             gen = {n['id'] for n in g['nodes'] if n['type'] == 'Character' and n.get('generic')}
             base = item['question'].split(' Choose one: ')[0] if item.get('options') else item['question']
-            errors += _choice_rule(item, facts, gen, vis, item.get('answer', {}).get('identity_id'), lines, base)
+            errors += _choice_rule(item, facts, gen, vis, item.get('answer', {}).get('identity_id'), lines, base, _outside(cfg, g, v, rich))
+        errors += _check_complexity(item, position)
+        if re.search(r'\bpages? \d', re.sub(r'"[^"]*"', '', item.get('question', '')), re.I): errors.append('page_number_in_question')
+        return {'verified': not errors, 'errors': errors}
+    if item['family'] in ('partner_set', 'shared_set'):
+        from .story_sets_check import check_sets  # multi-answer families (story_sets.1); existing families unchanged
+        errors += check_sets(item, g, v, facts, lines)
         errors += _check_complexity(item, position)
         if re.search(r'\bpages? \d', re.sub(r'"[^"]*"', '', item.get('question', '')), re.I): errors.append('page_number_in_question')
         return {'verified': not errors, 'errors': errors}
@@ -179,7 +217,7 @@ def check(item, g, v, rich, cfg, events=None):
         errors += _check_event(item, facts, vis, position, events or {}, closed)
     else:
         errors.append('family')
-    if rule and item['family'] in PARTNER: errors += _choice_rule(item, facts, generic, vis, target, lines, q_text)
+    if rule and item['family'] in PARTNER: errors += _choice_rule(item, facts, generic, vis, target, lines, q_text, _outside(cfg, g, v, rich))
     # Page numbers may appear inside a quoted line, never in the question's own words.
     if re.search(r'\bpages? \d', re.sub(r'"[^"]*"', '', item.get('question', '')), re.I): errors.append('page_number_in_question')
     errors += _check_complexity(item, position)
@@ -283,7 +321,7 @@ RULES = {'quote_speaker_open': (1, 1), 'quote_speaker_choice': (1, 1), 'name_tra
          'next_speech_partner': (3, 3), 'shared_character': (3, 2),
          'quote_order': (None, 1), 'speaker_table': (None, 1), 'script_error': (None, 1), 'event_order': (None, 1),
          'clue_puzzle': (None, 2), 'relation_walk': (5, 5), 'same_speaker': (None, 2), 'relation_check': (5, 2),
-         'clue_puzzle_line': (None, 3)}
+         'clue_puzzle_line': (None, 3), 'partner_set': (2, 2), 'shared_set': (3, 2)}
 
 
 def certify(item, position):
@@ -315,8 +353,10 @@ def _check_complexity(item, position):
 PARTNER = ('conversation_partner', 'next_speech_partner', 'shared_character', 'clue_puzzle')
 
 
-def _choice_rule(item, facts, generic, vis, target, lines, base_question):
-    """Recomputed from raw facts: unnamed (generic) people on the answer pages <=> 4 named options; wrong options fail."""
+def _choice_rule(item, facts, generic, vis, target, lines, base_question, outside=None):
+    """Recomputed from raw facts: unnamed (generic) people on the answer pages <=> 4 named options; wrong options fail.
+    A wrong option may be an other-series character (outside: identity -> name allowed in this chapter)."""
+    outside = outside or {}
     ev, fam, options = item['evidence'], item['family'], item.get('options') or []
     if fam == 'conversation_partner': pages = [lines[0]['page_id']] if lines else []
     elif fam == 'next_speech_partner': pages = [ev.get('next_page')]
@@ -335,7 +375,10 @@ def _choice_rule(item, facts, generic, vis, target, lines, base_question):
     if [o.get('letter') for o in options] != list(LETTERS) or len(set(ids)) != 4 or len({o.get('text') for o in options}) != 4: errors.append('options')
     if ids.count(target) != 1 or item['answer'].get('value') != LETTERS[ids.index(target)] or item['answer'].get('type') != 'choice': errors.append('gold')
     for o in options:
-        if not _visible(vis.get(o.get('identity_id')), o.get('text')): errors.append('name_not_readable:' + str(o.get('text')))
+        c = o.get('identity_id')
+        if c in outside and c not in vis:
+            if c == target or o.get('text') != outside[c] or not o.get('other_series'): errors.append('outside_option:' + str(o.get('text')))
+        elif o.get('other_series') or not _visible(vis.get(c), o.get('text')): errors.append('name_not_readable:' + str(o.get('text')))
     speaker = lines[0].get('speaker') if lines else None
     for c in ids:
         if c == target: continue

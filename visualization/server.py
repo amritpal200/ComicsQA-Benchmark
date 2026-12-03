@@ -1,5 +1,6 @@
 """Local read-only explorer for saved PopManga, CKG and CRL artifacts."""
 import argparse
+import errno
 from collections import Counter
 from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -38,9 +39,10 @@ def image_content_type(data):
 
 
 class Explorer:
-    def __init__(self, root, images=None):
+    def __init__(self, root, images=None, release=None):
         self.root = root.resolve()
         self.images = (images or self.root / "PopManga_Test/images").resolve()
+        self.release = (release or self.root / "release/comicsqa_v0").resolve()
         self.graphs = self.root / "evidence/ckg/v1"
         self.visibility = self.root / "evidence/name_visibility/v1"
         self.rich = self.root / "evidence/ckg3/v1"
@@ -49,6 +51,28 @@ class Explorer:
         self.manifests = {"chapters": list(self.chapters.values())}
         with (self.root / "core/v1/pages.jsonl").open(encoding="utf-8") as stream:
             self.pages = {row["page_id"]: row for row in map(json.loads, stream)}
+
+    @lru_cache(maxsize=1)
+    def release_catalog(self):
+        manifest = read(self.release / "manifest.json")
+        with (self.release / "items.jsonl").open(encoding="utf-8") as stream:
+            items = list(map(json.loads, stream))
+        chapters = {}
+        for item in items:
+            chapter_id = item["chapter_id"]
+            if chapter_id not in chapters:
+                chapter = self.chapters[chapter_id]
+                chapters[chapter_id] = {
+                    "title": f'{chapter["series"]} · Ch. {chapter["chapter_number"]}',
+                    "series": chapter["series"],
+                    "pages": chapter["page_ids"],
+                }
+            pages = chapters[chapter_id]["pages"]
+            if any(type(n) is not int or not 1 <= n <= len(pages)
+                   for n in item["complexity"]["necessary_pages"]):
+                raise ValueError(f'Invalid release page reference for {item["id"]}')
+        return json.dumps({"version": manifest["version"], "status": manifest["release_status"],
+                           "items": items, "chapters": chapters}, ensure_ascii=False).encode("utf-8")
 
     def chapter_id(self, chapter):
         if chapter not in self.chapters:
@@ -132,8 +156,12 @@ def handler_for(explorer):
             def get(key):
                 return args.get(key, [""])[0]
             try:
-                if url.path in ("/", "/app.js", "/graph.js", "/style.css"):
+                if url.path == "/api/release":
+                    self.send_bytes(explorer.release_catalog(), "application/json; charset=utf-8")
+                elif url.path in ("/release", "/release/", "/release.js", "/release.css", "/", "/app.js", "/graph.js", "/style.css"):
                     name = "index.html" if url.path == "/" else url.path[1:]
+                    if url.path in ("/release", "/release/"):
+                        name = "release.html"
                     self.send_bytes((HERE / name).read_bytes(), mimetypes.guess_type(name)[0] + "; charset=utf-8")
                 elif url.path == "/api/chapters":
                     self.send_json(explorer.manifests)
@@ -173,10 +201,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--images", type=Path)
+    parser.add_argument("--release", type=Path, help="Override release/comicsqa_v0 under the data root")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
-    explorer = Explorer(args.root, args.images)
-    with ThreadingHTTPServer(("127.0.0.1", args.port), handler_for(explorer)) as httpd:
+    explorer = Explorer(args.root, args.images, args.release)
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", args.port), handler_for(explorer))
+    except OSError as exc:
+        if exc.errno != errno.EADDRINUSE:
+            raise
+        alternate = 8766 if args.port != 8766 else 8767
+        raise SystemExit(
+            f"Port {args.port} is already in use. Try "
+            f"python3 visualization/server.py --port {alternate} "
+            f"and open http://127.0.0.1:{alternate}/release."
+        ) from None
+    with server as httpd:
         print(f"ComicsQA Explorer · http://127.0.0.1:{httpd.server_port}", flush=True)
         try:
             httpd.serve_forever()

@@ -204,6 +204,23 @@ User decision: a question asking for a named character drawn on a page is ambigu
 
 **Pilot on 6 chapters:** 216 + 146 items, re-check 100%.
 
-**Release:** open character questions that still have unnamed people on their pages (old pool, free generation) get
-the tag `unnamed_also_drawn` and are not changed.
+**Other-series wrong options (outside_names.1, 2026-12-03; `--outside-names`):** when a chapter has fewer than three
+readable wrong names, the missing ones come from `configs/benchmark1000/outside_names_v1.json` (well-known characters
+of other series). Same-series characters are never used (an unnamed person could be one of them). A name is allowed only
+if none of its words is written in any OCR reading of the chapter or in its characters' names. Options carry
+`other_series: true`; the checker re-derives the allowed set from the pinned list.
+
+**Old pool:** character questions with unnamed people are corrected by `pool-fix` (4 options), not tagged (2026-12-03).
+
+## Added 2026-12-03: multi-answer and difference questions (new questions; old ones unchanged)
+
+User decisions: open "name all of them" questions where every candidate is named; difference questions instead of only
+more/fewer; at most 12 per chapter and family, hardest first; tagged `added:2026-12` + kind for later separation;
+official score exact, partial score extra.
+- `sets-pilot` (story_sets.1, `story_sets.py` / `story_sets_check.py`): `partner_set`, `shared_set` (rules in the module
+  docstring). Full test run: 67 + 72, re-check 100%.
+- `page-pilot` (page_families.1, `page_families.py` / `page_families_check.py`): `constraint_set` (100),
+  `text_difference` (597), `apps_difference` (534), re-check 100%.
+- Hardest-first alone made 75% of differences equal to 1 and repeated the same group of names; so the same answer is
+  allowed at most 3 times (differences) / 2 times (name sets) per chapter. After that the most common difference is 25%.
 

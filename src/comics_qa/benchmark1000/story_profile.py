@@ -31,6 +31,9 @@ LEGACY_FAMILIES = {
     'single_speaker': ('dialogue', 'none'),
 }
 STORY = 'comics_qa.benchmark1000.story_item.1'
+PAGE = 'comics_qa.benchmark1000.page_item.1'  # page_families.1 (2026-12-03)
+PAGE_FAMILIES = {'constraint_set': ('character', 'page_presence'), 'text_difference': ('perception', 'box_count'),
+                 'apps_difference': ('perception', 'box_count')}
 STORY_FAMILIES = {'quote_speaker_choice': ('dialogue', 'none'), 'quote_speaker_open': ('dialogue', 'none'),
                   'quote_order': ('story_order', 'none'), 'conversation_partner': ('character', 'page_presence'),
                   'next_speech_partner': ('multi_hop', 'page_presence'), 'shared_character': ('multi_hop', 'page_presence'),
@@ -40,7 +43,8 @@ STORY_FAMILIES = {'quote_speaker_choice': ('dialogue', 'none'), 'quote_speaker_o
                   'page_line_order': ('story_order', 'none'),
                   'clue_puzzle': ('multi_hop', 'page_presence'), 'relation_walk': ('multi_hop', 'page_presence'),
                   'same_speaker': ('multi_hop', 'none'), 'relation_check': ('multi_hop', 'page_presence'),
-                  'clue_puzzle_line': ('multi_hop', 'page_presence')}
+                  'clue_puzzle_line': ('multi_hop', 'page_presence'),
+                  'partner_set': ('character', 'page_presence'), 'shared_set': ('multi_hop', 'page_presence')}
 BOX_WORDS = re.compile(r'text regions?|depictions?', re.I)
 PRESENCE_WORDS = re.compile(r'\bdrawn\b|\bappears?\b|\bshown\b', re.I)
 PROCEDURAL = re.compile(r'search only|use only pages|start immediately before|condition one|'
@@ -90,6 +94,8 @@ def profile(item):
     elif item['schema'] == STORY:
         category, unit = STORY_FAMILIES[item['family']]
         if 'contrast' in item: category = 'contrast'
+    elif item['schema'] == PAGE:
+        category, unit = PAGE_FAMILIES[item['family']]
     elif item['schema'] == LEGACY:
         category, unit = LEGACY_FAMILIES.get(family(item), (None, None))
         if category is None: raise ValueError('Unprofiled legacy family: ' + str(family(item)))

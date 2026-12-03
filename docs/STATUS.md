@@ -108,6 +108,28 @@ Current stage: **Story/event category supply targets met; independent review ide
    - Old pool and free generation are only tagged `unnamed_also_drawn` (release v0.3).
    - Pilot on 6 chapters 216/216 + 146/146; tests pass.
    - Needs user-run regeneration: story_v6, story_relational_v3, then release v0.3 and package.
+   - Done by the user 2026-12-02: story_v6 1,374 and story_relational_v3 908, re-check 100%.
+1h) **Correct, don't tag (2026-12-03, user decisions):** flawed questions are corrected (or removed only if impossible);
+   no new filter tags. `unnamed_also_drawn` is gone (release v0.4).
+   - Other-series wrong options (`--outside-names configs/benchmark1000/outside_names_v1.json`, 66 characters drawn on
+     ≥10 pages, ≤3 per series): fill missing wrong options when a chapter has too few. A name is allowed only if none
+     of its words is written anywhere in the chapter. Pilot (6 chapters): 186→205 story, 116→122 relational, all 100%.
+   - `pool-fix` (pool_fix.1) replaces old pool questions one by one (ground truth unchanged):
+     - count_apps: new wording only;
+     - count_texts: dialogue/narration only (human text class 1; sound effects excluded);
+     - compare_text_count: same definition, gap ≥3 (other page re-picked when needed), never "same";
+     - character_constraints with unnamed people: 4 options.
+     Test run: 2,441 replaced, 20 removed (answer name not usable, already excluded before), check 100%.
+   - line_count unchanged (user: trust the ground truth).
+   - Human check queue: class-1/class-0 text meaning (checked on samples only); crowd completeness for count_apps.
+   - Needs user-run: story_v7, story_relational_v4, pool_fix_v1 (+ checks). Release/package only at the very end.
+   - Report-ready summary of decisions and numbers: [REPORT_NOTES.md](REPORT_NOTES.md) (created 2026-12-03; keep it updated).
+1i) **New question types (2026-12-03, user decisions; old questions unchanged):** multi-answer open questions
+   (`sets-pilot`: partner_set 67, shared_set 72; `page-pilot`: constraint_set 100) and differences (text 597, character
+   drawings 534); at most 12 per chapter, hardest first, same answer ≤3 (differences) / ≤2 (sets) per chapter.
+   - Tags `added:2026-12` + `multi_answer` / `difference`; answer kind `character_list` (official exact, extra partial).
+   - Test runs: re-check 100%; release smoke + public package; gold-as-prediction 100%; tests 281 pass (ortools only).
+   - Needs user-run: story_sets_v1, page_families_v1 (+ checks), with story_v7 / story_relational_v4 / pool_fix_v1.
 2) X4: prompt fixes + uniqueness judge. 3) X2 incl. long relational. 4) X5. 5) S9 → S1 → S10. 6) human verification at the end.
 
 **Decision 2026-12-01 (user): no fixed 1,000 for now.**

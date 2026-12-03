@@ -6,6 +6,7 @@
   "page_label": "Page {n}",
   "answer_instructions": {
     "character": "Answer with the character's name only.",
+    "character_list": "Answer with the names of all the requested characters, separated by commas.",
     "choice": "Answer with the letter of the correct option only (A, B, C or D).",
     "order_letters": "Answer with the letters in the correct order, separated by commas (for example: B, D, A, C).",
     "order_numbers": "Answer with the page numbers in the correct order, separated by commas.",

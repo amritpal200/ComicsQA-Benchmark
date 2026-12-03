@@ -26,14 +26,14 @@ from .io import digest, member, publish, read, separate, stable, verify_manifest
 
 VERSION = 'story_families.4'
 VERSIONS = ('story_families.1', 'story_families.2', 'story_families.3', VERSION, 'story_events.1', 'story_expand.1',
-            'story_experimental.1', 'freegen.1', 'story_relational.1')
+            'story_experimental.1', 'freegen.1', 'story_relational.1', 'story_sets.1')
 CLOSED = ('closed_assumed', 'closed_audited', 'closed_verified')
 ITEM = 'comics_qa.benchmark1000.story_item.1'
 STORE = 'comics_qa.benchmark1000.story_store.1'
 FAMILIES = ('quote_speaker_choice', 'quote_speaker_open', 'quote_order', 'conversation_partner', 'next_speech_partner', 'shared_character',
             'event_actor_choice', 'event_order', 'script_error', 'speaker_table', 'name_trap', 'line_of_character',
             'next_line_speaker', 'page_line_order', 'free_generation',
-            'clue_puzzle', 'relation_walk', 'same_speaker', 'relation_check', 'clue_puzzle_line')
+            'clue_puzzle', 'relation_walk', 'same_speaker', 'relation_check', 'clue_puzzle_line', 'partner_set', 'shared_set')
 LETTERS = 'ABCD'
 DEFAULTS = {'min_words': 4, 'min_chars': 16, 'max_similarity': 0.6, 'per_family': 12, 'per_answer_identity': 3,
             'order_lines': 4, 'seed': 0, 'pairs_per_kind': 3}
@@ -415,6 +415,25 @@ def apply_choice_rule(w, items, cfg):
     """Ambiguous items become 4-option questions (or are dropped if 3 readable wrong options do not exist); contrast pairs
     whose members would change form are dropped (both members keep one form)."""
     out, drop_pairs = [], set()
+    # Opt-in (cfg['outside_names']): missing wrong options are filled with other-series characters whose name words are
+    # written nowhere in this chapter (outside_names.1); in-chapter names always come first.
+    from .outside_names import allowed, chapter_words, series_of
+    outside = allowed(cfg, w.g['chapter_id'], chapter_words(w.transcripts, w.v['visibility'])) if cfg.get('outside_names') else {}
+    shown_name = lambda c: w.names.get(c) or outside[c]
+
+    def fill(picked, shown, n, salt):
+        for c in sorted(outside, key=lambda c: key(cfg['seed'], 'cw-out', salt, c)):
+            if len(picked) >= n: break
+            if outside[c] in shown or series_of(c) in {series_of(x) for x in picked if x in outside}: continue
+            picked.append(c); shown.add(outside[c])
+        return picked
+
+    def opt(i, c):
+        o = {'letter': LETTERS[i], 'text': shown_name(c), 'identity_id': c}
+        return {**o, 'other_series': True} if c in outside and c not in w.names else o
+
+    def visibility(order):
+        return {c: (w.vis[c]['verified_evidence_ids'] if c in w.names else {'other_series': series_of(c)}) for c in order}
     for item in items:
         pages = answer_pages(item)
         if pages is None: out.append(item); continue
@@ -431,14 +450,15 @@ def apply_choice_rule(w, items, cfg):
             if w.names[c] in shown or any(names_in(l['quote'], w.forms(c)) for l in item['evidence']['lines']): continue
             picked.append(c); shown.add(w.names[c])
             if len(picked) == 3: break
+        if len(picked) < 3 and outside: fill(picked, shown, 3, item['item_id'])
         if len(picked) != 3: continue
         order = sorted([gold] + picked, key=lambda c: key(cfg['seed'], 'cw-o', item['item_id'], c))
-        options = [{'letter': LETTERS[i], 'text': w.names[c], 'identity_id': c} for i, c in enumerate(order)]
+        options = [opt(i, c) for i, c in enumerate(order)]
         item['question'] = item['question'] + ' Choose one: ' + '; '.join(o['letter'] + ') ' + o['text'] for o in options) + '.'
         item['options'] = options
         item['answer'] = {'type': 'choice', 'value': LETTERS[order.index(gold)], 'identity_id': gold, 'display': w.names[gold]}
         item['answer_format'] = 'multiple_choice'
-        item['evidence']['option_visibility'] = {c: w.vis[c]['verified_evidence_ids'] for c in order}
+        item['evidence']['option_visibility'] = visibility(order)
         item['item_id'] = 'story:' + stable(core_of(item))
         out.append(item)
     # Partner contrast pairs: if either member is ambiguous, both members get the same four options (both answers + two
@@ -454,15 +474,17 @@ def apply_choice_rule(w, items, cfg):
                        and w.names[c] not in {w.names[g] for g in golds}),
                       key=lambda c: (c not in w.speaks, key(cfg['seed'], 'cw-pair', pid, c)))
         pool = [c for c in pool if not any(names_in(m['evidence']['lines'][0]['quote'], w.forms(c)) for m in members)]
+        pool = pool[:2]
+        if len(pool) < 2 and outside: fill(pool, {w.names[c] for c in golds + pool}, 2, pid)
         if len(pool) < 2 or len({w.names[g] for g in golds}) != 2: drop_pairs.add(pid); continue
-        order = sorted(golds + pool[:2], key=lambda c: key(cfg['seed'], 'cw-pair-o', pid, c))
-        options = [{'letter': LETTERS[i], 'text': w.names[c], 'identity_id': c} for i, c in enumerate(order)]
+        order = sorted(golds + pool, key=lambda c: key(cfg['seed'], 'cw-pair-o', pid, c))
+        options = [opt(i, c) for i, c in enumerate(order)]
         for m, gold in zip(members, golds):
             m['question'] = m['question'] + ' Choose one: ' + '; '.join(o['letter'] + ') ' + o['text'] for o in options) + '.'
             m['options'] = options
             m['answer'] = {'type': 'choice', 'value': LETTERS[order.index(gold)], 'identity_id': gold, 'display': w.names[gold]}
             m['answer_format'] = 'multiple_choice'
-            m['evidence'] = {**m['evidence'], 'pair_choice': True, 'option_visibility': {c: w.vis[c]['verified_evidence_ids'] for c in order}}
+            m['evidence'] = {**m['evidence'], 'pair_choice': True, 'option_visibility': visibility(order)}
             m['item_id'] = 'story:' + stable(core_of(m))
     return [i for i in out if i.get('contrast', {}).get('pair_id') not in drop_pairs]
 

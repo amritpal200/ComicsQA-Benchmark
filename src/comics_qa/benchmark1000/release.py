@@ -10,6 +10,9 @@ one release in a single schema:
 
 Checks:
 - story stores: re-checked here with story_families.recheck (always current code);
+- pool_fix stores: re-checked here with pool_fix.recheck; each item replaces one pool item (`replaces`), and pool items
+  the fix store lists as `removed` are dropped too (corrections, not tags; user decision 2026-12-03);
+- page stores (page_families.1, v0.4): re-checked here with page_families.recheck;
 - pool / contrast / branch: a proof_validation.1 report (check-proofs) bound to the store's manifest hash.
 Page numbers in questions and answers are 1-based positions in the full chapter (page 1 = the chapter's first image).
 Source records are never changed.
@@ -22,7 +25,8 @@ from pathlib import Path
 from .io import digest, publish, read, separate, stable
 
 SCHEMA = 'comics_qa.benchmark.item.1'
-VERSION = 'comicsqa.v0.3'  # v0.1: comparison fix; v0.2: name_pages, options_removable/open_answer; v0.3: unnamed-people rule
+VERSION = 'comicsqa.v0.4'  # v0.1: comparison fix; v0.2: name_pages, options_removable/open_answer; v0.3: unnamed-people rule;
+# v0.4: pool_fix corrections (count wording/definitions, comparison gap, 4 options for pool character questions), other-series options
 STORY_STORE = 'comics_qa.benchmark1000.story_store.1'
 
 
@@ -48,6 +52,21 @@ def _names(bench_root, chapter_id, names_path):
 
 def _story_items(root, bench_root):
     from .story_families import load, recheck
+    items = load(root); check = recheck(bench_root, root)
+    ok = {r['item_id'] for r in check['items'] if r['verified']}
+    return items, ok, {'verified': check['verified'], 'rejected': check['rejected'], 'store_manifest_sha256': check['store_manifest_sha256']}
+
+
+def _fix_items(root, bench_root):
+    from .pool_fix import load, recheck
+    items, removed = load(root); check = recheck(bench_root, root)
+    ok = {r['item_id'] for r in check['items'] if r['verified']}
+    return items, ok, {'verified': check['verified'], 'rejected': check['rejected'], 'store_manifest_sha256': check['store_manifest_sha256'],
+                       'removed': len(removed)}, removed
+
+
+def _page_items(root, bench_root):
+    from .page_families import load, recheck
     items = load(root); check = recheck(bench_root, root)
     ok = {r['item_id'] for r in check['items'] if r['verified']}
     return items, ok, {'verified': check['verified'], 'rejected': check['rejected'], 'store_manifest_sha256': check['store_manifest_sha256']}
@@ -82,6 +101,11 @@ def _answer(item, names):
         name, forms = names.get(ident, (None, (), ()))[:2]
         if not name: return None, 'answer_name_not_usable'
         return {'format': 'character', 'value': name, 'accepted_forms': list(forms), 'identity_id': ident}, None
+    if t == 'character_set':  # multi-answer (2026-12-03): every name must be usable
+        got = [names.get(i, (None, (), ()))[:2] for i in a['identity_ids']]
+        if any(not n for n, _ in got): return None, 'answer_name_not_usable'
+        return {'format': 'character_list', 'value': [n for n, _ in got], 'accepted_forms': [list(f) for _, f in got],
+                'identity_ids': list(a['identity_ids'])}, None
     if t == 'choice': return {'format': 'choice', 'value': v}, None
     if t in ('sequence',) and fmt == 'multi_part': return {'format': 'letters_per_line', 'value': v}, None
     if t == 'sequence' and all(isinstance(x, str) for x in v):
@@ -102,7 +126,10 @@ OPEN_OK = {'quote_speaker_choice': 'speaker of the quoted line is unique (human 
            'next_line_speaker': 'speaker of the next line is unique and has a readable name',
            'name_trap': 'speaker is unique and readable; the name trap is lost without options',
            'speaker_table': 'each line has one readable speaker'}
-OPEN_NO = {'event_actor_choice': 'wrong options were chosen as characters not on the page; the description alone was not checked to single out one character',
+CHOICE_UNNAMED = 'options were added because unnamed people are drawn on the answer pages; without them the answer is ambiguous'
+OPEN_NO = {'conversation_partner': CHOICE_UNNAMED, 'next_speech_partner': CHOICE_UNNAMED, 'shared_character': CHOICE_UNNAMED,
+           'clue_puzzle': CHOICE_UNNAMED, 'character_constraints': CHOICE_UNNAMED,
+           'event_actor_choice': 'wrong options were chosen as characters not on the page; the description alone was not checked to single out one character',
            'line_of_character': 'answer is one of the shown lines or "says nothing"',
            'same_speaker': 'answer is one of the shown lines', 'clue_puzzle_line': 'answer is one of the shown lines',
            'quote_order': 'options are the lines to order', 'event_order': 'options are the moments to order',
@@ -112,7 +139,7 @@ OPEN_NO = {'event_actor_choice': 'wrong options were chosen as characters not on
 def _open_answer(item, names):
     """(removable, reason, open answer or None) for items with options; (None, None, None) without options."""
     if not item.get('options'): return None, None, None
-    fam = item.get('family')
+    fam = item.get('family') or (item.get('legacy') or {}).get('family')
     if fam in OPEN_NO: return False, OPEN_NO[fam], None
     if fam not in OPEN_OK: return False, 'not reviewed for open answers', None
     by_letter = {o['letter']: o.get('identity_id') for o in item['options']}
@@ -140,6 +167,10 @@ def _shown_names(item, answer, names):
         if name: out[name] = list(pages)
     if answer.get('format') == 'character':
         out[answer['value']] = list(names.get(answer['identity_id'], (None, (), ()))[2])
+    if answer.get('format') == 'character_list':
+        for n, i in zip(answer['value'], answer['identity_ids']): out[n] = list(names.get(i, (None, (), ()))[2])
+    for o in item.get('options') or []:  # other-series wrong options: provably written nowhere in the chapter
+        if o.get('other_series'): out[o['text']] = []
     return dict(sorted(out.items()))
 
 
@@ -150,10 +181,18 @@ def build(sources_path, bench_root, out, names_path):
     roots = [Path(s['store']).resolve() for s in plan['sources']]
     out = separate(out, roots + [bench_root / 'evidence', bench_root / 'core'])
     excluded, seen, rows, source_info = Counter(), {}, [], []
+    # Pool items corrected (or found uncorrectable) by a pool_fix store are replaced, whatever the fix item's own check says.
+    fixes = {s['name']: _fix_items(Path(s['store']).resolve(), bench_root) for s in plan['sources'] if s['kind'] == 'pool_fix'}
+    replaced = {i['replaces']: (n, 'replaced') for n, f in fixes.items() for i in f[0]} | \
+               {r['item_id']: (n, 'removed:' + r['reason']) for n, f in fixes.items() for r in f[3]}
     for s in plan['sources']:
         root = Path(s['store']).resolve()
         if s['kind'] == 'story':
             items, ok, info = _story_items(root, bench_root)
+        elif s['kind'] == 'pool_fix':
+            items, ok, info, _ = fixes[s['name']]
+        elif s['kind'] == 'page':
+            items, ok, info = _page_items(root, bench_root)
         else:
             items, ok, info = _proof_items(root, s['check'], s['kind'])
         source_info.append({'name': s['name'], 'store': str(root), 'kind': s['kind'], 'track': s['track'],
@@ -161,6 +200,8 @@ def build(sources_path, bench_root, out, names_path):
                             'check': info, 'check_report_sha256': digest(s['check']) if s.get('check') else None})
         # Contrast-pair members first, so an exact duplicate keeps the pair intact and drops the standalone copy.
         for item in sorted(items, key=lambda i: 'contrast' not in i):
+            if s['kind'] == 'pool' and item['item_id'] in replaced:
+                excluded[s['name'] + ':' + replaced[item['item_id']][1] + '_by:' + replaced[item['item_id']][0]] += 1; continue
             if item['item_id'] not in ok and stable(item) not in ok: excluded[s['name'] + ':failed_check'] += 1; continue
             if item.get('admission') == 'proposal': excluded[s['name'] + ':unadmitted'] += 1; continue
             names = _names(str(bench_root), item['chapter_id'], names_path)
@@ -180,15 +221,13 @@ def build(sources_path, bench_root, out, names_path):
                           ({'procedural_wording'} if p['wording_style'] == 'procedural' else set()) |
                           ({'page_number_in_question'} if p['page_reference'] else set()) |
                           ({'needs_uniqueness_check'} if 'needs_uniqueness_check' in flags else set()) |
-                          ({'unnamed_also_drawn'} if unnamed else set()))
+                          # questions added later carry their batch and kind, so they can be separated (user request 2026-12-03)
+                          ({'added:' + item['addition']['batch'], item['addition']['kind']} if item.get('addition') else set()))
             complexity = item.get('complexity') or {}
             pos = {pid: n for n, pid in enumerate(_chapter_pages(str(bench_root), item['chapter_id']), 1)}
             pages = [pos[x] for x in complexity.get('necessary_pages') or [] if x in pos]
             options = [{'letter': o['letter'], 'text': o['text']} for o in item.get('options') or [] if 'letter' in o]
             removable, why_open, open_answer = _open_answer(item, names)
-            # Only questions that ask which named character is drawn/appears/fits (not "who says ...", decided by the speaker link).
-            unnamed = (answer['format'] == 'character' and re.search(r'named character|\bdrawn\b|\bappears?\b', item['question'], re.I) is not None
-                       and _unnamed_on(str(bench_root), item['chapter_id'], tuple(pages_of(item))))
             core = {'chapter_id': item['chapter_id'], 'question': item['question'], 'options': options, 'answer': answer}
             rows.append({'schema': SCHEMA, 'version': VERSION, 'id': 'cqa:' + stable(core)[:24], **core,
                          'split': item['split'], 'track': s['track'] if item.get('track') != 'experimental' else 'experimental',
@@ -198,7 +237,7 @@ def build(sources_path, bench_root, out, names_path):
                          'needs_human_verification': human, 'uses_model_facts': item.get('uses_model_facts', []),
                          'name_pages': _shown_names(item, answer, names),
                          'options_removable': removable, 'options_removable_reason': why_open, 'open_answer': open_answer,
-                         'source': {'store': s['name'], 'item_id': item['item_id']}})
+                         'source': {'store': s['name'], 'item_id': item['item_id'], **({'replaces': item['replaces']} if item.get('replaces') else {})}})
     rows.sort(key=lambda r: (r['track'], r['chapter_id'], r['category'], r['id']))
     if len({r['id'] for r in rows}) != len(rows): raise ValueError('Release ID collision')
     out.mkdir(parents=True, exist_ok=True)
@@ -231,23 +270,4 @@ def _chapter_pages(bench_root, chapter_id):
         if c['chapter_id'] == chapter_id: return tuple(c['page_ids'])
     raise ValueError('Unknown chapter ' + chapter_id)
 
-
-def pages_of(item):
-    return (item.get('complexity') or {}).get('necessary_pages') or []
-
-
-@lru_cache(maxsize=4096)
-def _unnamed_on(bench_root, chapter_id, page_ids):
-    """True if a character annotated without a name ("none") is drawn on any of these pages (open character answers:
-    the reader may not know which drawn figure is "named"; user decision 2026-12-02: tag, do not change)."""
-    pages = _core_pages(bench_root)
-    return any(not c.get('named') for p in page_ids for c in pages.get(p, {}).get('characters', []))
-
-
-@lru_cache(maxsize=1)
-def _core_pages(bench_root):
-    out = {}
-    for raw in (Path(bench_root) / 'core/v1/pages.jsonl').read_text().splitlines():
-        p = json.loads(raw); out[p['page_id']] = {'characters': [{'named': c.get('named')} for c in p.get('characters', [])]}
-    return out
 

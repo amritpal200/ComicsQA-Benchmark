@@ -13,6 +13,11 @@ bash scripts/benchmark1000.sh build-release --out /data/151-3/comics/ComicsQA_Be
 
 **Which items are kept:**
 - Story stores are re-checked inside the build, so the current checker always applies.
+- `pool_fix` stores (v0.4) are re-checked inside the build too. Each item replaces one pool item (`source.replaces`);
+  pool items the fix store lists as `removed` are dropped. Corrections, not tags (user decision 2026-12-03):
+  count wording, dialogue-only text counts, comparison gap ≥3, 4 options for pool character questions with unnamed
+  people (see `pool_fix.py`).
+- `page` stores (page_families.1, v0.4) are re-checked inside the build.
 - Pool, branch and contrast use `check-proofs` reports bound to their store's manifest hash.
 - Only items that pass are kept.
 
@@ -41,11 +46,11 @@ copies.
 | `answer` | `{format, value, ...}`, see below |
 | `track` | `official` (answers decided by human annotations / verified OCR) or `experimental` (MAGI reading order or model-written questions; see `uses_model_facts`) |
 | `category`, `family`, `question_form` | content category (dialogue, character, event, story_order, multi_hop, contrast, perception), generator family, form |
-| `tags` | `long_relational`, `contrast_pair`, `shortcut:presence_only`, `procedural_wording`, `page_number_in_question`, `needs_uniqueness_check` |
+| `tags` | `long_relational`, `contrast_pair`, `shortcut:presence_only`, `procedural_wording`, `page_number_in_question`, `needs_uniqueness_check`; questions added later: `added:<batch>` plus their kind (`multi_answer`, `difference`), so they can be separated (v0.4) |
 | `complexity` | `necessary_pages`: pages holding the facts that decide the answer (quote pages, clue pages, option-line pages, searched ranges). Pages where names are written and pages checked only to prove absence are not included. Also `story_hops` and `depth` |
 | `needs_human_verification` | true for AI-checked facts (events, experimental, free generation); see the STATUS human queue |
 | `source` | store name and original item ID (full evidence and proofs stay in the source store) |
-| `name_pages` | for each character name shown (question, options, answer): pages where that name, or a real part of it, is written anywhere in the chapter, read the same by both OCR models; may be unrelated to the question (v0.2) |
+| `name_pages` | for each character name shown (question, options, answer): pages where that name, or a real part of it, is written anywhere in the chapter, read the same by both OCR models; may be unrelated to the question (v0.2). Other-series wrong options have `[]` (v0.4) |
 | `options_removable`, `options_removable_reason`, `open_answer` | whether the question stays valid without its options; if yes, the answer without options (full name + accepted forms, or one name per line for speaker tables); `null` for questions without options (v0.2) |
 
 ## Answer formats (for the evaluation protocol)
@@ -53,6 +58,7 @@ copies.
 | `format` | `value` | Scoring hint |
 |---|---|---|
 | `character` | full dataset name | correct if the reply matches any of `accepted_forms` (full name or a part unique to that character in the chapter) |
+| `character_list` | full names ("Name all of them", v0.4) | official: every name and no extra name; extra partial score = names found / (gold names + wrong extra names) |
 | `choice` | one letter | exact letter |
 | `order` | letters (or page numbers) in order | exact sequence |
 | `letters_per_line` | one letter per line | exact list; per-line partial credit optional |

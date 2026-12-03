@@ -8,6 +8,9 @@ from .store import ingest, load
 
 def _names(args, overrides):
     """Add the opt-in display-name config (pinned by hash) to the run settings."""
+    if getattr(args, 'outside_names', None) is not None:  # opt-in other-series wrong options (outside_names.1), pinned by hash
+        from .outside_names import settings as outside_settings
+        overrides = outside_settings({**overrides, 'outside_names': args.outside_names})
     if getattr(args, 'display_names', None) is None: return overrides
     from .story_names import settings
     return settings({**overrides, 'display_names': args.display_names})
@@ -260,6 +263,7 @@ def main(argv=None):
     story_pilot.add_argument('--per-family', type=int, default=12)
     story_pilot.add_argument('--display-names', type=Path, help='Display-name config (e.g. configs/benchmark1000/display_names_v1.json): full names only, role descriptions filtered')
     story_pilot.add_argument('--choice-when-unnamed', action='store_true', help='Partner/clue questions get 4 named options when unnamed people are drawn on the answer pages')
+    story_pilot.add_argument('--outside-names', type=Path, help='Fill missing wrong options with other-series characters (e.g. configs/benchmark1000/outside_names_v1.json)')
     story_pilot.add_argument('--out', type=Path, required=True)
     story_check = sub.add_parser('check-story', help='Independent re-check of every story item against the evidence')
     story_check.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
@@ -313,7 +317,42 @@ def main(argv=None):
     relational.add_argument('--line-puzzles', action='store_true', help='Also generate clue puzzles answered by a line (any named character)')
     relational.add_argument('--display-names', type=Path, help='Display-name config (e.g. configs/benchmark1000/display_names_v1.json)')
     relational.add_argument('--choice-when-unnamed', action='store_true', help='Partner/clue questions get 4 named options when unnamed people are drawn on the answer pages')
+    relational.add_argument('--outside-names', type=Path, help='Fill missing wrong options with other-series characters (e.g. configs/benchmark1000/outside_names_v1.json)')
     relational.add_argument('--out', type=Path, required=True)
+    outside = sub.add_parser('build-outside-names', help='Pinned list of well-known characters per series (other-series wrong options)')
+    outside.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
+    outside.add_argument('--display-names', type=Path, required=True)
+    outside.add_argument('--per-series', type=int, default=3)
+    outside.add_argument('--min-pages', type=int, default=10)
+    outside.add_argument('--out', type=Path, required=True)
+    pfix = sub.add_parser('pool-fix', help='Corrected versions of old pool count/compare/character questions (replace, not tag)')
+    pfix.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
+    pfix.add_argument('--pool', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/pool_v1'))
+    pfix.add_argument('--proofs', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/pool_v1.proofs.json'))
+    pfix.add_argument('--display-names', type=Path, required=True)
+    pfix.add_argument('--outside-names', type=Path, help='Fill missing wrong options with other-series characters (e.g. configs/benchmark1000/outside_names_v1.json)')
+    pfix.add_argument('--min-gap', type=int, default=3)
+    pfix.add_argument('--out', type=Path, required=True)
+    sets = sub.add_parser('sets-pilot', help='Multi-answer story questions (name all of them): partner_set, shared_set')
+    sets.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
+    sets.add_argument('--chapter', action='append')
+    sets.add_argument('--per-family', type=int, default=12, help='Per chapter; hardest first')
+    sets.add_argument('--display-names', type=Path, required=True)
+    sets.add_argument('--out', type=Path, required=True)
+    page = sub.add_parser('page-pilot', help='Page-number families: constraint_set (name all), text_difference, apps_difference')
+    page.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
+    page.add_argument('--chapter', action='append')
+    page.add_argument('--per-family', type=int, default=12, help='Per chapter; hardest first')
+    page.add_argument('--display-names', type=Path, required=True)
+    page.add_argument('--out', type=Path, required=True)
+    page_check = sub.add_parser('check-page', help='Independent re-check of every page-family item')
+    page_check.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
+    page_check.add_argument('--store', type=Path, required=True)
+    page_check.add_argument('--out', type=Path, required=True)
+    pfix_check = sub.add_parser('check-pool-fix', help='Independent re-check of every pool_fix item')
+    pfix_check.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
+    pfix_check.add_argument('--store', type=Path, required=True)
+    pfix_check.add_argument('--out', type=Path, required=True)
     release = sub.add_parser('build-release', help='One benchmark file from all checked stores (display names, dedup, one schema)')
     release.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
     release.add_argument('--sources', type=Path, default=Path(__file__).resolve().parents[3] / 'configs/benchmark1000/release_sources_v0.json')
@@ -426,6 +465,31 @@ def main(argv=None):
             from .story_relational import run as relational_run
             report = relational_run(args.bench_root, args.out, args.chapter, _names(args, {'per_family': args.per_family, **({'line_puzzles': True} if args.line_puzzles else {}), **({'choice_when_unnamed': True} if args.choice_when_unnamed else {})}))
             result = {'output': str(args.out), 'candidates': report['candidates'], 'families': report['families'], 'rejected': report['rejected']}
+        elif args.command == 'build-outside-names':
+            from .outside_names import build as build_outside
+            result = {'output': str(args.out), **build_outside(args.bench_root, args.display_names, args.out, args.per_series, args.min_pages)}
+        elif args.command == 'pool-fix':
+            from .pool_fix import run as pool_fix_run
+            report = pool_fix_run(args.bench_root, args.pool, args.proofs, args.out, _names(args, {'min_gap': args.min_gap}))
+            result = {'output': str(args.out), 'items': report['items'], 'removed': report['removed'], 'counts': report['counts']}
+        elif args.command == 'check-pool-fix':
+            from .pool_fix import recheck as pool_fix_recheck
+            report = pool_fix_recheck(args.bench_root, args.store)
+            publish(args.out, report)
+            result = {'output': str(args.out), 'verified': report['verified'], 'rejected': report['rejected'], 'errors': report['errors']}
+        elif args.command == 'sets-pilot':
+            from .story_sets import run as sets_run
+            report = sets_run(args.bench_root, args.out, args.chapter, _names(args, {'per_family': args.per_family}))
+            result = {'output': str(args.out), 'candidates': report['candidates'], 'families': report['families'], 'rejected': report['rejected']}
+        elif args.command == 'page-pilot':
+            from .page_families import run as page_run
+            report = page_run(args.bench_root, args.out, args.chapter, _names(args, {'per_family': args.per_family}))
+            result = {'output': str(args.out), **{k: report[k] for k in ('items', 'rejected', 'families', 'answer_sizes')}}
+        elif args.command == 'check-page':
+            from .page_families import recheck as page_recheck
+            report = page_recheck(args.bench_root, args.store)
+            publish(args.out, report)
+            result = {'output': str(args.out), 'verified': report['verified'], 'rejected': report['rejected'], 'errors': report['errors']}
         elif args.command == 'build-release':
             from .release import build
             report = build(args.sources, args.bench_root, args.out, args.display_names)
