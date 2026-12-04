@@ -32,6 +32,20 @@ class DisplayNameOverlayTests(unittest.TestCase):
         self.assertIsNone(display_name(x['s__kuro']))
         self.assertEqual(x['s__rin']['verified_evidence_ids'], ['namevis:s__rin:Rin'])
 
+    def test_chapter_form_v2(self):
+        """display_names.2 (2026-12-04): names shown as the chapter writes them; full/chapter names and written forms recorded."""
+        g, _, _ = overlay_world()
+        v = {'evidence': [{'evidence_id': f'namevis:{k}:{f}', 'form': f, 'page_id': g['page_ids'][i]} for i, (k, fs) in enumerate(SEEN.items()) for f in fs],
+             'visibility': [{'identity_id': k, 'canonical_name': n, 'canonical_visible': n in SEEN[k], 'generic': False,
+                             'verified_forms': SEEN[k], 'verified_evidence_ids': [f'namevis:{k}:{f}' for f in SEEN[k]]} for k, n in FULL.items()]}
+        x = {r['identity_id']: r for r in apply(v, {**DOC, 'display': 'chapter_form'}, 'sha')['visibility']}
+        self.assertEqual(display_name(x['s__rin']), 'Rin')                    # only "Rin" is written
+        self.assertEqual(x['s__rin']['name_overlay']['full_name'], 'Rin Okumura')
+        self.assertEqual(x['s__rin']['name_overlay']['written_forms'], {'Rin': [g['page_ids'][0]]})
+        self.assertEqual(display_name(x['s__yukio']), 'Yukio Okumura')        # both parts written (separately): full name
+        self.assertEqual(display_name(x['s__mephisto']), 'Mephisto Pheles')
+        self.assertIsNone(display_name(x['s__shiro']))
+
     def test_without_overlay_unchanged(self):
         self.assertEqual(display_name({'canonical_name': 'Rin Okumura', 'canonical_visible': False, 'generic': False,
                                        'verified_forms': ['Rin']}), 'Rin')

@@ -38,16 +38,31 @@ def _sources(path):
 
 @lru_cache(maxsize=64)
 def _names(bench_root, chapter_id, names_path):
-    """Display-name overlay for one chapter: identity -> (display name or None, accepted forms)."""
+    """Display-name overlay for one chapter: identity -> (shown name or None, accepted forms, pages where a real form is
+    written, full human name, {written form: pages}); pages are 1-based chapter positions."""
     from comics_qa.tasks.graph.crl.artifacts import load_world
     from .story_names import load_overlay, apply
     root = Path(bench_root)
     _, v, _ = load_world(root / 'evidence/ckg/v1', root / 'evidence/name_visibility/v1', chapter_id)
     doc, sha = load_overlay(names_path)
     order = {pid: n for n, pid in enumerate(_chapter_pages(bench_root, chapter_id), 1)}
-    return {x['identity_id']: (x.get('display_name'), tuple(x.get('verified_forms', [])),
-                               tuple(sorted(order[p] for p in x.get('visible_on_pages', []) if p in order)))
-            for x in apply(v, doc, sha)['visibility']}
+    out = {}
+    for x in apply(v, doc, sha)['visibility']:
+        written = (x.get('name_overlay') or {}).get('written_forms')
+        if written is None:  # display_names.1: forms from the record's evidence
+            written = {}
+            for e in v.get('evidence', []):
+                if e['evidence_id'] in set(x.get('verified_evidence_ids', [])): written.setdefault(e['form'], []).append(e['page_id'])
+        out[x['identity_id']] = (x.get('display_name'), tuple(x.get('verified_forms', [])),
+                                 tuple(sorted(order[p] for p in x.get('visible_on_pages', []) if p in order)),
+                                 x.get('canonical_name'), {f: sorted({order[p] for p in ps if p in order}) for f, ps in sorted(written.items())})
+    return out
+
+
+def _meta(names, i):
+    """(shown name, accepted forms, pages, full name, written forms) with defaults for short test tuples."""
+    t = tuple(names.get(i, ())) + (None, (), (), None, {})[len(names.get(i, ())):]
+    return t[0], t[1], t[2], t[3] or t[0], t[4]
 
 
 def _story_items(root, bench_root):
@@ -98,14 +113,16 @@ def _answer(item, names):
     t, v = a.get('type'), a.get('value')
     if t in ('character', 'char'):
         ident = a.get('identity_id') or a.get('ref')  # free generation stores the character as 'ref'
-        name, forms = names.get(ident, (None, (), ()))[:2]
+        name, forms, _, full, written = _meta(names, ident)
         if not name: return None, 'answer_name_not_usable'
-        return {'format': 'character', 'value': name, 'accepted_forms': list(forms), 'identity_id': ident}, None
+        # v0.4: value = name as the chapter writes it; full_name = human ground truth; written_forms = form -> pages
+        return {'format': 'character', 'value': name, 'accepted_forms': list(forms), 'identity_id': ident,
+                'full_name': full, 'written_forms': written}, None
     if t == 'character_set':  # multi-answer (2026-12-03): every name must be usable
-        got = [names.get(i, (None, (), ()))[:2] for i in a['identity_ids']]
-        if any(not n for n, _ in got): return None, 'answer_name_not_usable'
-        return {'format': 'character_list', 'value': [n for n, _ in got], 'accepted_forms': [list(f) for _, f in got],
-                'identity_ids': list(a['identity_ids'])}, None
+        got = [_meta(names, i) for i in a['identity_ids']]
+        if any(not m[0] for m in got): return None, 'answer_name_not_usable'
+        return {'format': 'character_list', 'value': [m[0] for m in got], 'accepted_forms': [list(m[1]) for m in got],
+                'identity_ids': list(a['identity_ids']), 'full_names': [m[3] for m in got], 'written_forms': [m[4] for m in got]}, None
     if t == 'choice': return {'format': 'choice', 'value': v}, None
     if t in ('sequence',) and fmt == 'multi_part': return {'format': 'letters_per_line', 'value': v}, None
     if t == 'sequence' and all(isinstance(x, str) for x in v):
@@ -144,13 +161,14 @@ def _open_answer(item, names):
     if fam not in OPEN_OK: return False, 'not reviewed for open answers', None
     by_letter = {o['letter']: o.get('identity_id') for o in item['options']}
     def char(i):
-        name, forms = names.get(i, (None, (), ()))[:2]
-        return None if not name else {'value': name, 'accepted_forms': list(forms), 'identity_id': i}
+        name, forms, _, full, written = _meta(names, i)
+        return None if not name else {'value': name, 'accepted_forms': list(forms), 'identity_id': i, 'full_name': full, 'written_forms': written}
     if fam == 'speaker_table':
         per = [char(by_letter.get(x)) for x in item['answer']['value']]
         if None in per: return False, 'a speaker name is not usable', None
         return True, OPEN_OK[fam], {'format': 'character_per_line', 'value': [c['value'] for c in per],
-                                    'accepted_forms': [c['accepted_forms'] for c in per]}
+                                    'accepted_forms': [c['accepted_forms'] for c in per], 'full_names': [c['full_name'] for c in per],
+                                    'written_forms': [c['written_forms'] for c in per]}
     c = char(by_letter.get(item['answer']['value']))
     if c is None: return False, 'answer name not usable', None
     return True, OPEN_OK[fam], {'format': 'character', **c}
@@ -158,19 +176,35 @@ def _open_answer(item, names):
 
 def _shown_names(item, answer, names):
     """Displayed character name -> pages (1-based) where that name (or a real part of it) is written in the chapter."""
+    return {n: list(_meta(names, i)[2]) if i else [] for n, i in _shown_ids(item, answer, names).items()}
+
+
+def _name_record(item, answer, names):
+    """v0.4 (user request 2026-12-04): for every name shown in the question, options or answer: the human full name,
+    the name as the chapter writes it, and each written form with the pages where both OCR models read it."""
+    out = {}
+    for n, i in _shown_ids(item, answer, names).items():
+        if i is None: out[n] = {'other_series': True, 'written_forms': {}, 'pages': []}; continue
+        shown, _, pages, full, written = _meta(names, i)
+        out[n] = {'full_name': full, 'chapter_name': shown, 'written_forms': written, 'pages': list(pages)}
+    return out
+
+
+def _shown_ids(item, answer, names):
+    """Displayed character name -> identity (None for other-series options)."""
     out = {}
     outside = re.sub(r'"[^"]*"', ' ', item['question']) + ' ' + ' '.join(o.get('text', '') for o in item.get('options') or [] if o.get('identity_id'))
-    for i, (name, forms, pages) in names.items():
-        if name and re.search(r'(?<![\w])' + re.escape(name) + r'(?![\w])', outside): out[name] = list(pages)
+    for i in names:
+        name = _meta(names, i)[0]
+        if name and re.search(r'(?<![\w])' + re.escape(name) + r'(?![\w])', outside): out[name] = i
     for form, i in _question_names(item):
-        name, forms, pages = names.get(i, (None, (), ()))
-        if name: out[name] = list(pages)
-    if answer.get('format') == 'character':
-        out[answer['value']] = list(names.get(answer['identity_id'], (None, (), ()))[2])
+        name = _meta(names, i)[0]
+        if name: out[name] = i
+    if answer.get('format') == 'character': out[answer['value']] = answer['identity_id']
     if answer.get('format') == 'character_list':
-        for n, i in zip(answer['value'], answer['identity_ids']): out[n] = list(names.get(i, (None, (), ()))[2])
+        for n, i in zip(answer['value'], answer['identity_ids']): out[n] = i
     for o in item.get('options') or []:  # other-series wrong options: provably written nowhere in the chapter
-        if o.get('other_series'): out[o['text']] = []
+        if o.get('other_series'): out[o['text']] = None
     return dict(sorted(out.items()))
 
 
@@ -205,7 +239,7 @@ def build(sources_path, bench_root, out, names_path):
             if item['item_id'] not in ok and stable(item) not in ok: excluded[s['name'] + ':failed_check'] += 1; continue
             if item.get('admission') == 'proposal': excluded[s['name'] + ':unadmitted'] += 1; continue
             names = _names(str(bench_root), item['chapter_id'], names_path)
-            bad = [f for f, i in _question_names(item) if not names.get(i, (None,))[0] or f not in names[i][1]]
+            bad = [f for f, i in _question_names(item) if not _meta(names, i)[0] or f not in _meta(names, i)[1]]
             if bad: excluded[s['name'] + ':question_name_not_usable'] += 1; continue
             answer, why = _answer(item, names)
             if answer is None: excluded[s['name'] + ':' + why] += 1; continue
@@ -235,7 +269,7 @@ def build(sources_path, bench_root, out, names_path):
                          'question_form': item.get('question_form'), 'tags': tags,
                          'complexity': {'necessary_pages': pages, 'story_hops': complexity.get('story_hops'), 'depth': p.get('depth')},
                          'needs_human_verification': human, 'uses_model_facts': item.get('uses_model_facts', []),
-                         'name_pages': _shown_names(item, answer, names),
+                         'name_pages': _shown_names(item, answer, names), 'names': _name_record(item, answer, names),
                          'options_removable': removable, 'options_removable_reason': why_open, 'open_answer': open_answer,
                          'source': {'store': s['name'], 'item_id': item['item_id'], **({'replaces': item['replaces']} if item.get('replaces') else {})}})
     rows.sort(key=lambda r: (r['track'], r['chapter_id'], r['category'], r['id']))

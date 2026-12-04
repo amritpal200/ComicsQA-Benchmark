@@ -1,6 +1,6 @@
 # Project status and to-do
 
-Last updated: 2026-12-01 (local ComicsQA v0 question and image browser verified).
+Last updated: 2026-12-04 (five-page CKG explorer added and checked against saved evidence).
 
 Current decision: depth maps are excluded from the benchmark (checked manually; not good enough).
 Current stage: **Story/event category supply targets met; independent review identified checker/complexity and P11 integration gaps before final selection.** See [2026-11-05 review](notes/benchmark1000_independent_review_2026-11-05.md). S9 feasibility selection remains provisional; long-relational/sentence/free-generation targets and final human review remain separate. Earlier: **P11 CPU implementation complete; full pack preparation and MN5 pilot pending**. Ordered legacy/native paraphrase and P10 synthesis packs, exact page crops, independent pack checks, configurable processor/runtime preflight, resumable HTTP jobs and bounded independent response validation are implemented. User will fill MN5 checkpoint/served ID/endpoint/context settings later. No actual processor/model inference/server job has run. Full CPU preparation is user-run; human review remains after Qwen and automated validation.
@@ -130,6 +130,19 @@ Current stage: **Story/event category supply targets met; independent review ide
    - Tags `added:2026-12` + `multi_answer` / `difference`; answer kind `character_list` (official exact, extra partial).
    - Test runs: re-check 100%; release smoke + public package; gold-as-prediction 100%; tests 281 pass (ortools only).
    - Needs user-run: story_sets_v1, page_families_v1 (+ checks), with story_v7 / story_relational_v4 / pool_fix_v1.
+   - **Done by the user 2026-12-04 (commit 6a0e040), all re-checks 100%:** story_v7 1,508 · story_relational_v4 948 ·
+     story_sets_v1 139 · pool_fix_v1 2,441 (+20 removed) · page_families_v1 1,231.
+1j) **Names as the chapter writes them (2026-12-04, user decisions):** `display_names_v2.json` (`chapter_form`):
+   92 characters keep the full name (written together or in parts), 87 show the written part (e.g. "Kayano").
+   - Per name recorded: `full_name` (human), `chapter_name` (shown/expected), `written_forms` (form -> pages); release
+     field `names` for every name in question/options/answer (public or hidden: decided at the end).
+   - Scorer: official = whole chapter name; per question also chapter score, ground-truth score (share of the full name),
+     `unwritten_name_part` (memory or missed OCR); `--details` per-question file. A shared surname scores 0.
+   - Other-series list rebuilt (`outside_names_v2.json`). Fixed: blocked words ("Monkey") must not make a name "full".
+   - Test runs (6 chapters, every generator): all re-checks 100%; release smoke; gold check 100% official, chapter 100,
+     ground truth ~82; 283 tests pass (ortools only).
+   - Needs user-run: all name-showing stores again with v2 (story_v8, story_relational_v5, story_sets_v2,
+     page_families_v2, pool_fix_v2, story_events_v3, story_expand_v3, story_experimental_v3). freegen keeps v1 wording.
 2) X4: prompt fixes + uniqueness judge. 3) X2 incl. long relational. 4) X5. 5) S9 → S1 → S10. 6) human verification at the end.
 
 **Decision 2026-12-01 (user): no fixed 1,000 for now.**
@@ -156,6 +169,7 @@ exact commands. Ground truth and source data are never modified.
 ## Done
 | Stage | Output | Notes |
 |---|---|---|
+| Five-page graph lab (2026-12-04) | [visualization/README.md](../visualization/README.md#five-page-lab) | Interactive ±2 view with original images, sequence arrows, shared character identity trails and filters for CKG stages, direct versus supporting pages, before/after, relation types, origin and status. Real-source record resolution, three Python tests, Node filter checks and HTTP smoke passed. Browser rendering remains unverified on this host. |
 | ComicsQA v0 release browser (2026-12-01) | [visualization/README.md](../visualization/README.md#browse-comicsqa-v0) | Local `/release` view for 7,434 questions, 50 chapters and 1,864 cited pages. Metadata filters, saved answers, gallery and browser-local page labels with JSON export. Verified every page reference and image existence. JS filtering checks, HTTP smoke and two existing explorer tests passed. Browser rendering remains unverified on this host. Port collision message and alternate `--port 8766` launch verified on cudahpc51. |
 | Interactive chapter graph (2026-11-30) | [visualization/README.md](../visualization/README.md) | Dragon Ball chapter 2 walkthrough opens on the real CKG network, with a named-character overview, dialogue and region views, page and type filters, adjustable neighborhoods, pan/zoom and source inspection. Real chapter filter checks, two Python integration tests, JS syntax and HTTP smoke passed. Browser rendering remains unverified on this host. |
 | Local pipeline explorer (2026-11-30) | [visualization/README.md](../visualization/README.md) | Read-only walkthrough of the 50-chapter catalog, original images, annotation layers, focused graph relations with premises, and live CRL with independent proof checks. Two real-data integration tests, JavaScript syntax and two-chapter HTTP smoke passed. Browser rendering remains unverified on this host. |

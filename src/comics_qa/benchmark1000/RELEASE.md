@@ -51,14 +51,15 @@ copies.
 | `needs_human_verification` | true for AI-checked facts (events, experimental, free generation); see the STATUS human queue |
 | `source` | store name and original item ID (full evidence and proofs stay in the source store) |
 | `name_pages` | for each character name shown (question, options, answer): pages where that name, or a real part of it, is written anywhere in the chapter, read the same by both OCR models; may be unrelated to the question (v0.2). Other-series wrong options have `[]` (v0.4) |
+| `names` | v0.4: for every name shown (question, options, answer): `full_name` (human), `chapter_name` (shown), `written_forms` (each form read by both OCR models -> pages), `pages`; other-series options are marked |
 | `options_removable`, `options_removable_reason`, `open_answer` | whether the question stays valid without its options; if yes, the answer without options (full name + accepted forms, or one name per line for speaker tables); `null` for questions without options (v0.2) |
 
 ## Answer formats (for the evaluation protocol)
 
 | `format` | `value` | Scoring hint |
 |---|---|---|
-| `character` | full dataset name | correct if the reply matches any of `accepted_forms` (full name or a part unique to that character in the chapter) |
-| `character_list` | full names ("Name all of them", v0.4) | official: every name and no extra name; extra partial score = names found / (gold names + wrong extra names) |
+| `character` | the name as the chapter writes it (v0.4, `display_names_v2`); `full_name` = human ground truth; `written_forms` = form -> pages | official: the whole chapter name given. Also per question: chapter score, ground-truth score (share of the full name) and `unwritten_name_part` (a correct part the chapter never writes); `--details` |
+| `character_list` | names as the chapter writes them ("Name all of them", v0.4) | official: every name and no extra name; extra partial score = names found / (gold names + wrong extra names) |
 | `choice` | one letter | exact letter |
 | `order` | letters (or page numbers) in order | exact sequence |
 | `letters_per_line` | one letter per line | exact list; per-line partial credit optional |

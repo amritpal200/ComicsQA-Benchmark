@@ -356,7 +356,7 @@ def main(argv=None):
     release = sub.add_parser('build-release', help='One benchmark file from all checked stores (display names, dedup, one schema)')
     release.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
     release.add_argument('--sources', type=Path, default=Path(__file__).resolve().parents[3] / 'configs/benchmark1000/release_sources_v0.json')
-    release.add_argument('--display-names', type=Path, default=Path(__file__).resolve().parents[3] / 'configs/benchmark1000/display_names_v1.json')
+    release.add_argument('--display-names', type=Path, default=Path(__file__).resolve().parents[3] / 'configs/benchmark1000/display_names_v2.json')
     release.add_argument('--out', type=Path, required=True)
     public = sub.add_parser('export-public', help='Public benchmark package: questions/answers/chapters, prompts, scorer, card')
     public.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))

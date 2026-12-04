@@ -11,7 +11,8 @@ def item(fmt, **answer):
 class ReleaseAnswerTests(unittest.TestCase):
     def test_answer_normalization(self):
         self.assertEqual(_answer(item('character', type='char', value='Rin', identity_id='s__rin'), NAMES)[0],
-                         {'format': 'character', 'value': 'Rin Okumura', 'accepted_forms': ['Rin', 'Rin Okumura'], 'identity_id': 's__rin'})
+                         {'format': 'character', 'value': 'Rin Okumura', 'accepted_forms': ['Rin', 'Rin Okumura'], 'identity_id': 's__rin',
+                          'full_name': 'Rin Okumura', 'written_forms': {}})
         self.assertEqual(_answer(item('character', type='character', value='x', identity_id='s__role'), NAMES), (None, 'answer_name_not_usable'))
         self.assertEqual(_answer(item('multiple_choice', type='choice', value='B'), NAMES)[0], {'format': 'choice', 'value': 'B'})
         self.assertEqual(_answer(item('sequence', type='sequence', value=['B', 'A']), NAMES)[0]['format'], 'order')

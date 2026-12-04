@@ -86,13 +86,15 @@ class ListScoringTests(unittest.TestCase):
         self.assertEqual(a['format'], 'character_list')
         self.assertEqual(_answer({'answer_format': 'character_set', 'answer': {'type': 'character_set', 'identity_ids': ['s__rin', 's__x'],
                                                                                 'value': []}}, names), (None, 'answer_name_not_usable'))
-        cases = {'Final answer: Yukio and Rin Okumura': (True, 1.0), 'Final answer: Rin': (False, 0.5),
-                 'Final answer: Rin, Yukio, Shiro': (False, 2 / 3), 'Final answer: Okumura': (False, 0.0)}
+        # v0.4: each name scores the share of its chapter name; wrong extra names count in the denominator
+        cases = {'Final answer: Yukio Okumura and Rin Okumura': (True, 1.0), 'Final answer: Yukio and Rin Okumura': (False, 0.75),
+                 'Final answer: Rin Okumura': (False, 0.5), 'Final answer: Rin Okumura, Yukio Okumura, Shiro': (False, 2 / 3),
+                 'Final answer: Okumura': (False, 0.0)}
         for reply, (ok, part) in cases.items():
             self.assertEqual(S.correct('character_list', a, reply), ok, reply)
             self.assertAlmostEqual(S.partial('character_list', a, reply), part)
         out = S.score([{'id': 'q', 'answer_kind': 'character_list', 'track': 'official', 'category': 'character', 'split': 'seen'}],
-                      [{'id': 'q', 'answer': a}], [{'id': 'q', 'prediction': 'Final answer: Rin'}])
+                      [{'id': 'q', 'answer': a}], [{'id': 'q', 'prediction': 'Final answer: Rin Okumura'}])
         self.assertEqual(out['headline_official_accuracy'], 0.0)
         self.assertEqual(out['extra_partial_character_list']['track:official']['partial_score'], 50.0)
 

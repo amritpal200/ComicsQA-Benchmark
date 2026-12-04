@@ -37,6 +37,9 @@ Design principles:
 | OCR | three readings per text box: consensus, MAGI, PaddleOCR; a quote is used only if the readings agree |
 
 - Character names come from the PopManga human annotations (18,778 / 18,778 boxes match the original).
+- Name visibility (2026-12-04): of 179 usable named characters, 46 have a one-word name, 42 have their full name written
+  in the chapter, and 91 have only a part written (e.g. "Kayano" for Kaede Kayano). Each usable character has at least one
+  real name form read identically by both OCR models in the chapter.
 - The meaning of the text classes was confirmed on samples (2026-12-02). Class 0 examples: "POW", "swish", signs, book
   covers.
 - Images are **not redistributed**: the public package lists PopManga paths and sha256 hashes.
@@ -103,6 +106,9 @@ certificate, checked independently).
 | 2026-12-03 | **Difference questions** ("how many more") | more/fewer can be guessed; a difference needs both exact counts |
 | 2026-12-03 | At most 12 per chapter and type, **hardest first** (more names/boxes, more distractors, pages further apart); the same answer at most 3× (differences) / 2× (name lists) per chapter | difficulty first; hardest-first alone made 75% of differences "1", a guessable shortcut |
 | 2026-12-03 | Scoring rules belong to the benchmark (official scorer); running models does not | two teams must score the same reply the same way |
+| 2026-12-04 | **Names are shown as the chapter writes them** (full name if all its parts are written somewhere, else the written part, e.g. "Kayano") | showing a full name the chapter never writes can confuse a model |
+| 2026-12-04 | **Three name scores:** chapter score (official; share of the chapter-written name), ground-truth score (share of the human full name), unwritten-name-part flag | a part of a name is neither fully right nor fully wrong; answers using unwritten parts reveal memory or missed OCR |
+| 2026-12-04 | Every name in a question/answer stores its full name, chapter name and the pages of each written form (public or hidden decided later) | analysis and transparency |
 | ongoing | Human verification happens at the end; AI-checked items carry `needs_human_verification` | |
 
 ## 6. Key numbers (timeline)
@@ -118,7 +124,8 @@ certificate, checked independently).
 | 2026-12-02 | Unnamed-people rule | story_v6 1,374 and story_relational_v3 908, re-check 100% |
 | 2026-12-03 | Other-series options + pool corrections (test runs) | 6-chapter pilot: story 186→205, relational 116→122; pool_fix 2,441 corrected, 20 removed (answer is a role description), check 100% |
 | 2026-12-03 | New question types (test runs, all 50 chapters) | partner_set 67 · shared_set 72 · constraint_set 100 · text_difference 597 · apps_difference 534 = **1,370 new**; re-check 100%; gold-as-prediction 100% |
-| pending | story_v7, story_relational_v4, pool_fix_v1, story_sets_v1, page_families_v1 (user-run) | — |
+| 2026-12-04 | Names v2 (test runs on 6 chapters, every generator) | 92 full names / 87 chapter forms; all re-checks 100%; gold answers: official 100, chapter 100, ground truth ~82 |
+| 2026-12-04 | Final stores of these changes (user-run, commit 6a0e040) | story_v7 1,508 · story_relational_v4 948 · story_sets_v1 139 · pool_fix_v1 2,441 · page_families_v1 1,231; every independent re-check 100% |
 
 Release v0 categories: perception 3,203 · multi_hop 1,260 · dialogue 1,047 · story_order 882 · character 427 ·
 event 394 · contrast 221.
@@ -163,7 +170,6 @@ page 32? …" (6).
 
 ## 9. Still to do
 
-- Regenerate story_v7 / story_relational_v4 / pool_fix_v1 / story_sets_v1 / page_families_v1 (user-run).
 - Shortcut and bias checks (text-only and frequency baselines, answer-letter balance), X5 (harder variants, image edits),
   optional X4 free generation.
 - The final `build-release` and `export-public` run only once all changes are finished; human verification comes last.

@@ -1,0 +1,406 @@
+{
+ "schema": "comics_qa.benchmark1000.outside_names.1",
+ "version": "outside_names.1",
+ "per_series": 3,
+ "min_pages": 10,
+ "display_names_sha256": "b549dd1be0ebd06b210107b0d8b6f9d21cc1a1a5104a68df9afc91c4aa465945",
+ "rule": "most drawn usable named characters per series (pages drawn over both chapters, >= min_pages); full dataset names, all-caps title-cased",
+ "names": [
+  {
+   "identity_id": "assassination-classroom__nagisa-shiota",
+   "series": "assassination-classroom",
+   "name": "Nagisa",
+   "pages_drawn": 52
+  },
+  {
+   "identity_id": "assassination-classroom__tomohito-sugino",
+   "series": "assassination-classroom",
+   "name": "Sugino",
+   "pages_drawn": 16
+  },
+  {
+   "identity_id": "assassination-classroom__ry-ma-terasaka",
+   "series": "assassination-classroom",
+   "name": "Terasaka",
+   "pages_drawn": 14
+  },
+  {
+   "identity_id": "bakuman__moritaka-mashiro",
+   "series": "bakuman",
+   "name": "Moritaka Mashiro",
+   "pages_drawn": 55
+  },
+  {
+   "identity_id": "bakuman__akito-takagi",
+   "series": "bakuman",
+   "name": "Akito Takagi",
+   "pages_drawn": 53
+  },
+  {
+   "identity_id": "bakuman__miho-azuki",
+   "series": "bakuman",
+   "name": "Azuki",
+   "pages_drawn": 21
+  },
+  {
+   "identity_id": "black-clover__asta",
+   "series": "black-clover",
+   "name": "Asta",
+   "pages_drawn": 62
+  },
+  {
+   "identity_id": "black-clover__yuno-grinberryall",
+   "series": "black-clover",
+   "name": "Yuno",
+   "pages_drawn": 41
+  },
+  {
+   "identity_id": "black-clover__william-vangeance",
+   "series": "black-clover",
+   "name": "William",
+   "pages_drawn": 12
+  },
+  {
+   "identity_id": "bleach__ichigo-kurosaki",
+   "series": "bleach",
+   "name": "Ichigo",
+   "pages_drawn": 73
+  },
+  {
+   "identity_id": "bleach__rukia-kuchiki",
+   "series": "bleach",
+   "name": "Rukia Kuchiki",
+   "pages_drawn": 33
+  },
+  {
+   "identity_id": "bleach__yuzu-kurosaki",
+   "series": "bleach",
+   "name": "Yuzu",
+   "pages_drawn": 10
+  },
+  {
+   "identity_id": "blue-exorcist__rin-okumura",
+   "series": "blue-exorcist",
+   "name": "Rin",
+   "pages_drawn": 119
+  },
+  {
+   "identity_id": "blue-exorcist__yukio-okumura",
+   "series": "blue-exorcist",
+   "name": "Yukio",
+   "pages_drawn": 52
+  },
+  {
+   "identity_id": "blue-exorcist__shiro-fujimoto",
+   "series": "blue-exorcist",
+   "name": "Fujimoto",
+   "pages_drawn": 37
+  },
+  {
+   "identity_id": "chainsaw-man__denji",
+   "series": "chainsaw-man",
+   "name": "Denji",
+   "pages_drawn": 72
+  },
+  {
+   "identity_id": "chainsaw-man__pochita",
+   "series": "chainsaw-man",
+   "name": "Pochita",
+   "pages_drawn": 32
+  },
+  {
+   "identity_id": "chainsaw-man__makima",
+   "series": "chainsaw-man",
+   "name": "Makima",
+   "pages_drawn": 16
+  },
+  {
+   "identity_id": "death-note__light-yagami",
+   "series": "death-note",
+   "name": "Light Yagami",
+   "pages_drawn": 59
+  },
+  {
+   "identity_id": "death-note__ryuk",
+   "series": "death-note",
+   "name": "Ryuk",
+   "pages_drawn": 36
+  },
+  {
+   "identity_id": "demon-slayer-kimetsu-no-yaiba__nezuko-kamado",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "name": "Nezuko",
+   "pages_drawn": 55
+  },
+  {
+   "identity_id": "demon-slayer-kimetsu-no-yaiba__tanjiro-kamado",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "name": "Tanjiro",
+   "pages_drawn": 52
+  },
+  {
+   "identity_id": "dr-stone__taiju-oki",
+   "series": "dr-stone",
+   "name": "Taiju",
+   "pages_drawn": 58
+  },
+  {
+   "identity_id": "dr-stone__senku-ishigami",
+   "series": "dr-stone",
+   "name": "Senku",
+   "pages_drawn": 36
+  },
+  {
+   "identity_id": "dr-stone__yuzuriha-ogawa",
+   "series": "dr-stone",
+   "name": "Yuzuriha",
+   "pages_drawn": 12
+  },
+  {
+   "identity_id": "dragon-ball__son-goku",
+   "series": "dragon-ball",
+   "name": "Son Goku",
+   "pages_drawn": 43
+  },
+  {
+   "identity_id": "dragon-ball__bulma",
+   "series": "dragon-ball",
+   "name": "Bulma",
+   "pages_drawn": 36
+  },
+  {
+   "identity_id": "food-wars-shokugeki-no-soma__yaeko-minegasaki",
+   "series": "food-wars-shokugeki-no-soma",
+   "name": "Minegasaki",
+   "pages_drawn": 20
+  },
+  {
+   "identity_id": "food-wars-shokugeki-no-soma__erina-nakiri",
+   "series": "food-wars-shokugeki-no-soma",
+   "name": "Erina Nakiri",
+   "pages_drawn": 19
+  },
+  {
+   "identity_id": "hell-s-paradise-jigokuraku__gabimaru",
+   "series": "hell-s-paradise-jigokuraku",
+   "name": "Gabimaru",
+   "pages_drawn": 84
+  },
+  {
+   "identity_id": "hell-s-paradise-jigokuraku__yamada-asaemon-sagiri",
+   "series": "hell-s-paradise-jigokuraku",
+   "name": "Sagiri",
+   "pages_drawn": 72
+  },
+  {
+   "identity_id": "hell-s-paradise-jigokuraku__yamada-asaemon-eizen",
+   "series": "hell-s-paradise-jigokuraku",
+   "name": "Eizen",
+   "pages_drawn": 11
+  },
+  {
+   "identity_id": "hunter-x-hunter__gon-freecss",
+   "series": "hunter-x-hunter",
+   "name": "Gon",
+   "pages_drawn": 45
+  },
+  {
+   "identity_id": "hunter-x-hunter__kurapika",
+   "series": "hunter-x-hunter",
+   "name": "Kurapika",
+   "pages_drawn": 15
+  },
+  {
+   "identity_id": "hunter-x-hunter__kon",
+   "series": "hunter-x-hunter",
+   "name": "Kon",
+   "pages_drawn": 11
+  },
+  {
+   "identity_id": "jojo-s-bizarre-adventure-part-1-phantom-blood__jonathan-joestar",
+   "series": "jojo-s-bizarre-adventure-part-1-phantom-blood",
+   "name": "Jonathan Joestar",
+   "pages_drawn": 31
+  },
+  {
+   "identity_id": "jojo-s-bizarre-adventure-part-1-phantom-blood__dio-brando",
+   "series": "jojo-s-bizarre-adventure-part-1-phantom-blood",
+   "name": "Dio Brando",
+   "pages_drawn": 28
+  },
+  {
+   "identity_id": "jujutsu-kaisen__yuji-itadori",
+   "series": "jujutsu-kaisen",
+   "name": "Yuji Itadori",
+   "pages_drawn": 35
+  },
+  {
+   "identity_id": "jujutsu-kaisen__setsuko-sasaki",
+   "series": "jujutsu-kaisen",
+   "name": "Sasaki",
+   "pages_drawn": 23
+  },
+  {
+   "identity_id": "jujutsu-kaisen__satoru-gojo",
+   "series": "jujutsu-kaisen",
+   "name": "Satoru Gojo",
+   "pages_drawn": 21
+  },
+  {
+   "identity_id": "kagurabachi__chihiro-rokuhira",
+   "series": "kagurabachi",
+   "name": "Chihiro",
+   "pages_drawn": 62
+  },
+  {
+   "identity_id": "kagurabachi__togo-shiba",
+   "series": "kagurabachi",
+   "name": "Shiba",
+   "pages_drawn": 40
+  },
+  {
+   "identity_id": "kagurabachi__kunishige-rokuhira",
+   "series": "kagurabachi",
+   "name": "Kunishige Rokuhira",
+   "pages_drawn": 19
+  },
+  {
+   "identity_id": "kuroko-s-basketball__taiga-kagami",
+   "series": "kuroko-s-basketball",
+   "name": "Taiga Kagami",
+   "pages_drawn": 52
+  },
+  {
+   "identity_id": "kuroko-s-basketball__tetsuya-kuroko",
+   "series": "kuroko-s-basketball",
+   "name": "Kuroko",
+   "pages_drawn": 47
+  },
+  {
+   "identity_id": "kuroko-s-basketball__riko-aida",
+   "series": "kuroko-s-basketball",
+   "name": "Riko",
+   "pages_drawn": 35
+  },
+  {
+   "identity_id": "my-hero-academia__izuku-midoriya",
+   "series": "my-hero-academia",
+   "name": "Izuku",
+   "pages_drawn": 70
+  },
+  {
+   "identity_id": "my-hero-academia__katsuki-bakugo",
+   "series": "my-hero-academia",
+   "name": "Katsuki Bakugo",
+   "pages_drawn": 19
+  },
+  {
+   "identity_id": "naruto__naruto-uzumaki",
+   "series": "naruto",
+   "name": "Naruto",
+   "pages_drawn": 66
+  },
+  {
+   "identity_id": "naruto__iruka-umino",
+   "series": "naruto",
+   "name": "Iruka",
+   "pages_drawn": 48
+  },
+  {
+   "identity_id": "naruto__mizuki",
+   "series": "naruto",
+   "name": "Mizuki",
+   "pages_drawn": 28
+  },
+  {
+   "identity_id": "nisekoi-false-love__raku-ichij",
+   "series": "nisekoi-false-love",
+   "name": "Raku",
+   "pages_drawn": 73
+  },
+  {
+   "identity_id": "nisekoi-false-love__kosaki-onodera",
+   "series": "nisekoi-false-love",
+   "name": "Kosaki Onodera",
+   "pages_drawn": 22
+  },
+  {
+   "identity_id": "one-piece__monkey-d-luffy",
+   "series": "one-piece",
+   "name": "Monkey D. Luffy",
+   "pages_drawn": 60
+  },
+  {
+   "identity_id": "one-piece__shanks",
+   "series": "one-piece",
+   "name": "Shanks",
+   "pages_drawn": 32
+  },
+  {
+   "identity_id": "one-piece__higuma",
+   "series": "one-piece",
+   "name": "Higuma",
+   "pages_drawn": 22
+  },
+  {
+   "identity_id": "oshi-no-ko__ai-hoshino",
+   "series": "oshi-no-ko",
+   "name": "Ai Hoshino",
+   "pages_drawn": 17
+  },
+  {
+   "identity_id": "oshi-no-ko__aqua-hoshino",
+   "series": "oshi-no-ko",
+   "name": "Aqua",
+   "pages_drawn": 16
+  },
+  {
+   "identity_id": "oshi-no-ko__ichigo-saitou",
+   "series": "oshi-no-ko",
+   "name": "Ichigo",
+   "pages_drawn": 11
+  },
+  {
+   "identity_id": "spy-x-family__loid-forger",
+   "series": "spy-x-family",
+   "name": "Loid",
+   "pages_drawn": 91
+  },
+  {
+   "identity_id": "spy-x-family__anya-forger",
+   "series": "spy-x-family",
+   "name": "Anya",
+   "pages_drawn": 42
+  },
+  {
+   "identity_id": "spy-x-family__yor-forger",
+   "series": "spy-x-family",
+   "name": "Yor",
+   "pages_drawn": 41
+  },
+  {
+   "identity_id": "tokyo-ghoul__ken-kaneki",
+   "series": "tokyo-ghoul",
+   "name": "Kaneki",
+   "pages_drawn": 67
+  },
+  {
+   "identity_id": "tokyo-ghoul__rize-kamishiro",
+   "series": "tokyo-ghoul",
+   "name": "Rize",
+   "pages_drawn": 28
+  },
+  {
+   "identity_id": "world-trigger__osamu-mikumo",
+   "series": "world-trigger",
+   "name": "Osamu",
+   "pages_drawn": 54
+  },
+  {
+   "identity_id": "world-trigger__bamster",
+   "series": "world-trigger",
+   "name": "Bamster",
+   "pages_drawn": 10
+  }
+ ]
+}

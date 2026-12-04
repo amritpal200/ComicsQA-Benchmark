@@ -13,10 +13,20 @@ class ScorerTests(unittest.TestCase):
         self.assertEqual(S.extract('B'), 'B')
 
     def test_character(self):
-        for reply in ('Final answer: Rin', 'Final answer: rin okumura.', 'Final answer: It is Rin Okumura', 'Final answer: RIN OKUMURA'):
+        for reply in ('Final answer: rin okumura.', 'Final answer: It is Rin Okumura', 'Final answer: RIN OKUMURA'):
             self.assertTrue(S.correct('character', NAME, reply), reply)
-        for reply in ('Final answer: Yukio', 'Final answer: Rin Okumura and Yukio Okumura and Shiro', 'Final answer: Okumura', ''):
+        # v0.4 (2026-12-04): a part of a name the chapter writes in full is only partly correct
+        for reply in ('Final answer: Rin', 'Final answer: Yukio', 'Final answer: Rin Okumura and Yukio Okumura and Shiro', 'Final answer: Okumura', ''):
             self.assertFalse(S.correct('character', NAME, reply), reply)
+        self.assertEqual(S.name_scores('character', NAME, 'Final answer: Rin'), {'ground_truth': 0.5, 'chapter': 0.5, 'unwritten_part': False})
+
+    def test_chapter_name_and_unwritten_part(self):
+        kayano = {'value': 'Kayano', 'full_name': 'Kaede Kayano', 'accepted_forms': ['Kaede', 'Kaede Kayano', 'Kayano'],
+                  'written_forms': {'Kayano': [30]}}
+        expect = {'Kayano': (True, 0.5, 1.0, False), 'Kaede Kayano': (True, 1.0, 1.0, True), 'Kaede': (False, 0.5, 0.0, True)}
+        for reply, (ok, gt, ch, unwritten) in expect.items():
+            self.assertEqual(S.correct('character', kayano, 'Final answer: ' + reply), ok, reply)
+            self.assertEqual(S.name_scores('character', kayano, 'Final answer: ' + reply), {'ground_truth': gt, 'chapter': ch, 'unwritten_part': unwritten})
 
     def test_letters_and_numbers(self):
         self.assertTrue(S.correct('choice', {'value': 'B'}, 'Final answer: B'))

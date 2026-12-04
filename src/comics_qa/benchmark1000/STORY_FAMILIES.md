@@ -212,6 +212,15 @@ if none of its words is written in any OCR reading of the chapter or in its char
 
 **Old pool:** character questions with unnamed people are corrected by `pool-fix` (4 options), not tagged (2026-12-03).
 
+## Display names v2 (2026-12-04, `configs/benchmark1000/display_names_v2.json`)
+
+User decision: show each name the way the chapter writes it. If the full name is written (together, or its parts on
+different pages), the full name is shown; otherwise only the written parts unique to the character (e.g. "Kayano" for
+Kaede Kayano). Of 179 usable characters: 92 full name, 87 chapter form. Every shown word is written in the chapter.
+Blocked words (e.g. "Monkey") never count as evidence but are still name words. The overlay records `full_name`,
+`chapter_name` and `written_forms` (form -> pages). The other-series list is rebuilt with these names
+(`outside_names_v2.json`). The scorer reports chapter score, ground-truth score and unwritten name parts.
+
 ## Added 2026-12-03: multi-answer and difference questions (new questions; old ones unchanged)
 
 User decisions: open "name all of them" questions where every candidate is named; difference questions instead of only

@@ -9,9 +9,15 @@ The answer is read from the last line starting with 'Final answer:' (case-insens
 used. Missing predictions count as wrong. Scores are accuracy (0-100) per track, category, answer kind, split and tag.
 Headline: the official track's average accuracy over content categories (each category weighs the same);
 plain official accuracy is reported too.
-Lists of characters ('Name all of them'): officially correct only with every name and no extra name. A partial score
-(names found / (gold names + wrong extra names), i.e. the overlap of the two sets) is reported next to it as extra
-information; it never enters the official numbers.
+Character names (v0.4, user decision 2026-12-04). Every name answer carries the name as the chapter writes it (`value`),
+the human full name (`full_name`) and the forms written in the chapter (`written_forms`). Three numbers per answer:
+- chapter score: share of the chapter-written name given (official: correct = 1);
+- ground-truth score: share of the human full name given;
+- unwritten name part: the reply gives a correct part of the name that the chapter never writes (memory, or missed OCR).
+A part that is not unique to the character in the chapter (a shared surname) identifies nobody and scores 0.
+Lists of characters ('Name all of them'): per-name scores summed and divided by (gold names + wrong extra names);
+officially correct only with every chapter name complete and no extra name. All of these are reported; `--details`
+writes them per question.
 """
 import argparse
 import json
@@ -35,39 +41,70 @@ def extract(reply):
     return (found[-1] if found else reply).strip().strip('"').strip()
 
 
-def _name_hits(answer, text):
-    """(gold names matched, wrong extra names) for a list-of-characters reply."""
-    parts = [norm(p) for p in re.split(r',|;|/|\n|&|\band\b', text, flags=re.I)]
-    parts = [re.sub(r'^(it is|it\'s|the answer is|they are)\s+', '', p) for p in parts if p]
-    if not parts or parts in (['none'], ['nobody'], ['no one']): return set(), 0
-    forms = [({norm(f) for f in fs} | {norm(v)}, norm(v)) for v, fs in zip(answer['value'], answer.get('accepted_forms') or [[]] * len(answer['value']))]
-    found, wrong = set(), 0
-    for p in parts:
-        hit = [i for i, (fs, full) in enumerate(forms) if p in fs or ((' ' + full + ' ') in (' ' + p + ' ') and len(p.split()) <= len(full.split()) + 2)]
-        if hit: found.add(hit[0])
-        else: wrong += 1
-    return found, wrong
+FILLER = {'the', 'a', 'an', 'is', 'it', "it's", 'answer', 'character', 'named', 'name', 'his', 'her', 'mr', 'ms', 'mrs',
+          'san', 'kun', 'chan', 'sama', 'senpai', 'sensei'}
+
+
+def _words(text):
+    return [w for w in norm(text).split() if sum(c.isalnum() for c in w) >= 2 or w.isdigit()]
+
+
+def _chunks(text):
+    parts = [re.sub(r'^(it is|it\'s|the answer is|they are|answer)\s+', '', norm(p)) for p in re.split(r',|;|/|\n|&|\band\b', text, flags=re.I)]
+    parts = [p for p in parts if p]
+    return [] if parts in (['none'], ['nobody'], ['no one']) else parts
+
+
+def _one(chunk, value, full, accepted, written):
+    """(ground-truth score, chapter score, unwritten part) of one reply chunk for one character, or None if the chunk
+    does not identify this character (no accepted form inside, or too many other words)."""
+    seq = ' ' + chunk + ' '
+    if not any(' ' + norm(f) + ' ' in seq for f in accepted + [value, full] if f): return None
+    words = set(chunk.split()); fw, cw = _words(full), _words(value)
+    extra = [w for w in words - set(fw) if w not in FILLER]
+    if len(extra) > 2: return None
+    hit = words & set(fw)
+    wr = {w for f in written for w in _words(f)} or set(cw)
+    return len(hit) / len(fw), len(hit & set(cw)) / len(cw), bool(hit - wr)
+
+
+def name_scores(kind, answer, reply):
+    """{'ground_truth', 'chapter', 'unwritten_part'} for character and character_list answers, else None."""
+    if kind not in ('character', 'character_list'): return None
+    text = extract(reply)
+    if kind == 'character':
+        golds = [(answer['value'], answer.get('full_name') or answer['value'], list(answer.get('accepted_forms') or []),
+                  list(answer.get('written_forms') or {}))]
+    else:
+        n = len(answer['value'])
+        golds = list(zip(answer['value'], answer.get('full_names') or answer['value'], answer.get('accepted_forms') or [[]] * n,
+                         [list(w) for w in answer.get('written_forms') or [{}] * n]))
+    chunks = _chunks(text)
+    if kind == 'character' and len(chunks) != 1: return {'ground_truth': 0.0, 'chapter': 0.0, 'unwritten_part': False}  # a list is no answer
+    best, extra = [None] * len(golds), 0
+    for c in chunks:
+        hits = [(i, _one(c, *g)) for i, g in enumerate(golds)]
+        hits = [(i, h) for i, h in hits if h is not None]
+        if not hits: extra += 1; continue
+        i, h = max(hits, key=lambda x: (x[1][1], x[1][0]))
+        if best[i] is None or h[:2] > best[i][:2]: best[i] = h
+    got = [b or (0.0, 0.0, False) for b in best]
+    denom = len(golds) + (extra if kind == 'character_list' else 0)
+    return {'ground_truth': sum(g[0] for g in got) / denom, 'chapter': sum(g[1] for g in got) / denom,
+            'unwritten_part': any(g[2] for g in got)}
 
 
 def partial(kind, answer, reply):
-    """Extra (non-official) partial score in [0, 1] for list answers; None for other kinds."""
+    """Extra partial score in [0, 1] for list answers (the chapter score); None for other kinds."""
     if kind != 'character_list': return None
-    found, wrong = _name_hits(answer, extract(reply))
-    return len(found) / (len(answer['value']) + wrong)
+    return name_scores(kind, answer, reply)['chapter']
 
 
 def correct(kind, answer, reply):
     """True if the extracted reply matches the gold answer of this kind."""
     text = extract(reply); value = answer['value']
-    if kind == 'character':
-        pred = norm(re.sub(r'^(it is|it\'s|the answer is)\s+', '', text, flags=re.I))
-        forms = {norm(f) for f in answer.get('accepted_forms') or [value]}
-        # exact accepted form, or the full name inside a short reply ("Rin Okumura." / "the boy Rin Okumura"); a list of names fails
-        full = norm(value)
-        return pred in forms or ((' ' + full + ' ') in (' ' + pred + ' ') and len(pred.split()) <= len(full.split()) + 2)
-    if kind == 'character_list':
-        found, wrong = _name_hits(answer, text)
-        return wrong == 0 and len(found) == len(value)
+    if kind in ('character', 'character_list'):  # the whole name as the chapter writes it (every name, no extra one)
+        return name_scores(kind, answer, reply)['chapter'] == 1
     if kind == 'choice':
         found = LETTERS.findall(text.upper() if len(text) <= 3 else text)
         return bool(found) and found[0] == value
@@ -108,12 +145,20 @@ def score(questions, answers, predictions):
         pred[p.get('id')] = p.get('prediction')
     unknown = set(pred) - set(gold)
     groups = defaultdict(lambda: [0, 0]); extra = defaultdict(lambda: [0.0, 0])
+    names = defaultdict(lambda: [0.0, 0.0, 0, 0]); details = []
     for q in questions:
         a = gold[q['id']]
         ok = q['id'] in pred and correct(q['answer_kind'], a['answer'], pred[q['id']])
         part = partial(q['answer_kind'], a['answer'], pred.get(q['id'], ''))
         if part is not None:
             for k in ('all', 'track:' + q['track']): extra[k][0] += part; extra[k][1] += 1
+        ns = name_scores(q['answer_kind'], a['answer'], pred.get(q['id'], ''))
+        if ns is not None:
+            for k in ('all', 'track:' + q['track'], 'kind:' + q['answer_kind']):
+                names[k][0] += ns['ground_truth']; names[k][1] += ns['chapter']; names[k][2] += ns['unwritten_part']; names[k][3] += 1
+        details.append({'id': q['id'], 'answer_kind': q['answer_kind'], 'correct': bool(ok), **({} if ns is None else
+                        {'chapter_score': round(ns['chapter'], 4), 'ground_truth_score': round(ns['ground_truth'], 4),
+                         'unwritten_name_part': ns['unwritten_part']})})
         keys = ['all', 'track:' + q['track']]
         if q['track'] == 'official':
             keys += ['official/category:' + q['category'], 'official/kind:' + q['answer_kind'], 'official/split:' + q['split']]
@@ -127,7 +172,10 @@ def score(questions, answers, predictions):
             'headline_official_accuracy': table.get('track:official', {}).get('accuracy'),
             'missing_predictions': sum(q['id'] not in pred for q in questions),
             'unknown_prediction_ids': len(unknown), 'scores': table,
-            'extra_partial_character_list': {k: {'partial_score': round(100.0 * s / n, 2), 'total': n} for k, (s, n) in sorted(extra.items())}}
+            'extra_partial_character_list': {k: {'partial_score': round(100.0 * s / n, 2), 'total': n} for k, (s, n) in sorted(extra.items())},
+            'names': {k: {'ground_truth_score': round(100.0 * g / n, 2), 'chapter_score': round(100.0 * c / n, 2),
+                          'unwritten_name_part': u, 'total': n} for k, (g, c, u, n) in sorted(names.items())},
+            'details': details}
 
 
 def main(argv=None):
@@ -135,15 +183,21 @@ def main(argv=None):
     ap.add_argument('--data', required=True, help='directory with questions.jsonl and answers.jsonl')
     ap.add_argument('--predictions', required=True)
     ap.add_argument('--out')
+    ap.add_argument('--details', help='write one line per question: correct, and for names chapter/ground-truth scores and unwritten name part')
     args = ap.parse_args(argv)
     result = score(read_jsonl(args.data.rstrip('/') + '/questions.jsonl'), read_jsonl(args.data.rstrip('/') + '/answers.jsonl'),
                    read_jsonl(args.predictions))
+    details = result.pop('details')
+    if args.details:
+        with open(args.details, 'w', encoding='utf-8') as f: f.write(''.join(json.dumps(d) + '\n' for d in details))
     if args.out:
         with open(args.out, 'w', encoding='utf-8') as f: json.dump(result, f, indent=1)
     print('Official score (average over categories): %s' % result['headline_official_category_average'])
     print('Official accuracy (all questions): %s  (missing predictions: %d)' % (result['headline_official_accuracy'], result['missing_predictions']))
     for k, v in result['scores'].items():
         print('%-55s %6.2f  (%d/%d)' % (k, v['accuracy'], v['correct'], v['total']))
+    for k, v in result['names'].items():
+        print('%-55s chapter %6.2f  ground truth %6.2f  unwritten part %d  (%d)' % ('names / ' + k, v['chapter_score'], v['ground_truth_score'], v['unwritten_name_part'], v['total']))
     for k, v in result['extra_partial_character_list'].items():
         print('%-55s %6.2f  (%d questions; extra, not official)' % ('partial score, lists of names / ' + k, v['partial_score'], v['total']))
     return 0
