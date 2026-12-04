@@ -164,7 +164,9 @@ page 32? …" (6).
 
 - Text-class meaning (class 1 vs 0) was confirmed on samples only.
 - Whether crowds are fully boxed (count_apps) cannot be checked from the data.
-- Event facts are AI-audited (`needs_human_verification`).
+- Event facts are AI-checked only: descriptions by Qwen-32B, confirmed by InternVL3-14B (outlined character yes, control no;
+  1,790 of 2,761 kept), then a 60-fact audit by Claude (visual check, 57 correct / 3 wrong). **No human has checked them yet**
+  (all `needs_human_verification`); the character identity itself is human-annotated.
 - The experimental track uses MAGI reading order and model-written questions.
 - Line-puzzle gold letters are skewed (A 30 / B 39 / C 51 / D 35).
 - 17 chapters have no clue puzzle (too few readable names).
