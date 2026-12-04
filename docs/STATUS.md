@@ -1,6 +1,6 @@
 # Project status and to-do
 
-Last updated: 2026-12-04 (five-page CKG explorer added and checked against saved evidence).
+Last updated: 2026-12-04 (guided walkthrough for selected v0 questions).
 
 Current decision: depth maps are excluded from the benchmark (checked manually; not good enough).
 Current stage: **Story/event category supply targets met; independent review identified checker/complexity and P11 integration gaps before final selection.** See [2026-11-05 review](notes/benchmark1000_independent_review_2026-11-05.md). S9 feasibility selection remains provisional; long-relational/sentence/free-generation targets and final human review remain separate. Earlier: **P11 CPU implementation complete; full pack preparation and MN5 pilot pending**. Ordered legacy/native paraphrase and P10 synthesis packs, exact page crops, independent pack checks, configurable processor/runtime preflight, resumable HTTP jobs and bounded independent response validation are implemented. User will fill MN5 checkpoint/served ID/endpoint/context settings later. No actual processor/model inference/server job has run. Full CPU preparation is user-run; human review remains after Qwen and automated validation.
@@ -143,6 +143,11 @@ Current stage: **Story/event category supply targets met; independent review ide
      ground truth ~82; 283 tests pass (ortools only).
    - Needs user-run: all name-showing stores again with v2 (story_v8, story_relational_v5, story_sets_v2,
      page_families_v2, pool_fix_v2, story_events_v3, story_expand_v3, story_experimental_v3). freegen keeps v1 wording.
+   - **Done by the user 2026-12-04 (commit 29cb677), all re-checks 100%, counts unchanged:** story_v8 1,508 ·
+     story_relational_v5 948 · story_sets_v2 139 · page_families_v2 1,231 · pool_fix_v2 2,441 · story_events_v3 393 ·
+     story_expand_v3 434 · story_experimental_v3 416. Only names changed (e.g. "Ryōma Terasaka" -> "Terasaka");
+     changed items: sets 104, expand 341, pool_fix 112, experimental 106, events 70, page 71; no duplicate option names.
+   - Next: shortcut and bias checks (majority answer per type, main-character baseline, option tricks).
 2) X4: prompt fixes + uniqueness judge. 3) X2 incl. long relational. 4) X5. 5) S9 → S1 → S10. 6) human verification at the end.
 
 **Decision 2026-12-01 (user): no fixed 1,000 for now.**
@@ -169,6 +174,10 @@ exact commands. Ground truth and source data are never modified.
 ## Done
 | Stage | Output | Notes |
 |---|---|---|
+| Guided tour for selected release questions (2026-12-04) | [visualization/README.md](../visualization/README.md#walk-through-a-selected-question) | Deep links from every v0 question card open a guided prompt, cited pages, saved proof or rule evidence and answer. All 7,434 source links matched manifest entries. Source and chapter evidence loaded for a sample from each of nine stores. Five Python tests, Node syntax and HTTP smoke passed. Browser rendering remains unverified on this host. |
+| Guided tour refinement (2026-12-04) | [visualization/README.md](../visualization/README.md#start-here-build-the-graph-with-me) | Start here and Browse v0 are primary navigation. Larger diagnostic views moved to Advanced tools. Tour uses action labels and a premise highlight. Final exercise contrasts a real Goku speaker link with separately verified Bulma OCR on the same page. Node evidence assertions, three Python tests, syntax checks and HTTP smoke passed. Browser rendering remains unverified on this host. |
+| Guided comic-to-graph tour (2026-12-04) | [visualization/README.md](../visualization/README.md#start-here-build-the-graph-with-me) | Explorer opens with seven steps on two saved Bulma appearances, synchronized comic and graph highlights, actual on_page/is_char/present premises, live checked CRL prediction and an explicitly illustrative speaker vs written-name exercise. Node evidence assertions, three Python tests, syntax checks and HTTP image/query smoke passed. Browser rendering remains unverified on this host. |
+| Guided node-and-edge page graph (2026-12-04) | [visualization/README.md](../visualization/README.md#five-page-lab) | Five-page lab now opens with a directed graph. Guided presence and speaker steps use stored premises. Across-pages mode connects drawings through shared identity and saved sequence facts. Relation explorer preserves literal and multi-argument facts. Real-data Node checks, three Python tests, syntax checks and HTTP premise traversal passed. Browser rendering remains unverified on this host. |
 | Five-page graph lab (2026-12-04) | [visualization/README.md](../visualization/README.md#five-page-lab) | Interactive ±2 view with original images, sequence arrows, shared character identity trails and filters for CKG stages, direct versus supporting pages, before/after, relation types, origin and status. Real-source record resolution, three Python tests, Node filter checks and HTTP smoke passed. Browser rendering remains unverified on this host. |
 | ComicsQA v0 release browser (2026-12-01) | [visualization/README.md](../visualization/README.md#browse-comicsqa-v0) | Local `/release` view for 7,434 questions, 50 chapters and 1,864 cited pages. Metadata filters, saved answers, gallery and browser-local page labels with JSON export. Verified every page reference and image existence. JS filtering checks, HTTP smoke and two existing explorer tests passed. Browser rendering remains unverified on this host. Port collision message and alternate `--port 8766` launch verified on cudahpc51. |
 | Interactive chapter graph (2026-11-30) | [visualization/README.md](../visualization/README.md) | Dragon Ball chapter 2 walkthrough opens on the real CKG network, with a named-character overview, dialogue and region views, page and type filters, adjustable neighborhoods, pan/zoom and source inspection. Real chapter filter checks, two Python integration tests, JS syntax and HTTP smoke passed. Browser rendering remains unverified on this host. |

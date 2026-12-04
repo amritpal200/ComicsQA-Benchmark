@@ -126,6 +126,7 @@ certificate, checked independently).
 | 2026-12-03 | New question types (test runs, all 50 chapters) | partner_set 67 · shared_set 72 · constraint_set 100 · text_difference 597 · apps_difference 534 = **1,370 new**; re-check 100%; gold-as-prediction 100% |
 | 2026-12-04 | Names v2 (test runs on 6 chapters, every generator) | 92 full names / 87 chapter forms; all re-checks 100%; gold answers: official 100, chapter 100, ground truth ~82 |
 | 2026-12-04 | Final stores of these changes (user-run, commit 6a0e040) | story_v7 1,508 · story_relational_v4 948 · story_sets_v1 139 · pool_fix_v1 2,441 · page_families_v1 1,231; every independent re-check 100% |
+| 2026-12-04 | Names v2 stores (user-run, commit 29cb677) | story_v8 1,508 · relational_v5 948 · sets_v2 139 · page_v2 1,231 · pool_fix_v2 2,441 · events_v3 393 · expand_v3 434 · experimental_v3 416; counts unchanged, every re-check 100%; only the shown names changed |
 
 Release v0 categories: perception 3,203 · multi_hop 1,260 · dialogue 1,047 · story_order 882 · character 427 ·
 event 394 · contrast 221.
