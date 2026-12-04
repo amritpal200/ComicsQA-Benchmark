@@ -11,6 +11,8 @@ Current stage: **Story/event category supply targets met; independent review ide
 - P1 **Question wordings.** Up to 25 wordings per question type (fewer where 25 natural ones do not exist), same meaning
   and same answer instruction; assigned in rotation 1..25; wording number stored on each question so the score's
   sensitivity to wording can be measured. First write all wordings into one file for the user to review, then generate.
+  - 2026-12-04: draft written: `configs/benchmark1000/wordings_v1.json` (32 types, 697 wordings), readable
+    `docs/notes/wordings_v1_review.md`. **Waiting for user review**; then implement rotation in the generators.
 - P2 **Bigger questions as new types** (old ones unchanged; tag `added:<batch>`; every answer from human annotations and
   independently checked; unnamed-people rule applies to every "named character" answer):
   story order up to 10 lines from 10 pages (official exact, extra pairwise partial score); perception over 5-10 pages
