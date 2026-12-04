@@ -1,9 +1,34 @@
 # Project status and to-do
 
-Last updated: 2026-12-04 (guided walkthrough for selected v0 questions).
+Last updated: 2026-12-04 (resume plan P1-P5; guided walkthrough for selected v0 questions).
 
 Current decision: depth maps are excluded from the benchmark (checked manually; not good enough).
 Current stage: **Story/event category supply targets met; independent review identified checker/complexity and P11 integration gaps before final selection.** See [2026-11-05 review](notes/benchmark1000_independent_review_2026-11-05.md). S9 feasibility selection remains provisional; long-relational/sentence/free-generation targets and final human review remain separate. Earlier: **P11 CPU implementation complete; full pack preparation and MN5 pilot pending**. Ordered legacy/native paraphrase and P10 synthesis packs, exact page crops, independent pack checks, configurable processor/runtime preflight, resumable HTTP jobs and bounded independent response validation are implemented. User will fill MN5 checkpoint/served ID/endpoint/context settings later. No actual processor/model inference/server job has run. Full CPU preparation is user-run; human review remains after Qwen and automated validation.
+
+**RESUME HERE — plan agreed 2026-12-04 (user will be away some days). Do these in order:**
+- Where we are: all name-v2 stores are user-run and checked 100% (1j). A scratch release build gives 8,816 questions
+  (8,329 official, 487 experimental; perception 52% of official). Nothing below is started yet.
+- P1 **Question wordings.** Up to 25 wordings per question type (fewer where 25 natural ones do not exist), same meaning
+  and same answer instruction; assigned in rotation 1..25; wording number stored on each question so the score's
+  sensitivity to wording can be measured. First write all wordings into one file for the user to review, then generate.
+- P2 **Bigger questions as new types** (old ones unchanged; tag `added:<batch>`; every answer from human annotations and
+  independently checked; unnamed-people rule applies to every "named character" answer):
+  story order up to 10 lines from 10 pages (official exact, extra pairwise partial score); perception over 5-10 pages
+  (totals, which page has most); character over many pages (drawn on all of pages X,Y,Z,W; on how many pages);
+  speaker_table with 8-10 lines; script_error with 10 lines; clue puzzles with 5 clues, relation_check with 8 statements,
+  longer chains; events with 6-8 moments (AI facts, human check); contrast pairs for the new types; panel-level
+  questions using magi3 panels (user: treat magi3 panels as correct).
+- P3 **Rewrite the ~150 older rule-like questions** (short, chain, unassigned, branch_combine, aggregate_compare, paired)
+  in natural wording. User condition: answers must be correct and verified. The saved proof is re-run by the independent
+  checker; if the natural wording changes the meaning, write a new proof and compute the answer from the annotations;
+  list every question whose answer changed. New store with `added:` tag; old store kept.
+- P4 **Shortcut and bias checks** (majority answer per type, main-character guess, option-position/length tricks,
+  later a text-only model).
+- P5 Older open items: review gap 1(d) story->P11 bridge, X4 free generation, X2, X5 (below).
+- Last: build-release + export-public (user runs, only when all changes are done); human verification at the very end
+  (queue below; note: event facts were checked only by AI, never by a human).
+- Standing rules: user runs long jobs; additive stores only; correct questions instead of filtering; prompts fix the
+  answer format and a model that ignores it is scored wrong; keep docs/REPORT_NOTES.md updated.
 
 **Next session (agreed 2026-11-16; user paused for a few days):** 1) fix the gaps from the 2026-11-05 review:
    - independent check of complexity labels;

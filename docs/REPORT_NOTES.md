@@ -173,6 +173,7 @@ page 32? …" (6).
 
 ## 9. Still to do
 
+- Agreed 2026-12-04: several wordings per question type (wording robustness), bigger multi-page versions of each type, natural rewording of the older rule-like questions (answers re-verified).
 - Shortcut and bias checks (text-only and frequency baselines, answer-letter balance), X5 (harder variants, image edits),
   optional X4 free generation.
 - The final `build-release` and `export-public` run only once all changes are finished; human verification comes last.
