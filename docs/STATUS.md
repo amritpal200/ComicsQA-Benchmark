@@ -36,6 +36,7 @@ Current stage: **Story/event category supply targets met; independent review ide
   in natural wording. User condition: answers must be correct and verified. The saved proof is re-run by the independent
   checker; if the natural wording changes the meaning, write a new proof and compute the answer from the annotations;
   list every question whose answer changed. New store with `added:` tag; old store kept.
+- New question ideas from the user go in `docs/notes/question_ideas.md` (created 2026-12-18); check each and fold into P2.
 - P4 **Shortcut and bias checks** (majority answer per type, main-character guess, option-position/length tricks,
   later a text-only model).
 - P5 Older open items: review gap 1(d) story->P11 bridge, X4 free generation, X2, X5 (below).
