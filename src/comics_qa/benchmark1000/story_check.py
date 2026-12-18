@@ -103,6 +103,12 @@ def check(item, g, v, rich, cfg, events=None):
         errors += _check_complexity(item, position)
         if re.search(r'\bpages? \d', re.sub(r'"[^"]*"', '', item.get('question', '')), re.I): errors.append('page_number_in_question')
         return {'verified': not errors, 'errors': errors}
+    if item['family'] in ('joint_speaker_switch', 'derived_interval'):
+        from .story_deep_check import check_deep  # deep dependent chains (story_deep.1, P2); existing families unchanged
+        errors += check_deep(item, g, v, facts, lines, cfg)
+        errors += _check_complexity(item, position)
+        if re.search(r'\bpages? \d', re.sub(r'"[^"]*"', '', item.get('question', '')), re.I): errors.append('page_number_in_question')
+        return {'verified': not errors, 'errors': errors}
     if item['family'] in ('partner_set', 'shared_set'):
         from .story_sets_check import check_sets  # multi-answer families (story_sets.1); existing families unchanged
         errors += check_sets(item, g, v, facts, lines)
@@ -232,7 +238,8 @@ def check_pair(members):
     ca, cb = a['contrast'], b['contrast']
     if (ca['pair_id'], ca['kind']) != (cb['pair_id'], cb['kind']) or [ca['role'], cb['role']] != [0, 1]: errors.append('pair_tags')
     if a['chapter_id'] != b['chapter_id'] or a['family'] != b['family'] or a['question'] == b['question']: errors.append('pair_shape')
-    if a['answer'].get('identity_id') == b['answer'].get('identity_id') or a['answer'].get('value') == b['answer'].get('value'):
+    ida, idb = a['answer'].get('identity_id'), b['answer'].get('identity_id')  # page answers (story_deep) carry no identity
+    if (ida is not None and ida == idb) or a['answer'].get('value') == b['answer'].get('value'):
         errors.append('pair_same_answer')
     la, lb = a['evidence']['lines'][0], b['evidence']['lines'][0]
     if ca['kind'] == 'choice':
@@ -245,6 +252,11 @@ def check_pair(members):
             # one form for both members: same options, and at least one member has unnamed people on its page
             if not (ea.get('pair_choice') and eb.get('pair_choice')) or a['options'] != b['options'] or not (ea.get('unnamed_pages') or eb.get('unnamed_pages')):
                 errors.append('pair_choice_form')
+    elif ca['kind'] == 'switch':  # story_deep.1: same quotes and switch, 'next speaks' vs 'next drawn'
+        ea, eb = a['evidence'], b['evidence']
+        if a['family'] != 'joint_speaker_switch' or [l['text_id'] for l in ea['lines']] != [l['text_id'] for l in eb['lines']] or \
+                ea.get('switch_to') != eb.get('switch_to') or [ea.get('relation'), eb.get('relation')] != ['speaks', 'drawn']:
+            errors.append('pair_not_switch')
     else:
         errors.append('pair_kind')
     return errors
@@ -321,7 +333,8 @@ RULES = {'quote_speaker_open': (1, 1), 'quote_speaker_choice': (1, 1), 'name_tra
          'next_speech_partner': (3, 3), 'shared_character': (3, 2),
          'quote_order': (None, 1), 'speaker_table': (None, 1), 'script_error': (None, 1), 'event_order': (None, 1),
          'clue_puzzle': (None, 2), 'relation_walk': (5, 5), 'same_speaker': (None, 2), 'relation_check': (5, 2),
-         'clue_puzzle_line': (None, 3), 'partner_set': (2, 2), 'shared_set': (3, 2)}
+         'clue_puzzle_line': (None, 3), 'partner_set': (2, 2), 'shared_set': (3, 2),
+         'joint_speaker_switch': (5, 5), 'derived_interval': (5, 5)}
 
 
 def certify(item, position):

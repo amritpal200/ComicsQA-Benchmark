@@ -353,6 +353,10 @@ def main(argv=None):
     pfix_check.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
     pfix_check.add_argument('--store', type=Path, required=True)
     pfix_check.add_argument('--out', type=Path, required=True)
+    deep = sub.add_parser('deep-pilot', help='P2 deep chains (story_deep.1): joint_speaker_switch, derived_interval')
+    deep.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
+    deep.add_argument('--out', type=Path, required=True)
+    deep.add_argument('--chapter', action='append')
     disc = sub.add_parser('graph-discovery', help='P2 step 1: read-only inventory of deep reasoning paths (no questions written)')
     disc.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
     disc.add_argument('--out', type=Path, required=True)
@@ -498,6 +502,10 @@ def main(argv=None):
             report = page_recheck(args.bench_root, args.store)
             publish(args.out, report)
             result = {'output': str(args.out), 'verified': report['verified'], 'rejected': report['rejected'], 'errors': report['errors']}
+        elif args.command == 'deep-pilot':
+            from .story_deep import run as deep_run
+            report = deep_run(args.bench_root, args.out, args.chapter)
+            result = {'output': str(args.out), 'candidates': report['candidates'], 'families': report['families'], 'rejected': report['rejected']}
         elif args.command == 'graph-discovery':
             from .graph_discovery import run as discover
             report = discover(args.bench_root, args.out, args.chapter, args.relational_store, args.relax_geometry)

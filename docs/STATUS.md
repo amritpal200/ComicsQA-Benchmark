@@ -53,6 +53,17 @@ Current stage: **Story/event category supply targets met; independent review ide
   only unresolved issue is `box_outside_image` counts as complete** (trust the human annotation). Used for P2 via
   `--relax-geometry`; applying it to the existing question types would be a separate additive step (not done).
   Full 50-chapter run is user-run (command in the chat of 2026-12-18).
+- 2026-12-18 **P2 full discovery (user-run)**: relaxed coverage distinct paths joint_speaker_switch 50 (20 chapters),
+  derived_interval 179 (32), state_transition 85 (answers mostly 0 -> redesign), temporal_bridge 1,129 (answer almost always
+  one of the two most-drawn characters -> redesign), constraint_assignment 4,037 (inflated, 2 clues -> postponed),
+  dynamic_clue 6 (postponed). Strict coverage: 12 / 24 / 23 / 189 / 1,835 / 2. User approved building families 1 and 4.
+- 2026-12-18 **P2 families 1 and 4 implemented** (`story_deep.py`, independent `story_deep_check.py`, `deep-pilot`):
+  joint_speaker_switch (answer page; contrast pair kind `switch`: 'next speaks' vs 'next drawn') and derived_interval
+  (answer count). Relaxed coverage pinned in the store config (issues file hash). One question per resolved path, per
+  chapter <= 12 per family, longest span first, same answer / same quote <= 2. Tag `added:2026-12-p2` + `deep_chain`.
+  Pilot 4 chapters: 27 items (joint 12 incl. 1 contrast pair, derived 15), check-story 27/27; release smoke 27 items,
+  category multi_hop/contrast, formats page/count. Tests: 3 new; suite 296 (ortools only). Not yet in wordings_v2 (keep
+  canonical text) and not yet in release_sources (add after the full store exists). Full run: user.
 - P4 **Shortcut and bias checks** (majority answer per type, main-character guess, option-position/length tricks,
   later a text-only model).
 - P5 Older open items: review gap 1(d) story->P11 bridge, X4 free generation, X2, X5 (below).
