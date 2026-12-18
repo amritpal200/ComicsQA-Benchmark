@@ -64,6 +64,11 @@ Current stage: **Story/event category supply targets met; independent review ide
   Pilot 4 chapters: 27 items (joint 12 incl. 1 contrast pair, derived 15), check-story 27/27; release smoke 27 items,
   category multi_hop/contrast, formats page/count. Tests: 3 new; suite 296 (ortools only). Not yet in wordings_v2 (keep
   canonical text) and not yet in release_sources (add after the full store exists). Full run: user.
+  - **Full run 2026-12-18 (user, commit 0b0331f): story_deep_v1 146 items (joint 48 incl. 2 contrast pairs, derived 98),
+    34 chapters (unseen 80 / seen 66), check-story 146/146.** Joint answers over 32 pages, but 42% = joint page + 1;
+    derived counts 2 (38%) / 3 (30%): both go to P4 bias checks. Added to release_sources_v0.json and to wordings_v2.json
+    (joint 6 wordings, ending kept as fixed tail so contrast members keep their own question; derived 6 wordings);
+    146/146 reworded, render check 0 errors. Review page regenerated.
 - P4 **Shortcut and bias checks** (majority answer per type, main-character guess, option-position/length tricks,
   later a text-only model).
 - P5 Older open items: review gap 1(d) story->P11 bridge, X4 free generation, X2, X5 (below).

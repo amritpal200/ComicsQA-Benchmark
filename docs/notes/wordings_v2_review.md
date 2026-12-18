@@ -1,6 +1,6 @@
 # Question wordings wordings.2: review page
 
-Generated from real checked benchmark items (`wording.review`); config `configs/benchmark1000/wordings_v2.json` sha256 `1f82d3d58e3a51df`.
+Generated from real checked benchmark items (`wording.review`); config `configs/benchmark1000/wordings_v2.json` sha256 `c2031c87d51f63f4`.
 
 For each type, one real question is shown with every wording. Only the question sentence changes; the options, the
 counting rule and the answer hint after it are identical for every wording and are printed once. Wording numbers
@@ -538,6 +538,35 @@ Note: order in which moments are SHOWN in the chapter; the canonical 'happen' co
 4. Find the page where someone says "the mistake was endan- gering that child in the first place." There, in the foreground on the left, which named character with short dark hair, wearing a dark long-sleeved top and a face mask, raises their right arm, pointing upward with an extended index finger?
 5. On the page containing the line "the mistake was endan- gering that child in the first place.", in the foreground on the left, which named character with short dark hair, wearing a dark long-sleeved top and a face mask, raises their right arm, pointing upward with an extended index finger?
 6. Go to the page where "the mistake was endan- gering that child in the first place." is said. On it, in the foreground on the left, which named character with short dark hair, wearing a dark long-sleeved top and a face mask, raises their right arm, pointing upward with an extended index finger?
+
+## joint_speaker_switch (6 wordings; used for: joint_speaker_switch)
+Note: the ending (speaks next / next drawn) is the fixed tail, so both members of a contrast pair keep their own question with the same wording
+
+**Example** `deep:032` (bleach__c001), answer: `27`
+
+- Canonical (current): Consider the speakers of "check out the brain on smelly!!" and "...it hasn't come this way...". Find the first page after both lines where both of these speakers speak. Exactly one other character also speaks on that page. On which later page does that character speak next?
+- Fixed text after every wording: On which later page does that character speak next?
+
+1. Consider the speakers of "check out the brain on smelly!!" and "...it hasn't come this way..." Find the first page after both lines where both of these speakers speak. Exactly one other character also speaks on that page.
+2. Two characters say "check out the brain on smelly!!" and "...it hasn't come this way..." After both lines, find the first page where both of them speak. On that page exactly one other character also speaks.
+3. Think of the characters who say "check out the brain on smelly!!" and "...it hasn't come this way..." Go to the first page, after both lines, on which both of these characters speak. Exactly one other character speaks on that page as well.
+4. Start from the lines "check out the brain on smelly!!" and "...it hasn't come this way..." Their two speakers both speak again on a later page; take the first such page after both lines. Exactly one other character also speaks there.
+5. Find the first page after the lines "check out the brain on smelly!!" and "...it hasn't come this way..." where the speakers of both lines speak. Besides those two, exactly one other character speaks on that page.
+6. The lines "check out the brain on smelly!!" and "...it hasn't come this way..." have two different speakers. Look for the first page after both lines where both speakers have dialogue. One other character, and only one, also speaks on that page.
+
+## derived_interval (6 wordings; used for: derived_interval)
+
+**Example** `deep:083` (kagurabachi__c001), answer: `2`
+
+- Canonical (current): Consider the speakers of "what's up with him today?" (the first speaker) and "where are the guards?!" (the second speaker). Find the first page after both lines where both speakers speak. Then find the first later page where the first speaker speaks and the second speaker is not drawn. How many different characters speak on the pages strictly between those two pages? Count the two speakers too if they speak there.
+- Fixed text after every wording: (none)
+
+1. Consider the speakers of "what's up with him today?" (the first speaker) and "where are the guards?!" (the second speaker). Find the first page after both lines where both speakers speak. Then find the first later page where the first speaker speaks and the second speaker is not drawn. How many different characters speak on the pages strictly between those two pages? Count the two speakers too if they speak there.
+2. Call the speaker of "what's up with him today?" the first speaker and the speaker of "where are the guards?!" the second speaker. After both lines, find the first page where both of them speak. From there, find the first later page where the first speaker speaks and the second speaker is not drawn. How many different characters speak on the pages strictly between these two pages, counting the two speakers if they speak there?
+3. The first speaker says "what's up with him today?"; the second speaker says "where are the guards?!" Page one: the first page after both lines where both speakers speak. Page two: the first later page where the first speaker speaks and the second speaker is not drawn. Strictly between page one and page two, how many different characters speak? Include the two speakers if they speak there.
+4. Let the first speaker be whoever says "what's up with him today?" and the second speaker whoever says "where are the guards?!" Find the first page after both lines on which both speak, and then the first later page on which the first speaker speaks while the second speaker is not drawn. Count the different characters who speak on the pages strictly between those two pages, the two speakers included if they speak there.
+5. Find the first page after the lines "what's up with him today?" (first speaker) and "where are the guards?!" (second speaker) where both speakers speak. Then find the first later page where the first speaker speaks but the second speaker is not drawn. How many different characters speak strictly between those two pages? Count the two speakers as well if they speak there.
+6. Two pages mark an interval. The start is the first page after the lines "what's up with him today?" and "where are the guards?!" where both of their speakers speak. The end is the first later page where the speaker of "what's up with him today?" speaks and the speaker of "where are the guards?!" is not drawn. How many different characters speak on the pages strictly between the start and the end, including those two speakers if they speak there?
 
 ## next_line_speaker (8 wordings; used for: next_line_speaker)
 

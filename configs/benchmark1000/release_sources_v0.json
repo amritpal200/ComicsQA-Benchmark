@@ -13,6 +13,7 @@
     {"name": "story_events_v3", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/story_events_v3", "track": "official"},
     {"name": "story_expand_v3", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/story_expand_v3", "track": "official"},
     {"name": "story_relational_v5", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/story_relational_v5", "track": "official"},
+    {"name": "story_deep_v1", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/story_deep_v1", "track": "official"},
     {"name": "story_experimental_v3", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/story_experimental_v3", "track": "experimental"},
     {"name": "freegen_pilot_full", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/freegen_pilot_full", "track": "experimental"}
   ],
