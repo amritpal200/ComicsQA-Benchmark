@@ -353,6 +353,12 @@ def main(argv=None):
     pfix_check.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
     pfix_check.add_argument('--store', type=Path, required=True)
     pfix_check.add_argument('--out', type=Path, required=True)
+    disc = sub.add_parser('graph-discovery', help='P2 step 1: read-only inventory of deep reasoning paths (no questions written)')
+    disc.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
+    disc.add_argument('--out', type=Path, required=True)
+    disc.add_argument('--chapter', action='append')
+    disc.add_argument('--relational-store', type=Path, help='store with verified clue puzzles (default story_relational_v5)')
+    disc.add_argument('--relax-geometry', action='store_true', help='a page open only because of box_outside_image warnings counts as complete')
     release = sub.add_parser('build-release', help='One benchmark file from all checked stores (display names, dedup, one schema)')
     release.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
     release.add_argument('--sources', type=Path, default=Path(__file__).resolve().parents[3] / 'configs/benchmark1000/release_sources_v0.json')
@@ -492,6 +498,11 @@ def main(argv=None):
             report = page_recheck(args.bench_root, args.store)
             publish(args.out, report)
             result = {'output': str(args.out), 'verified': report['verified'], 'rejected': report['rejected'], 'errors': report['errors']}
+        elif args.command == 'graph-discovery':
+            from .graph_discovery import run as discover
+            report = discover(args.bench_root, args.out, args.chapter, args.relational_store, args.relax_geometry)
+            result = {'output': str(args.out), 'chapters': report['chapters'],
+                      'distinct_paths': {k: v['distinct_paths'] for k, v in report['families'].items()}}
         elif args.command == 'build-release':
             from .release import build
             report = build(args.sources, args.bench_root, args.out, args.display_names, args.wordings, args.wording_seed)

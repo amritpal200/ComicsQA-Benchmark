@@ -37,6 +37,22 @@ Current stage: **Story/event category supply targets met; independent review ide
   checker; if the natural wording changes the meaning, write a new proof and compute the answer from the annotations;
   list every question whose answer changed. New store with `added:` tag; old store kept.
 - New question ideas from the user go in `docs/notes/question_ideas.md` (created 2026-12-18); check each and fold into P2.
+  - 2026-12-18: Supervisor guide added with three content tracks, six priority graph families, verification gates and difficulty-first selection within diversity groups. Preserve the full archive. Next proposed step is a read-only discovery pilot. No code, generation or release changes in this review.
+  - 2026-12-18: User scope for every track is exactly one chapter per QA. Search for the deepest necessary, verifiable paths within each chapter without a fixed hop target. Report best found separately from proven maxima. See question_ideas.md.
+  - 2026-12-18: Keep every existing QA. Limit repetition at new generation time only, with no fixed family cap. Compact sampling protocol is for a future paper edition only. Existing annotations only. Family 6 uses chapter-visible names and speaker/presence clues, no extra images.
+  - 2026-12-18: Added graph wording rules and a derived_interval regression fixture to question_ideas.md. Distinguish drawn, speaking and drawn-but-silent. Use first qualifying later pages and exclusive interval counts. Implementation and tests remain with the implementing agent.
+  - 2026-12-18: Clarified that “the next page where X” is valid for conditional searches. Only the bare “the next page” is discouraged there. Existing conditional wordings need no rewrite.
+- 2026-12-18 **P2 step 1 implemented: read-only inventory** `graph-discovery` (`graph_discovery.py`, 6 families of
+  docs/notes/question_ideas.md; no questions written, no store changed). Worked example (Assassination Classroom c001:
+  Kayano p10 + Nagisa p21 -> joint p31 -> Korosensei -> p33; contrast 'next drawn' p32) found exactly; test added.
+  Pilot 5 chapters (strict coverage): distinct paths joint_speaker_switch 2, dynamic_clue 0, state_transition 8,
+  derived_interval 5, temporal_bridge 36, constraint_assignment 435. Main blocker: incomplete speaker coverage.
+  Finding: 590 of 1,003 'open' speaker pages are open ONLY because of `box_outside_image` (a human box drawn past the
+  image border; geometry warning, not a missing link). Option `--relax-geometry` treats those as complete (all other
+  issues still open a page): pilot paths 6 / 1 / 16 / 30 / 162 / 949. **Decision 2026-12-18 (user): a page whose
+  only unresolved issue is `box_outside_image` counts as complete** (trust the human annotation). Used for P2 via
+  `--relax-geometry`; applying it to the existing question types would be a separate additive step (not done).
+  Full 50-chapter run is user-run (command in the chat of 2026-12-18).
 - P4 **Shortcut and bias checks** (majority answer per type, main-character guess, option-position/length tricks,
   later a text-only model).
 - P5 Older open items: review gap 1(d) story->P11 bridge, X4 free generation, X2, X5 (below).
