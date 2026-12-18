@@ -1,0 +1,602 @@
+{
+  "schema": "comics_qa.benchmark1000.wordings.2",
+  "version": "wordings.2",
+  "status": "Revised 2026-12-18 after review feedback (semantic equivalence, no presupposed speech, exact counting unit, exact next/first-later conditions, singular/plural conditions, presentation order not story time, no extra questions). Needs the user's semantic approval before a release uses it.",
+  "rules": [
+    "Applied at release time to verified items. Stores, proofs and checks keep the canonical question; the release keeps it in `canonical_question`.",
+    "`canonical` reproduces the current question stem exactly. A question gets a new wording only if its text parses with the canonical template and re-renders to the identical text; otherwise it keeps the canonical text (reported).",
+    "Display = wording + the matched fixed tail (options block, counting rule, answer hint), unchanged, + `display_tail` if given.",
+    "Wordings are assigned per type in a balanced deterministic rotation over a seeded hash of the source item ID (never the answer). Both members of a contrast pair get the same wording.",
+    "Clue and statement sentences inside puzzles are rotated the same way, per sentence kind.",
+    "Release IDs and duplicate detection use the canonical question, so IDs stay stable across wording versions."
+  ],
+  "placeholders": {
+    "{quote}, {quote_a}, {quote_b}": "a chapter line, rendered with its double quotes; a period right after a closing quote that already ends a sentence is dropped",
+    "{page}, {page_a}, {page_b}": "page numbers; {page_a} is the page asked about, {page_b} the reference page",
+    "{name}": "a character name as the chapter writes it",
+    "{conditions}": "canonical raw condition text; parsed into conditions",
+    "{cond_s}": "singular: 'is drawn on page 22 and is a speaker on page 34'",
+    "{cond_p}": "plural: 'are drawn on page 22 and are speakers on page 34'",
+    "{clause}, {choices}, {options}, {lines}, {rows}": "copied unchanged from the canonical question",
+    "{clues}, {statements}": "numbered sentences, each re-rendered from its kind's wordings"
+  },
+  "fixed_text": {
+    "TEXT_RULE": "This includes text in speech bubbles, thought bubbles and narration boxes. Do not count sound effects or text that is part of the drawing, such as signs, book covers or labels.",
+    "APPS_RULE": "Count every character drawn, including people in the background and in crowds. If the same character appears in several panels, count each drawing separately."
+  },
+  "families": {
+    "count_texts": {
+      "applies_to": ["count_texts"],
+      "canonical": "How many pieces of dialogue or narration text are on page {page}?",
+      "tails": [" TEXT_RULE"],
+      "wordings": [
+        "How many pieces of dialogue or narration text are on page {page}?",
+        "How many pieces of dialogue or narration text does page {page} contain?",
+        "Count the pieces of dialogue or narration text on page {page}. How many are there?",
+        "On page {page}, how many separate pieces of dialogue or narration text are there?",
+        "Look at page {page}. How many pieces of dialogue or narration text does it have?",
+        "What is the total number of pieces of dialogue or narration text on page {page}?",
+        "Page {page} may contain dialogue or narration text. How many separate pieces of it are there?",
+        "Counting only dialogue and narration, how many pieces of text are on page {page}?",
+        "Find every piece of dialogue or narration text on page {page}. How many are there?",
+        "Give the number of pieces of dialogue or narration text on page {page}.",
+        "If you count the pieces of dialogue or narration text on page {page}, what number do you get?",
+        "How many separate dialogue or narration texts can be found on page {page}?"
+      ]
+    },
+    "count_apps": {
+      "applies_to": ["count_apps"],
+      "canonical": "How many times are characters drawn on page {page}?",
+      "tails": [" APPS_RULE"],
+      "wordings": [
+        "How many times are characters drawn on page {page}?",
+        "How many individual character drawings are there on page {page}?",
+        "Counting every appearance separately, how many times are characters drawn on page {page}?",
+        "How many character appearances can you count across all panels on page {page}?",
+        "Look at page {page}. How many character drawings does it contain in total?",
+        "On page {page}, count every drawing of a character. What is the total?",
+        "What is the total number of character drawings on page {page}?",
+        "Across all panels of page {page}, how many times is a character drawn?",
+        "Give the number of character drawings on page {page}, counting each drawing separately.",
+        "If you count each drawing of a character on page {page} once, how many drawings are there?",
+        "How many separate drawings of characters appear on page {page}?",
+        "Page {page} shows characters in its panels. How many character drawings are there in total?"
+      ]
+    },
+    "line_count": {
+      "applies_to": ["line_count"],
+      "canonical": "How many text regions on page {page} have {name} as their speaker?",
+      "tails": [""],
+      "display_tail": " Count each separate piece of text once, however many sentences or printed lines it contains.",
+      "wordings": [
+        "How many separate pieces of text on page {page} have {name} as their speaker?",
+        "How many separate pieces of text on page {page} are spoken by {name}?",
+        "In how many individual pieces of text does {name} speak on page {page}?",
+        "On page {page}, how many separate pieces of text have {name} as the speaker?",
+        "Count the pieces of text on page {page} whose speaker is {name}. How many are there?",
+        "Look at page {page}. How many of its separate pieces of text are spoken by {name}?",
+        "What is the number of separate pieces of text on page {page} that {name} speaks?",
+        "Of the pieces of text on page {page}, how many have {name} as their speaker?",
+        "Give the number of separate pieces of text on page {page} spoken by {name}.",
+        "How many pieces of text on page {page} belong to {name} as the speaker?",
+        "{name} may speak on page {page}. In how many separate pieces of text does {name} speak there?",
+        "Find every piece of text on page {page} whose speaker is {name}. How many are there?"
+      ]
+    },
+    "compare_text_count": {
+      "applies_to": ["compare_text_count"],
+      "canonical": "Compared with page {page_b}, does page {page_a} contain more pieces of dialogue or narration text, fewer, or the same number?",
+      "tails": [" TEXT_RULE"],
+      "wordings": [
+        "Compared with page {page_b}, does page {page_a} contain more pieces of dialogue or narration text, fewer, or the same number?",
+        "Does page {page_a} have more, fewer, or the same number of pieces of dialogue or narration text as page {page_b}?",
+        "Compared to page {page_b}, does page {page_a} have more, fewer, or the same number of pieces of dialogue or narration text?",
+        "Relative to page {page_b}, does page {page_a} contain more, fewer, or the same number of pieces of dialogue or narration text?",
+        "Is the number of pieces of dialogue or narration text on page {page_a} more than, fewer than, or the same as on page {page_b}?",
+        "Look at pages {page_a} and {page_b}. Does page {page_a} have more, fewer, or the same number of pieces of dialogue or narration text?",
+        "With page {page_b} as the reference, does page {page_a} contain more, fewer, or the same number of pieces of dialogue or narration text?",
+        "Are there more, fewer, or the same number of pieces of dialogue or narration text on page {page_a} as on page {page_b}?",
+        "Page {page_a} compared with page {page_b}: more pieces of dialogue or narration text, fewer, or the same number?",
+        "Compare page {page_a} with page {page_b}. Does page {page_a} have more, fewer, or the same number of pieces of dialogue or narration text?"
+      ]
+    },
+    "text_difference": {
+      "applies_to": ["text_difference"],
+      "canonical": "How many more pieces of dialogue or narration text are on page {page_a} than on page {page_b}?",
+      "tails": [" TEXT_RULE"],
+      "wordings": [
+        "How many more pieces of dialogue or narration text are on page {page_a} than on page {page_b}?",
+        "Page {page_a} has more pieces of dialogue or narration text than page {page_b}. How many more?",
+        "By how many pieces of dialogue or narration text does page {page_a} exceed page {page_b}?",
+        "How many fewer pieces of dialogue or narration text are on page {page_b} than on page {page_a}?",
+        "Subtract the number of pieces of dialogue or narration text on page {page_b} from the number on page {page_a}. What is the result?",
+        "Compared with page {page_b}, how many extra pieces of dialogue or narration text does page {page_a} contain?",
+        "Count the pieces of dialogue or narration text on page {page_a} and on page {page_b}. By how many is page {page_a} ahead?",
+        "Page {page_b} has fewer pieces of dialogue or narration text than page {page_a}. How many fewer?",
+        "What is the number of pieces of dialogue or narration text on page {page_a} minus the number on page {page_b}?",
+        "Taking page {page_b} as the reference, how many more pieces of dialogue or narration text does page {page_a} have?"
+      ]
+    },
+    "apps_difference": {
+      "applies_to": ["apps_difference"],
+      "canonical": "How many more times are characters drawn on page {page_a} than on page {page_b}?",
+      "tails": [" APPS_RULE"],
+      "wordings": [
+        "How many more times are characters drawn on page {page_a} than on page {page_b}?",
+        "Page {page_a} has more character drawings than page {page_b}. How many more?",
+        "By how many character drawings does page {page_a} exceed page {page_b}?",
+        "How many fewer character drawings are on page {page_b} than on page {page_a}?",
+        "Subtract the number of character drawings on page {page_b} from the number on page {page_a}. What is the result?",
+        "Compared with page {page_b}, how many extra character drawings does page {page_a} contain?",
+        "Count the character drawings on page {page_a} and on page {page_b}. By how many is page {page_a} ahead?",
+        "Page {page_b} has fewer character drawings than page {page_a}. How many fewer?",
+        "What is the number of character drawings on page {page_a} minus the number on page {page_b}?",
+        "Taking page {page_b} as the reference, how many more character drawings does page {page_a} have?"
+      ]
+    },
+    "quote_speaker_depictions": {
+      "applies_to": ["quote_speaker_depictions"],
+      "canonical": "How many depictions of the speaker of the text region reading {quote} on page {page} appear on that same page?",
+      "tails": [""],
+      "wordings": [
+        "How many depictions of the speaker of the text region reading {quote} on page {page} appear on that same page?",
+        "On page {page}, someone says {quote}. How many times is that speaker drawn on page {page}?",
+        "How many times is the character who says {quote} on page {page} drawn on that same page?",
+        "The line {quote} is on page {page}. How many drawings of its speaker does page {page} contain?",
+        "How many drawings on page {page} show the character who says {quote} there?",
+        "Count the drawings of the speaker of {quote} on page {page}, the page of that line. How many are there?",
+        "Someone on page {page} says {quote}. How many times is this speaker pictured on page {page}?",
+        "Page {page} contains the line {quote}. How many times is its speaker drawn on that page?"
+      ]
+    },
+    "who_says": {
+      "applies_to": ["quote_speaker_choice", "quote_speaker_open", "name_trap"],
+      "canonical": "Who says {quote}?",
+      "tails": ["", " Choose one: {choices}."],
+      "wordings": [
+        "Who says {quote}?",
+        "Identify the speaker of {quote}.",
+        "The line {quote} appears in this chapter. Who delivers it?",
+        "Which character is speaking when we read {quote}?",
+        "Find the dialogue {quote} and name its speaker.",
+        "Someone in this chapter says {quote}. Who is it?",
+        "{quote}: whose line is this?",
+        "Name the character who says {quote}.",
+        "Who is the speaker of the line {quote}?",
+        "When a character says {quote}, which character is it?",
+        "In this chapter, the words {quote} are spoken by whom?",
+        "Look for the line {quote} in the chapter. Which character says it?"
+      ]
+    },
+    "quote_speaker": {
+      "applies_to": ["quote_speaker"],
+      "canonical": "Who is the speaker of the text region reading {quote} on page {page}?",
+      "tails": ["", " Choose one: {choices}."],
+      "wordings": [
+        "Who is the speaker of the text region reading {quote} on page {page}?",
+        "On page {page}, who says {quote}?",
+        "Identify the speaker of {quote} on page {page}.",
+        "Page {page} contains the line {quote}. Who says it?",
+        "Look at page {page}. Which character is speaking when we read {quote}?",
+        "Name the character who says {quote} on page {page}.",
+        "{quote} appears on page {page}. Whose line is it?",
+        "Find the line {quote} on page {page} and name its speaker."
+      ]
+    },
+    "single_speaker": {
+      "applies_to": ["single_speaker"],
+      "canonical": "Who is the speaker of the only dialogue text region on page {page}?",
+      "tails": [""],
+      "wordings": [
+        "Who is the speaker of the only dialogue text region on page {page}?",
+        "Page {page} has only one piece of dialogue. Who says it?",
+        "There is a single piece of dialogue on page {page}. Which character speaks it?",
+        "Identify the speaker of the only piece of dialogue on page {page}.",
+        "Look at page {page}, which has just one piece of dialogue. Whose line is it?"
+      ]
+    },
+    "name_speaker": {
+      "applies_to": ["name_speaker"],
+      "canonical": "Who is the speaker of the only text region containing the name form {quote} on page {page}?",
+      "tails": [""],
+      "wordings": [
+        "Who is the speaker of the only text region containing the name form {quote} on page {page}?",
+        "On page {page}, exactly one piece of text contains the name {quote}. Who says it?",
+        "Only one piece of text on page {page} contains the name {quote}. Identify its speaker."
+      ]
+    },
+    "script_error": {
+      "applies_to": ["script_error"],
+      "canonical": "Here are six lines from this chapter, each shown with a speaker name. Exactly two of the names are wrong (they were swapped with each other). Which two lines have the wrong speaker? {rows}",
+      "tails": [" Answer with the two line numbers."],
+      "wordings": [
+        "Here are six lines from this chapter, each shown with a speaker name. Exactly two of the names are wrong (they were swapped with each other). Which two lines have the wrong speaker? {rows}",
+        "Someone wrote down who says these six lines from the chapter, but swapped the speaker names of exactly two lines. Which two lines have the wrong speaker? {rows}",
+        "Check this script against the chapter. Two of the six speaker names were exchanged with each other, so exactly two lines are wrongly attributed. Which two? {rows}",
+        "The six lines below come from this chapter. In exactly two of them the speaker names were swapped with each other. Find those two lines. {rows}",
+        "{rows} These six lines from the chapter are shown with speaker names. Exactly two names were swapped with each other. Which two lines have the wrong speaker?",
+        "A speaker list for six lines of this chapter contains exactly two errors: two names were swapped. Which two lines have the wrong speaker? {rows}",
+        "Each of these six lines from the chapter is given with a speaker, but exactly two speakers were swapped with each other. Which lines are they? {rows}",
+        "Find the two swapped speaker names. Six lines from this chapter follow, and exactly two of them show the wrong speaker. {rows}"
+      ]
+    },
+    "line_of_character": {
+      "applies_to": ["line_of_character"],
+      "note": "never presupposes that the character speaks; the option '<name> says nothing on that page' is part of {choices}",
+      "canonical": "On the page where someone says {quote}, which of these does {name} say?",
+      "tails": [" Choose one: {choices}."],
+      "wordings": [
+        "On the page where someone says {quote}, what, if anything, does {name} say?",
+        "What, if anything, does {name} say on the page where someone says {quote}?",
+        "Find the page containing {quote}. Which option correctly describes what {name} says on that page?",
+        "On the page where someone says {quote}, which option is true about {name}'s dialogue?",
+        "Look at the page where someone says {quote}. Which of these describes what {name} says there, if anything?",
+        "Which option matches {name}'s dialogue on the page where someone says {quote}?",
+        "Someone says {quote}. Which option correctly describes {name}'s speech on that same page?",
+        "On the page with the line {quote}, does {name} say one of these lines or nothing at all?",
+        "Consider the page where someone says {quote}. Which statement about {name}'s dialogue on that page is correct?",
+        "Which option correctly gives what {name} says, if anything, on the page where someone says {quote}?"
+      ]
+    },
+    "speaker_table": {
+      "applies_to": ["speaker_table"],
+      "canonical": "Who says each of these lines? Options: {options}. Lines: {lines}",
+      "tails": [" Answer with one letter per line, in order."],
+      "wordings": [
+        "Who says each of these lines? Options: {options}. Lines: {lines}",
+        "Match each line to its speaker. Speakers: {options}. Lines: {lines}",
+        "Each of these lines is said by one of these characters: {options}. Give the speaker of each line. Lines: {lines}",
+        "Lines: {lines} For each line, which of these characters says it? Options: {options}.",
+        "Assign a speaker to every line below. Possible speakers: {options}. Lines: {lines}",
+        "Here are some lines from this chapter and some characters ({options}). Identify who says each line. Lines: {lines}",
+        "Read these lines: {lines} Which of these characters says each one? Options: {options}.",
+        "For every line, pick its speaker from these options: {options}. Lines: {lines}"
+      ]
+    },
+    "next_appearance": {
+      "applies_to": ["next_appearance"],
+      "canonical": "After {name} appears on page {page}, on which later page is this character next drawn?",
+      "tails": [""],
+      "wordings": [
+        "After {name} appears on page {page}, on which later page is this character next drawn?",
+        "{name} is drawn on page {page}. What is the first later page on which {name} is drawn again?",
+        "On which page after page {page} is {name} drawn next?",
+        "Starting from page {page}, where {name} is drawn, find the first later page that shows {name} again. Which page is it?",
+        "What is the first page after page {page} that contains a drawing of {name}?",
+        "{name} appears in a drawing on page {page}. Give the next page on which {name} is drawn.",
+        "Looking forward from page {page}, on which page is {name} drawn for the first time again?",
+        "After page {page}, on which page does {name} next appear in a drawing?",
+        "Find the first later page after page {page} on which {name} is drawn. Which page is it?",
+        "Page {page} shows {name}. Which is the next page that shows {name}?"
+      ]
+    },
+    "quote_speaker_next_page": {
+      "applies_to": ["quote_speaker_next_page"],
+      "canonical": "After page {page}, on which page is the speaker of the text region reading {quote} on page {page} next drawn?",
+      "tails": [""],
+      "wordings": [
+        "After page {page}, on which page is the speaker of the text region reading {quote} on page {page} next drawn?",
+        "On page {page}, someone says {quote}. What is the first later page on which that character is drawn?",
+        "Someone says {quote} on page {page}. On which page after page {page} is this speaker drawn next?",
+        "Find the speaker of {quote} on page {page}. Which is the first page after page {page} that shows this character?",
+        "The line {quote} is on page {page}. On which later page is its speaker drawn for the first time after that?"
+      ]
+    },
+    "character_constraints": {
+      "applies_to": ["character_constraints"],
+      "canonical": "Which named character {conditions}?",
+      "tails": ["", " Choose one: {choices}."],
+      "wordings": [
+        "Which named character {cond_s}?",
+        "Who is the named character that {cond_s}?",
+        "Give the name of the named character who {cond_s}.",
+        "Find the named character who {cond_s}. Who is it?",
+        "Among the named characters, which one {cond_s}?",
+        "Identify the named character who {cond_s}.",
+        "Which of the chapter's named characters {cond_s}?",
+        "Look for a named character who {cond_s}. Which character is it?"
+      ]
+    },
+    "constraint_set": {
+      "applies_to": ["constraint_set"],
+      "canonical": "Which named characters {conditions}? Name all of them.",
+      "tails": [""],
+      "wordings": [
+        "Which named characters {cond_p}? Name all of them.",
+        "Name every named character who {cond_s}.",
+        "List all named characters that {cond_p}.",
+        "Find every named character who {cond_s}, and name them all.",
+        "Who are all the named characters that {cond_p}?",
+        "Give the names of all named characters who {cond_p}.",
+        "Identify each named character who {cond_s}.",
+        "Several named characters may fit. Name all named characters who {cond_p}.",
+        "Which of the chapter's named characters {cond_p}? Give a complete list.",
+        "Name each named character that {cond_s}."
+      ]
+    },
+    "conversation_partner": {
+      "applies_to": ["conversation_partner"],
+      "canonical": "Someone says {quote}. Which other named character is drawn on the same page as this line?",
+      "tails": ["", " Choose one: {choices}."],
+      "wordings": [
+        "Someone says {quote}. Which other named character is drawn on the same page as this line?",
+        "On the page where someone says {quote}, which named character other than the speaker is drawn?",
+        "Besides the speaker of {quote}, which named character is drawn on the same page?",
+        "Find the page where someone says {quote}. Which other named character is drawn there?",
+        "Which named character, apart from whoever says {quote}, is drawn on that line's page?",
+        "The line {quote} is spoken on one page. Name the other named character drawn on that page.",
+        "Look at the page with the line {quote}. Apart from its speaker, which named character is drawn?",
+        "Other than the character who says {quote}, which named character is drawn on the same page?",
+        "Someone says {quote}. Identify the other named character drawn on that same page.",
+        "Which other named character shares a page with the line {quote}?"
+      ]
+    },
+    "partner_set": {
+      "applies_to": ["partner_set"],
+      "canonical": "Someone says {quote}. Which other named characters are drawn on the same page as this line? Name all of them.",
+      "tails": [""],
+      "wordings": [
+        "Someone says {quote}. Which other named characters are drawn on the same page as this line? Name all of them.",
+        "On the page where someone says {quote}, which named characters other than the speaker are drawn? Name all of them.",
+        "Besides the speaker of {quote}, name every named character drawn on the same page.",
+        "Find the page where someone says {quote}. List all other named characters drawn there.",
+        "Apart from whoever says {quote}, which named characters are drawn on that line's page? Give a complete list.",
+        "Look at the page with the line {quote}. Name all the named characters drawn there except its speaker.",
+        "Other than the character who says {quote}, which named characters are drawn on the same page? Name each one.",
+        "Someone says {quote}. Give the names of all other named characters drawn on that same page.",
+        "List every named character, other than the speaker, drawn on the page where someone says {quote}.",
+        "Which other named characters share a page with the line {quote}? Name all of them."
+      ]
+    },
+    "same_speaker": {
+      "applies_to": ["same_speaker"],
+      "canonical": "Which of these lines is said by the same character who says {quote}?",
+      "tails": [" Choose one: {choices}."],
+      "wordings": [
+        "Which of these lines is said by the same character who says {quote}?",
+        "The character who says {quote} also says one of these lines. Which one?",
+        "Which of these lines has the same speaker as {quote}?",
+        "Find another line by whoever says {quote}. Which of these is it?",
+        "One of these lines comes from the same character who says {quote}. Which one?",
+        "Which line below shares its speaker with {quote}?",
+        "Of these lines, which one is spoken by the speaker of {quote}?",
+        "Think of the character who says {quote}. Which of these lines does this character say as well?",
+        "Which of these is another line of the character who says {quote}?",
+        "The speaker of {quote} says one more of these lines. Which?"
+      ]
+    },
+    "relation_check": {
+      "applies_to": ["relation_check"],
+      "canonical": "Read these five statements about the chapter. {statements} Which statements are false?",
+      "tails": [" Answer with their numbers."],
+      "wordings": [
+        "Read these five statements about the chapter. {statements} Which statements are false?",
+        "Here are five statements about this chapter, and at least one of them is false. {statements} Which ones are false?",
+        "Check these five statements against the chapter. {statements} Which of them are false?",
+        "{statements} Some of these five statements about the chapter are false. Which ones?",
+        "Five statements about this chapter follow. {statements} Find every false statement.",
+        "Below are five claims about the chapter. {statements} Which claims are false?",
+        "Some of these statements about the chapter are true and some are false. {statements} Which statements are false?",
+        "Verify these five statements using the chapter. {statements} Which statements do not hold?"
+      ]
+    },
+    "clue_puzzle": {
+      "applies_to": ["clue_puzzle"],
+      "canonical": "One named character fits all of these clues. {clues} Who is it?",
+      "tails": ["", " Choose one: {choices}."],
+      "wordings": [
+        "One named character fits all of these clues. {clues} Who is it?",
+        "Exactly one named character fits every clue below. {clues} Who is it?",
+        "{clues} Exactly one named character fits all of these clues. Which character is it?",
+        "Use these clues to find a named character; only one fits them all. {clues} Who is it?",
+        "These clues describe exactly one named character. {clues} Identify that character.",
+        "Work out which named character matches every one of these clues. {clues} Who is it? (Exactly one named character fits.)",
+        "Clues to one named character: {clues} Who is it?",
+        "Each clue below is true for the same named character, and for no other. {clues} Name that character."
+      ]
+    },
+    "clue_puzzle_line": {
+      "applies_to": ["clue_puzzle_line"],
+      "canonical": "One named character fits all of these clues. {clues} Which of these lines is said by that character?",
+      "tails": [" Choose one: {choices}."],
+      "wordings": [
+        "One named character fits all of these clues. {clues} Which of these lines is said by that character?",
+        "Exactly one named character fits every clue below. {clues} Which of these lines does that character say?",
+        "{clues} Exactly one named character fits all of these clues. Which of these lines belongs to that character?",
+        "Use these clues to find a named character; only one fits them all. {clues} Which of these lines does that character speak?",
+        "These clues describe exactly one named character. {clues} Which of these is a line by that character?",
+        "Clues to one named character: {clues} Which of these lines is said by that character?",
+        "Each clue below is true for the same named character, and for no other. {clues} Which of these lines comes from that character?",
+        "Work out which named character matches every clue. {clues} Which of these lines does that character say?"
+      ]
+    },
+    "next_speech_partner": {
+      "applies_to": ["next_speech_partner"],
+      "canonical": "The character who says {quote} speaks again later in the chapter. On the next page where this character speaks, which other named character is drawn?",
+      "tails": ["", " Choose one: {choices}."],
+      "wordings": [
+        "The character who says {quote} speaks again later in the chapter. On the next page where this character speaks, which other named character is drawn?",
+        "Find the first later page where the speaker of {quote} speaks again. Which other named character is drawn on that page?",
+        "After the line {quote}, its speaker speaks again later. On the first such later page, which other named character is drawn?",
+        "Follow the character who says {quote} to the next page on which they speak. Which other named character is drawn there?",
+        "Someone says {quote}. Go to the first later page where the same character speaks again. Which other named character is drawn on it?",
+        "On the next page after the line {quote} where its speaker speaks again, which other named character is drawn?",
+        "The speaker of {quote} next speaks on a later page. On that first later speaking page, which other named character is drawn?",
+        "Starting from the line {quote}, find the next page where its speaker has a line. Apart from that speaker, which named character is drawn on that page?",
+        "Track whoever says {quote} to their next speaking page. Which other named character is drawn there?",
+        "Take the character who says {quote}. On the first later page where this character speaks, which other named character is drawn?"
+      ]
+    },
+    "shared_set": {
+      "applies_to": ["shared_set"],
+      "canonical": "Which named characters are drawn both on the page where someone says {quote_a} and on the page where someone says {quote_b}? Name all of them.",
+      "tails": [""],
+      "wordings": [
+        "Which named characters are drawn both on the page where someone says {quote_a} and on the page where someone says {quote_b}? Name all of them.",
+        "Someone says {quote_a} on one page and someone says {quote_b} on another. Name every named character drawn on both pages.",
+        "Find the page with {quote_a} and the page with {quote_b}. List all named characters drawn on both of them.",
+        "Name all named characters who are drawn on the page where someone says {quote_a} and also on the page where someone says {quote_b}.",
+        "Compare the page where someone says {quote_a} with the page where someone says {quote_b}. Which named characters are drawn on both? Give a complete list.",
+        "Which named characters do the pages of the lines {quote_a} and {quote_b} have in common? Name all of them.",
+        "Give the names of all named characters drawn on both pages: the one where someone says {quote_a} and the one where someone says {quote_b}.",
+        "Two pages: one where someone says {quote_a}, one where someone says {quote_b}. Who are all the named characters drawn on both?",
+        "List every named character that is drawn on the page with the line {quote_a} as well as on the page with the line {quote_b}.",
+        "Identify all named characters drawn on both the page of {quote_a} and the page of {quote_b}."
+      ]
+    },
+    "shared_character": {
+      "applies_to": ["shared_character"],
+      "canonical": "Which named character is drawn both on the page where someone says {quote_a} and on the page where someone says {quote_b}?",
+      "tails": ["", " Choose one: {choices}."],
+      "wordings": [
+        "Which named character is drawn both on the page where someone says {quote_a} and on the page where someone says {quote_b}?",
+        "Someone says {quote_a} on one page and someone says {quote_b} on another. Which named character is drawn on both pages?",
+        "Find the page with {quote_a} and the page with {quote_b}. Which named character is drawn on both of them?",
+        "Give the name of the named character who is drawn on the page where someone says {quote_a} and also on the page where someone says {quote_b}.",
+        "Compare the page where someone says {quote_a} with the page where someone says {quote_b}. Which named character is drawn on both?",
+        "Which named character do the pages of the lines {quote_a} and {quote_b} have in common?",
+        "Two pages: one where someone says {quote_a}, one where someone says {quote_b}. Who is the named character drawn on both?",
+        "Identify the named character drawn on both the page of {quote_a} and the page of {quote_b}."
+      ]
+    },
+    "quote_order": {
+      "applies_to": ["quote_order"],
+      "note": "order of appearance in the chapter (presentation order), not story time",
+      "canonical": "Put these lines in the order they appear in the chapter, first to last: {options}.",
+      "tails": [" Answer with the four letters."],
+      "wordings": [
+        "Put these lines in the order they appear in the chapter, first to last: {options}.",
+        "Arrange these lines in the order in which they appear in the chapter, earliest first: {options}.",
+        "These lines come from different pages of the chapter. Order them by where they appear, first to last: {options}.",
+        "{options}. In what order do these lines appear in the chapter, from first to last?",
+        "Reading the chapter from the start, in which order do you meet these lines? {options}.",
+        "Sort these lines by their position in the chapter, from the first to appear to the last: {options}.",
+        "These lines are shuffled. Restore the order in which they appear in the chapter: {options}.",
+        "Which of these lines appears first in the chapter, which next, and so on? {options}."
+      ]
+    },
+    "event_order": {
+      "applies_to": ["event_order"],
+      "note": "order in which moments are SHOWN in the chapter; the canonical 'happen' could be read as story time (flashbacks), so it is not used for display",
+      "canonical": "Put these moments in the order they happen in the chapter, first to last: {options}",
+      "tails": [" Answer with the four letters."],
+      "wordings": [
+        "Put these moments in the order they are shown in the chapter, first to last: {options}",
+        "In what order are these moments presented in the chapter, from first to last? {options}",
+        "Arrange these moments in the order in which they appear in the chapter, earliest first: {options}",
+        "These moments are drawn on different pages. Order them by where they appear in the chapter, first to last: {options}",
+        "{options} In which order are these moments shown in the chapter, from first to last?",
+        "Reading the chapter from the start, in which order do you see these moments? {options}",
+        "Sort these moments by their position in the chapter, from the first shown to the last: {options}",
+        "These moments are shuffled. Restore the order in which the chapter shows them: {options}"
+      ]
+    },
+    "event_actor_choice": {
+      "applies_to": ["event_actor_choice"],
+      "canonical": "On the page where someone says {quote}, {clause}?",
+      "tails": [" Choose one: {choices}."],
+      "wordings": [
+        "On the page where someone says {quote}, {clause}?",
+        "Look at the page with the line {quote}. On that page, {clause}?",
+        "Someone says {quote}. On that same page, {clause}?",
+        "Find the page where someone says {quote}. There, {clause}?",
+        "On the page containing the line {quote}, {clause}?",
+        "Go to the page where {quote} is said. On it, {clause}?"
+      ]
+    },
+    "next_line_speaker": {
+      "applies_to": ["next_line_speaker"],
+      "canonical": "Right after someone says {quote}, who says the next line on the same page?",
+      "tails": [" Choose one: {choices}."],
+      "wordings": [
+        "Right after someone says {quote}, who says the next line on the same page?",
+        "Someone says {quote}. In reading order, who says the very next line on that page?",
+        "On the same page, who speaks the line that comes immediately after {quote}?",
+        "Find the line {quote}. Which character says the line right after it on the same page?",
+        "In reading order on that page, whose line directly follows {quote}?",
+        "The line {quote} is followed on the same page by another line. Who says that next line?",
+        "Identify the speaker of the line that comes immediately after {quote} on the same page.",
+        "After the line {quote}, which character has the next line on that page?"
+      ]
+    },
+    "page_line_order": {
+      "applies_to": ["page_line_order"],
+      "canonical": "These four lines are on the same page. Put them in reading order, first to last: {options}.",
+      "tails": [" Answer with the four letters."],
+      "wordings": [
+        "These four lines are on the same page. Put them in reading order, first to last: {options}.",
+        "All four lines come from one page. In what order are they read, first to last? {options}.",
+        "{options}. These four lines share one page. Arrange them in reading order.",
+        "Here are four lines from the same page in mixed order. Restore their reading order: {options}.",
+        "Reading the page in the usual order, which of these four lines comes first, which next, and so on? {options}.",
+        "Order these four lines from a single page as a reader reads them, first to last: {options}."
+      ]
+    }
+  },
+  "sentences": {
+    "clues": {
+      "drawn": {
+        "canonical": "They are drawn on the page where someone says {quote}.",
+        "wordings": [
+          "They are drawn on the page where someone says {quote}.",
+          "On the page where someone says {quote}, they are drawn.",
+          "They appear in a drawing on the page with the line {quote}.",
+          "The page where someone says {quote} shows them.",
+          "They can be seen drawn on the page where someone says {quote}."
+        ]
+      },
+      "speaks": {
+        "canonical": "They speak on the page where someone else says {quote}.",
+        "wordings": [
+          "They speak on the page where someone else says {quote}.",
+          "On the page where someone else says {quote}, they also have a line.",
+          "They say something on the page where someone else says {quote}.",
+          "Someone else says {quote}; on that same page, they speak too.",
+          "They have a line of their own on the page where someone else says {quote}."
+        ]
+      },
+      "silent": {
+        "canonical": "They are drawn on the page where someone says {quote}, but they say nothing on that page.",
+        "wordings": [
+          "They are drawn on the page where someone says {quote}, but they say nothing on that page.",
+          "On the page where someone says {quote}, they are drawn but say nothing.",
+          "They are drawn, without speaking, on the page where someone says {quote}.",
+          "The page where someone says {quote} shows them, but they have no line there.",
+          "They appear in a drawing on the page with the line {quote}, yet they do not speak on that page."
+        ]
+      },
+      "not_drawn": {
+        "canonical": "They are not drawn on the page where someone says {quote}.",
+        "wordings": [
+          "They are not drawn on the page where someone says {quote}.",
+          "On the page where someone says {quote}, they are not drawn.",
+          "They do not appear in any drawing on the page where someone says {quote}.",
+          "The page where someone says {quote} does not show them.",
+          "No drawing on the page with the line {quote} shows them."
+        ]
+      }
+    },
+    "statements": {
+      "drawn": {
+        "canonical": "The character who says {quote_a} is drawn on the page where someone says {quote_b}.",
+        "wordings": [
+          "The character who says {quote_a} is drawn on the page where someone says {quote_b}.",
+          "The speaker of {quote_a} is drawn on the page where someone says {quote_b}.",
+          "On the page where someone says {quote_b}, the character who says {quote_a} is drawn.",
+          "Whoever says {quote_a} appears in a drawing on the page where someone says {quote_b}.",
+          "The page where someone says {quote_b} shows the character who says {quote_a}."
+        ]
+      },
+      "speaks": {
+        "canonical": "The character who says {quote_a} also speaks on the page where someone says {quote_b}.",
+        "wordings": [
+          "The character who says {quote_a} also speaks on the page where someone says {quote_b}.",
+          "The speaker of {quote_a} also has a line on the page where someone says {quote_b}.",
+          "On the page where someone says {quote_b}, the character who says {quote_a} speaks too.",
+          "Whoever says {quote_a} also says something on the page where someone says {quote_b}.",
+          "The character who says {quote_a} has a line on the page where someone says {quote_b} as well."
+        ]
+      }
+    }
+  }
+}

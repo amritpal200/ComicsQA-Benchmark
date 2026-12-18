@@ -13,6 +13,18 @@ Current stage: **Story/event category supply targets met; independent review ide
   sensitivity to wording can be measured. First write all wordings into one file for the user to review, then generate.
   - 2026-12-04: draft written: `configs/benchmark1000/wordings_v1.json` (32 types, 697 wordings), readable
     `docs/notes/wordings_v1_review.md`. **Waiting for user review**; then implement rotation in the generators.
+  - 2026-12-18: review feedback from the other agent accepted (semantic equivalence; no presupposed speech in
+    line_of_character; exact counting units; 'first later page' conditions; singular/plural conditions; shown-in-chapter
+    order, not story time; no extra sub-questions; quality over count). **wordings_v2.json** (32 types, 269 wordings + 30
+    clue/statement sentences) replaces the v1 draft (kept). Design change: no generator changes and no store regeneration;
+    `wording.py` applies wordings at release time (`build-release --wordings ... [--wording-seed 0]`; off by default).
+    A question is reworded only if it parses with its canonical template and re-renders to the identical text; canonical
+    question kept (`canonical_question`), IDs and duplicate detection use it; balanced seeded rotation on source item ID
+    (never the answer); contrast pairs share a wording; `render_check` re-derives every displayed question.
+    On the 8,816-item test build: 8,607 reworded, 209 kept (free generation 71, older rule-like 134 -> P3,
+    name_speaker_depictions 4), 0 round-trip failures, 0 duplicate displayed questions. Tests: 5 new; full suite 292, only
+    the known ortools error. Review page from real items: `docs/notes/wordings_v2_review.md`. **Needs the user's semantic
+    approval of the wordings** before a release uses them.
 - P2 **Bigger questions as new types** (old ones unchanged; tag `added:<batch>`; every answer from human annotations and
   independently checked; unnamed-people rule applies to every "named character" answer):
   story order up to 10 lines from 10 pages (official exact, extra pairwise partial score); perception over 5-10 pages

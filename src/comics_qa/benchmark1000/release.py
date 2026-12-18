@@ -208,13 +208,13 @@ def _shown_ids(item, answer, names):
     return dict(sorted(out.items()))
 
 
-def build(sources_path, bench_root, out, names_path):
+def build(sources_path, bench_root, out, names_path, wordings_path=None, wording_seed=0):
     from .story_profile import profile
     bench_root = Path(bench_root).resolve(); names_path = str(Path(names_path).resolve())
     plan = _sources(sources_path)
     roots = [Path(s['store']).resolve() for s in plan['sources']]
     out = separate(out, roots + [bench_root / 'evidence', bench_root / 'core'])
-    excluded, seen, rows, source_info = Counter(), {}, [], []
+    excluded, seen, rows, source_info, pair_of = Counter(), {}, [], [], {}
     # Pool items corrected (or found uncorrectable) by a pool_fix store are replaced, whatever the fix item's own check says.
     fixes = {s['name']: _fix_items(Path(s['store']).resolve(), bench_root) for s in plan['sources'] if s['kind'] == 'pool_fix'}
     replaced = {i['replaces']: (n, 'replaced') for n, f in fixes.items() for i in f[0]} | \
@@ -262,7 +262,9 @@ def build(sources_path, bench_root, out, names_path):
             pages = [pos[x] for x in complexity.get('necessary_pages') or [] if x in pos]
             options = [{'letter': o['letter'], 'text': o['text']} for o in item.get('options') or [] if 'letter' in o]
             removable, why_open, open_answer = _open_answer(item, names)
+            # The ID is built from the canonical question, so it stays stable when a wording version changes the display.
             core = {'chapter_id': item['chapter_id'], 'question': item['question'], 'options': options, 'answer': answer}
+            if item.get('contrast'): pair_of['cqa:' + stable(core)[:24]] = item['contrast'].get('pair_id')
             rows.append({'schema': SCHEMA, 'version': VERSION, 'id': 'cqa:' + stable(core)[:24], **core,
                          'split': item['split'], 'track': s['track'] if item.get('track') != 'experimental' else 'experimental',
                          'category': p['content_category'], 'family': item.get('family') or (item.get('legacy') or {}).get('family') or item.get('primary_group'),
@@ -272,6 +274,10 @@ def build(sources_path, bench_root, out, names_path):
                          'name_pages': _shown_names(item, answer, names), 'names': _name_record(item, answer, names),
                          'options_removable': removable, 'options_removable_reason': why_open, 'open_answer': open_answer,
                          'source': {'store': s['name'], 'item_id': item['item_id'], **({'replaces': item['replaces']} if item.get('replaces') else {})}})
+    wording_report = None
+    if wordings_path:  # plan P1: display wordings on checked items; canonical question kept (wording.py)
+        from .wording import apply as apply_wordings
+        wording_report = apply_wordings(rows, wordings_path, wording_seed, unit_of=lambda r: pair_of.get(r['id']) or r['source']['item_id'])
     rows.sort(key=lambda r: (r['track'], r['chapter_id'], r['category'], r['id']))
     if len({r['id'] for r in rows}) != len(rows): raise ValueError('Release ID collision')
     out.mkdir(parents=True, exist_ok=True)
@@ -287,10 +293,11 @@ def build(sources_path, bench_root, out, names_path):
               'tags': dict(sorted(Counter(t for r in rows for t in r['tags']).items())),
               'excluded': dict(sorted(excluded.items())), 'page_numbering': '1-based position in the full chapter',
               'options_removable': count(lambda r: str(r['options_removable'])),
-              'not_included': plan.get('not_included', {})}
+              'not_included': plan.get('not_included', {}), 'wordings': wording_report}
     publish(out / 'report.json', report)
     publish(out / 'manifest.json', {'schema': 'comics_qa.benchmark.release_manifest.1', 'version': VERSION, 'sources': source_info,
                                     'sources_plan_sha256': digest(sources_path), 'display_names_sha256': digest(names_path),
+                                    'wordings_sha256': digest(wordings_path) if wordings_path else None, 'wording_seed': wording_seed if wordings_path else None,
                                     'items_sha256': digest(out / 'items.jsonl'), 'report_sha256': digest(out / 'report.json'),
                                     'code_sha256': {p.name: digest(p) for p in Path(__file__).parent.glob('*.py')},
                                     'release_status': 'not_approved'})

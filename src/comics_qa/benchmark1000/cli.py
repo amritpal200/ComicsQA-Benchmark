@@ -358,6 +358,8 @@ def main(argv=None):
     release.add_argument('--sources', type=Path, default=Path(__file__).resolve().parents[3] / 'configs/benchmark1000/release_sources_v0.json')
     release.add_argument('--display-names', type=Path, default=Path(__file__).resolve().parents[3] / 'configs/benchmark1000/display_names_v2.json')
     release.add_argument('--out', type=Path, required=True)
+    release.add_argument('--wordings', type=Path, help='Display wordings (plan P1, e.g. configs/benchmark1000/wordings_v2.json); default: canonical questions only')
+    release.add_argument('--wording-seed', type=int, default=0)
     public = sub.add_parser('export-public', help='Public benchmark package: questions/answers/chapters, prompts, scorer, card')
     public.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
     public.add_argument('--release', type=Path, required=True)
@@ -492,7 +494,7 @@ def main(argv=None):
             result = {'output': str(args.out), 'verified': report['verified'], 'rejected': report['rejected'], 'errors': report['errors']}
         elif args.command == 'build-release':
             from .release import build
-            report = build(args.sources, args.bench_root, args.out, args.display_names)
+            report = build(args.sources, args.bench_root, args.out, args.display_names, args.wordings, args.wording_seed)
             result = {'output': str(args.out), 'items': report['items'], 'tracks': report['tracks'], 'excluded': sum(report['excluded'].values())}
         elif args.command == 'export-public':
             from .public import build as build_public

@@ -109,6 +109,7 @@ certificate, checked independently).
 | 2026-12-04 | **Names are shown as the chapter writes them** (full name if all its parts are written somewhere, else the written part, e.g. "Kayano") | showing a full name the chapter never writes can confuse a model |
 | 2026-12-04 | **Three name scores:** chapter score (official; share of the chapter-written name), ground-truth score (share of the human full name), unwritten-name-part flag | a part of a name is neither fully right nor fully wrong; answers using unwritten parts reveal memory or missed OCR |
 | 2026-12-04 | Every name in a question/answer stores its full name, chapter name and the pages of each written form (public or hidden decided later) | analysis and transparency |
+| 2026-12-18 | **Several wordings per question type** (wordings.2: 269 question wordings for 32 types + 30 clue/statement sentences), assigned in a balanced seeded rotation; canonical question, proof, answer and ID unchanged; contrast pairs share a wording | models may overfit to one fixed sentence; the stored wording number allows measuring sensitivity to wording |
 | ongoing | Human verification happens at the end; AI-checked items carry `needs_human_verification` | |
 
 ## 6. Key numbers (timeline)

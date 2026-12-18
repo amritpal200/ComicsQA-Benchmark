@@ -62,10 +62,12 @@ def build(release, bench_root, out):
                           'track': i['track'], 'split': i['split'], 'category': i['category'], 'family': i['family'],
                           'question_form': i.get('question_form'), 'tags': i['tags'], 'necessary_pages': i['complexity']['necessary_pages'],
                           'needs_human_verification': i['needs_human_verification'], 'uses_model_facts': i['uses_model_facts'],
-                          'options_removable': i.get('options_removable'), 'options_removable_reason': i.get('options_removable_reason')})
+                          'options_removable': i.get('options_removable'), 'options_removable_reason': i.get('options_removable_reason'),
+                          **({'wording': {k: v for k, v in i['wording'].items() if k in ('version', 'type', 'number')}} if i.get('wording') else {})})
         # name_pages and the open answer reveal answer names, so they live with the answers.
         answers.append({'id': i['id'], 'answer_kind': k, 'answer': {x: y for x, y in i['answer'].items() if x != 'format'},
-                        'open_answer': i.get('open_answer'), 'name_pages': i.get('name_pages', {}), 'names': i.get('names', {})})
+                        'open_answer': i.get('open_answer'), 'name_pages': i.get('name_pages', {}), 'names': i.get('names', {}),
+                        **({'canonical_question': i['canonical_question']} if i.get('canonical_question') else {})})
     (out / 'data').mkdir(parents=True, exist_ok=True)
     for name, rows in (('questions', questions), ('answers', answers), ('chapters', chapter_rows)):
         (out / 'data' / (name + '.jsonl')).write_text(''.join(json.dumps(r, ensure_ascii=False, sort_keys=True) + '\n' for r in rows))
