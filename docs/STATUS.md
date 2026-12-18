@@ -69,6 +69,11 @@ Current stage: **Story/event category supply targets met; independent review ide
     derived counts 2 (38%) / 3 (30%): both go to P4 bias checks. Added to release_sources_v0.json and to wordings_v2.json
     (joint 6 wordings, ending kept as fixed tail so contrast members keep their own question; derived 6 wordings);
     146/146 reworded, render check 0 errors. Review page regenerated.
+- 2026-12-18 **Redesign (user-approved) in graph-discovery:** `state_transition_page` (answer = the page where the speaker
+  speaks again, not the gap) and `temporal_bridge_rare` (answers that are one of the chapter's two most-drawn named
+  characters excluded; one path per A, B, X). Report now also gives distinct answers, top-answer share and easy share.
+  Pilot 5 chapters: state_transition_page 17 paths, 13 distinct answers (top 18%, was 71% '0'), but 71% answer = silent
+  page + 1; temporal_bridge_rare 10 paths (from 434), 4 distinct answers. Full run: user (graph_discovery_v2_relaxed).
 - P4 **Shortcut and bias checks** (majority answer per type, main-character guess, option-position/length tricks,
   later a text-only model).
 - P5 Older open items: review gap 1(d) story->P11 bridge, X4 free generation, X2, X5 (below).

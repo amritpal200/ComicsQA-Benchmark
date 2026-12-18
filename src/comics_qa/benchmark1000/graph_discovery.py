@@ -42,7 +42,7 @@ SPEAK = ('text_boxes', 'speaker_links')
 DRAW = ('char_boxes', 'names')
 STAGES = ('anchors', 'raw_paths', 'complete_evidence', 'unique_answer', 'necessary_steps')
 FAMILIES = ('joint_speaker_switch', 'dynamic_clue', 'state_transition', 'derived_interval', 'temporal_bridge',
-            'constraint_assignment')
+            'constraint_assignment', 'state_transition_page', 'temporal_bridge_rare')
 
 
 GEOMETRY_ONLY = {'box_outside_image'}  # a human box drawn slightly past the image border; not a missing annotation
@@ -123,10 +123,14 @@ class Tally:
 
     def summary(self):
         hardest = sorted(self.paths.values(), key=lambda e: (-e.get('depth', 0), -e.get('span', 0), stable(e)))[:3]
+        answers = Counter(json.dumps(e.get('answer')) for e in self.paths.values())
+        top = answers.most_common(1)[0][1] / len(self.paths) if self.paths else None
         return {'stages': {s: self.stages[s] for s in STAGES}, 'distinct_paths': len(self.paths),
                 'rejections': dict(self.rejects.most_common()), 'chapters_with_paths': len(self.chapters),
                 'top_chapters': self.chapters.most_common(5), 'splits': dict(self.splits),
-                'hardest_examples': hardest, 'near_miss': self.near}
+                'hardest_examples': hardest, 'near_miss': self.near, 'distinct_answers': len(answers),
+                'top_answer_share': round(top, 3) if top is not None else None,
+                'easy_share': round(sum('easy' in e for e in self.paths.values()) / len(self.paths), 3) if self.paths else None}
 
 
 def _name(ch, c): return ch.w.names.get(c, c)
@@ -284,6 +288,38 @@ def constraint_assignment(ch, t, cap=2000):
                         t.keep(ch, (a, b, p1, p2), ex)  # the free third name multiplies one puzzle; count the clue core once
 
 
+def state_transition_page(ch, t):
+    """Redesign 2026-12-18: same chain as state_transition, answer = the page where A speaks again (not the gap)."""
+    for a, ls in sorted(ch.by_speaker.items()):
+        for l in ls:
+            t.stage('anchors')
+            f, ok = ch.first(l['p'], lambda p: ch.silent(a, p), ch.sclosed & ch.dclosed)
+            if f is None: t.reject('never_silent_later' if ok else 'incomplete_evidence'); continue
+            t.stage('raw_paths')
+            g, ok = ch.first(f, lambda p: ch.speaks(a, p), ch.sclosed)
+            if g is None: t.reject('never_speaks_after_silence' if ok else 'incomplete_evidence'); continue
+            t.stage('complete_evidence'); t.stage('unique_answer')
+            ex = {'chapter': ch.id, 'quote': l['quote'], 'quote_page': l['p'], 'A': _name(ch, a), 'silent_page': f,
+                  'answer': g, 'span': g - l['p'], 'depth': 4}
+            if ch.first(l['p'], lambda p: ch.speaks(a, p), ch.sclosed)[0] == g: t.reject('silence_adds_nothing', ex); continue
+            if g == f + 1: ex['easy'] = 'answer_is_page_after_silence'
+            t.keep(ch, (a, f, g), ex)
+
+
+def temporal_bridge_rare(ch, t):
+    """Redesign 2026-12-18: temporal_bridge without answers that are one of the chapter's two most-drawn named
+    characters (a main-character guess solved almost all of them); one path per (A, B, X)."""
+    freq = sorted((c for c in ch.named if c in ch.w.presence), key=lambda c: (-len(ch.w.presence[c]), c))[:2]
+    sub = Tally()
+    temporal_bridge(ch, sub)
+    for s, n in sub.stages.items(): t.stages[s] += n
+    for why, n in sub.rejects.items(): t.rejects[why] += n
+    for (a, b, x, pa, pb), ex in sorted(sub.paths.items(), key=lambda kv: (-kv[1]['span'], stable(kv[1]))):
+        if x in freq: t.reject('answer_is_main_character', ex); t.stages['necessary_steps'] -= 1; continue
+        if (a, b, x) in t.paths: continue
+        t.paths[(a, b, x)] = ex; t.chapters[ch.id] += 1; t.splits[ch.split] += 1
+
+
 def run(bench_root, out, chapters=None, relational_store=None, relax_geometry=False):
     from comics_qa.tasks.graph.crl.artifacts import load_world
     from comics_qa.tasks.graph.crl.rich_contract import load_optional
@@ -309,6 +345,7 @@ def run(bench_root, out, chapters=None, relational_store=None, relax_geometry=Fa
         joint_speaker_switch(ch, tallies['joint_speaker_switch']); dynamic_clue(ch, tallies['dynamic_clue'], puzzles)
         state_transition(ch, tallies['state_transition']); derived_interval(ch, tallies['derived_interval'])
         temporal_bridge(ch, tallies['temporal_bridge']); constraint_assignment(ch, tallies['constraint_assignment'])
+        state_transition_page(ch, tallies['state_transition_page']); temporal_bridge_rare(ch, tallies['temporal_bridge_rare'])
         per_chapter[cid] = {'split': ch.split, 'pages': ch.n, 'eligible_quotes': len(ch.lines),
                             'speaker_closed_pages': len(ch.sclosed), 'drawing_closed_pages': len(ch.dclosed),
                             'paths': {k: len(t.paths) - before[k] for k, t in tallies.items()}}
