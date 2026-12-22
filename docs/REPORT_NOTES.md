@@ -143,6 +143,7 @@ certificate, checked independently).
 | 2026-12-04 | Names v2 stores (user-run, commit 29cb677) | story_v8 1,508 · relational_v5 948 · sets_v2 139 · page_v2 1,231 · pool_fix_v2 2,441 · events_v3 393 · expand_v3 434 · experimental_v3 416; counts unchanged, every re-check 100%; only the shown names changed |
 | 2026-12-23 | P2 and P3 stores (all re-checks 100%) | deep 146 + 114 · longer versions 577 · six-moment order 165 · page ranges 465 · panels 379 · natural rewrites 134 |
 | 2026-12-23 | Local candidate v0.5 | **10,662 questions** (10,175 official, 487 experimental), 50 chapters; official: perception 4,734 · multi-hop 1,825 · dialogue 1,024 · character 943 · story order 869 · event 558 · contrast 222; correct answers score 100% |
+| 2026-12-23 | Text-only model (Qwen3-VL-32B-Instruct-FP8, question without pages) | **17.5%** of official questions (category average 19.3%); P2 questions 7.9%, older questions 19.6%; deep chains 0 to 4% except derived_interval 28% |
 | 2026-12-23 | Picture-free cheats (best one per question type) | 23.2% of the official questions; only the types added in P2/P3: 15.2%; before the corrections, older build: 26.4% |
 
 Release v0 categories: perception 3,203 · multi_hop 1,260 · dialogue 1,047 · story_order 882 · character 427 ·

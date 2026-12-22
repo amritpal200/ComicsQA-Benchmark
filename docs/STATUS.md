@@ -97,6 +97,9 @@ Current stage: **Story/event category supply targets met; independent review ide
   -> appearance_fix_v1 replaces 93; line_of_character 'says nothing' always at B/D -> fixed; choice questions too often had the
   main character as answer -> a more-drawn wrong option is offered when one is valid (`balanced_options`, `rebuild-balanced`):
   story_v9, story_events_v4, story_expand_v4, story_experimental_v4 (same question counts, re-checks 100%); natural_rewrite_v2.
+- 2026-12-23 **Local candidate v0.5**: `candidate_v0.5_c` 10,662 questions (10,175 official), wordings on (0 render errors), gold replies score
+  100%. Picture-free cheats 23.2%; text-only Qwen3-VL-32B 17.5% (P2 questions 7.9%). Not a release: waits for the user's wording
+  approval and human checks. X4 / X5 not started (user decision).
 - 2026-12-23 **P5 story->P11 bridge closed**: P11 (model paraphrases) is replaced by the checked P1 wordings.
 - P4 **Shortcut and bias checks** (majority answer per type, main-character guess, option-position/length tricks,
   later a text-only model).
