@@ -74,6 +74,15 @@ Current stage: **Story/event category supply targets met; independent review ide
   characters excluded; one path per A, B, X). Report now also gives distinct answers, top-answer share and easy share.
   Pilot 5 chapters: state_transition_page 17 paths, 13 distinct answers (top 18%, was 71% '0'), but 71% answer = silent
   page + 1; temporal_bridge_rare 10 paths (from 434), 4 distinct answers. Full run: user (graph_discovery_v2_relaxed).
+- 2026-12-18 **Full discovery v2 (user-run):** state_transition_page 85 paths / 36 chapters / 41 distinct answers (top 7%;
+  69% answer = silent page + 1); temporal_bridge_rare 34 / 16 / 19 (top 12%; 923 main-character answers removed).
+  User approved building both.
+- 2026-12-18 **story_deep.2 implemented** (`story_deep.run2`, `deep-pilot --families v2`, separate store; story_deep_v1
+  unchanged): state_transition_page (answer page; 3 steps) and temporal_bridge_rare (answer = character name as the chapter
+  writes it, display_names_v2; the chapter's two most-drawn readable characters never the answer; no unnamed possible
+  bridge; answer name not inside a quote). Independent checks added to story_deep_check.py. Pilot 5 chapters: 28 items
+  (18 + 10), check-story 28/28; release smoke 28 with wordings (6 + 6 added to wordings_v2), render 0 errors. Tests: 1 new;
+  suite 297 (ortools only). Full run: user (story_deep2_v1); add to release_sources after it exists.
 - P4 **Shortcut and bias checks** (majority answer per type, main-character guess, option-position/length tricks,
   later a text-only model).
 - P5 Older open items: review gap 1(d) story->P11 bridge, X4 free generation, X2, X5 (below).

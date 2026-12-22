@@ -76,6 +76,8 @@ def check_deep(item, g, v, facts, lines, cfg):
             if p not in need: return None
             if test(p): return p
         return None
+    if item['family'] in ('state_transition_page', 'temporal_bridge_rare'):
+        return errors + _check_v2(item, g, v, lines, ev, spk, drawn, generic, sclosed, dclosed, pos, pid, first)
     if len(lines) != 2 or item.get('options'): return errors + ['shape']
     a, b = lines[0].get('speaker'), lines[1].get('speaker')
     if a is None or b is None or a == b or a in generic or b in generic: return errors + ['anchor_speakers']
@@ -111,4 +113,69 @@ def check_deep(item, g, v, facts, lines, cfg):
         if ev.get('next_pages') != [pid(s), pid(e)]: errors.append('next_pages')
     else:
         errors.append('family')
+    return errors
+
+
+Q_STATE = ('Consider the speaker of "{a}". Find the first page after this line where that speaker is drawn but says nothing. '
+           'On which later page does that speaker speak next?')
+Q_BRIDGE = ('Consider the speakers of "{a}" (the first speaker) and "{b}" (the second speaker). On the pages strictly between these '
+            'two lines, exactly one other character speaks on a page where the first speaker also speaks, and later on a page where '
+            'the second speaker also speaks. Who is this character?')
+
+
+def _readable(x):
+    """Readable display form of a visibility record (display-name overlay first), or None."""
+    if 'display_name' in x: return x['display_name']
+    if x.get('generic') or not x.get('verified_forms'): return None
+    if x.get('canonical_visible') and x.get('canonical_name'): return x['canonical_name']
+    return sorted(x['verified_forms'], key=lambda f: (-len(f), f))[0]
+
+
+def _norm_words(text):
+    import unicodedata
+    t = unicodedata.normalize('NFKC', text).casefold()
+    return ' ' + ' '.join(''.join(c if c.isalnum() else ' ' for c in t).split()) + ' '
+
+
+def _check_v2(item, g, v, lines, ev, spk, drawn, generic, sclosed, dclosed, pos, pid, first):
+    errors = []
+    if item.get('options'): return ['shape']
+    if item['family'] == 'state_transition_page':
+        if len(lines) != 1: return ['shape']
+        a = lines[0].get('speaker')
+        if a is None or a in generic: return ['anchor_speakers']
+        if item['question'] != Q_STATE.format(a=lines[0]['quote']): errors.append('question')
+        pa = pos[lines[0]['page_id']]
+        f = first(pa, lambda p: a in drawn[p] and a not in spk[p], sclosed & dclosed)
+        if f is None: return errors + ['no_silent_page']
+        gp = first(f, lambda p: a in spk[p], sclosed)
+        if gp is None: return errors + ['no_answer_page']
+        if gp == first(pa, lambda p: a in spk[p], sclosed): errors.append('silence_adds_nothing')
+        if item['answer'] != {'type': 'page', 'value': gp}: errors.append('answer')
+        if ev.get('next_pages') != [pid(f), pid(gp)]: errors.append('next_pages')
+        return errors
+    if len(lines) != 2: return ['shape']
+    a, b = lines[0].get('speaker'), lines[1].get('speaker')
+    if a is None or b is None or a == b or a in generic or b in generic: return ['anchor_speakers']
+    if item['question'] != Q_BRIDGE.format(a=lines[0]['quote'], b=lines[1]['quote']): errors.append('question')
+    pa, pb = pos[lines[0]['page_id']], pos[lines[1]['page_id']]
+    if pb - pa < 3: errors.append('quote_order')
+    inside = range(pa + 1, pb)
+    if any(p not in sclosed for p in inside): return errors + ['incomplete_evidence']
+    cands = {x for p1 in inside if a in spk[p1] for x in spk[p1] - {a, b} if any(x in spk[p2] and b in spk[p2] for p2 in range(p1 + 1, pb))}
+    if len(cands) != 1: return errors + ['bridge_not_unique']
+    x = next(iter(cands))
+    vis = {r['identity_id']: r for r in v['visibility']}
+    name = _readable(vis.get(x, {'generic': True}))
+    if x in generic or not name: errors.append('bridge_not_named')
+    presence = defaultdict(set)
+    for p, ids in drawn.items():
+        for c in ids: presence[c].add(p)
+    readable = [c for c in presence if c not in generic and c in vis and _readable(vis[c])]
+    main = sorted(readable, key=lambda c: (-len(presence[c]), c))[:2]
+    if x in main: errors.append('answer_is_main_character')
+    forms = sorted((vis.get(x) or {}).get('verified_forms') or [])
+    if any(_norm_words(f) in _norm_words(lines[0]['quote'] + ' ' + lines[1]['quote']) for f in forms): errors.append('answer_name_in_quote')
+    ans = item['answer']
+    if ans.get('type') != 'character' or ans.get('identity_id') != x or ans.get('value') != name or ev.get('bridge') != x: errors.append('answer')
     return errors

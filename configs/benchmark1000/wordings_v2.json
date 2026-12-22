@@ -531,6 +531,32 @@
         "Two pages mark an interval. The start is the first page after the lines {quote_a} and {quote_b} where both of their speakers speak. The end is the first later page where the speaker of {quote_a} speaks and the speaker of {quote_b} is not drawn. How many different characters speak on the pages strictly between the start and the end, including those two speakers if they speak there?"
       ]
     },
+    "state_transition_page": {
+      "applies_to": ["state_transition_page"],
+      "canonical": "Consider the speaker of {quote}. Find the first page after this line where that speaker is drawn but says nothing. On which later page does that speaker speak next?",
+      "tails": [""],
+      "wordings": [
+        "Consider the speaker of {quote}. Find the first page after this line where that speaker is drawn but says nothing. On which later page does that speaker speak next?",
+        "Someone says {quote}. After this line, find the first page where that speaker is drawn but says nothing. On which later page does that speaker speak next?",
+        "Follow the speaker of {quote}. First find the first page after this line where they are drawn but say nothing. Then find the first later page where they speak. Which page is that?",
+        "Find the first page after {quote} where the speaker of that line is drawn but says nothing. What is the first later page where that speaker speaks?",
+        "After the line {quote}, its speaker is drawn but says nothing on some later page. Starting from the first such page, on which later page does that speaker speak next?",
+        "Take the speaker of {quote} and the first page after this line where that speaker is drawn but says nothing. On which page after that does the speaker next speak?"
+      ]
+    },
+    "temporal_bridge_rare": {
+      "applies_to": ["temporal_bridge_rare"],
+      "canonical": "Consider the speakers of {quote_a} (the first speaker) and {quote_b} (the second speaker). On the pages strictly between these two lines, exactly one other character speaks on a page where the first speaker also speaks, and later on a page where the second speaker also speaks. Who is this character?",
+      "tails": [""],
+      "wordings": [
+        "Consider the speakers of {quote_a} (the first speaker) and {quote_b} (the second speaker). On the pages strictly between these two lines, exactly one other character speaks on a page where the first speaker also speaks, and later on a page where the second speaker also speaks. Who is this character?",
+        "Look at the pages strictly between the lines {quote_a} (first speaker) and {quote_b} (second speaker). Exactly one other character speaks on a page where the first speaker also speaks and, on a later page, where the second speaker also speaks. Name this character.",
+        "Consider the pages strictly between the lines {quote_a} and {quote_b}. Which character, other than the speakers of these two lines, speaks on a page where the speaker of {quote_a} also speaks and then on a later page where the speaker of {quote_b} also speaks? Exactly one character fits.",
+        "Exactly one character links the speakers of {quote_a} and {quote_b}: on the pages strictly between these two lines, this character (not one of those two speakers) speaks on a page where the speaker of {quote_a} also speaks, and later on a page where the speaker of {quote_b} also speaks. Who is it?",
+        "The first speaker says {quote_a}; the second speaker says {quote_b}. Strictly between these two lines, one other character speaks on a page where the first speaker also speaks and afterwards on a page where the second speaker also speaks. Only one character fits. Who?",
+        "On the pages strictly between {quote_a} and {quote_b}, find the one character other than their two speakers who speaks on a page where the speaker of {quote_a} also speaks, and later on a page where the speaker of {quote_b} also speaks. Who is it?"
+      ]
+    },
     "next_line_speaker": {
       "applies_to": ["next_line_speaker"],
       "canonical": "Right after someone says {quote}, who says the next line on the same page?",

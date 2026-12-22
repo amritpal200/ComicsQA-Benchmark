@@ -357,6 +357,7 @@ def main(argv=None):
     deep.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
     deep.add_argument('--out', type=Path, required=True)
     deep.add_argument('--chapter', action='append')
+    deep.add_argument('--families', choices=('v1', 'v2'), default='v1', help='v1: joint_speaker_switch, derived_interval; v2: state_transition_page, temporal_bridge_rare')
     disc = sub.add_parser('graph-discovery', help='P2 step 1: read-only inventory of deep reasoning paths (no questions written)')
     disc.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
     disc.add_argument('--out', type=Path, required=True)
@@ -503,8 +504,8 @@ def main(argv=None):
             publish(args.out, report)
             result = {'output': str(args.out), 'verified': report['verified'], 'rejected': report['rejected'], 'errors': report['errors']}
         elif args.command == 'deep-pilot':
-            from .story_deep import run as deep_run
-            report = deep_run(args.bench_root, args.out, args.chapter)
+            from .story_deep import run as deep_run, run2 as deep_run2
+            report = (deep_run2 if args.families == 'v2' else deep_run)(args.bench_root, args.out, args.chapter)
             result = {'output': str(args.out), 'candidates': report['candidates'], 'families': report['families'], 'rejected': report['rejected']}
         elif args.command == 'graph-discovery':
             from .graph_discovery import run as discover

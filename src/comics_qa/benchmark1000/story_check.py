@@ -103,7 +103,7 @@ def check(item, g, v, rich, cfg, events=None):
         errors += _check_complexity(item, position)
         if re.search(r'\bpages? \d', re.sub(r'"[^"]*"', '', item.get('question', '')), re.I): errors.append('page_number_in_question')
         return {'verified': not errors, 'errors': errors}
-    if item['family'] in ('joint_speaker_switch', 'derived_interval'):
+    if item['family'] in ('joint_speaker_switch', 'derived_interval', 'state_transition_page', 'temporal_bridge_rare'):
         from .story_deep_check import check_deep  # deep dependent chains (story_deep.1, P2); existing families unchanged
         errors += check_deep(item, g, v, facts, lines, cfg)
         errors += _check_complexity(item, position)
@@ -334,7 +334,7 @@ RULES = {'quote_speaker_open': (1, 1), 'quote_speaker_choice': (1, 1), 'name_tra
          'quote_order': (None, 1), 'speaker_table': (None, 1), 'script_error': (None, 1), 'event_order': (None, 1),
          'clue_puzzle': (None, 2), 'relation_walk': (5, 5), 'same_speaker': (None, 2), 'relation_check': (5, 2),
          'clue_puzzle_line': (None, 3), 'partner_set': (2, 2), 'shared_set': (3, 2),
-         'joint_speaker_switch': (5, 5), 'derived_interval': (5, 5)}
+         'joint_speaker_switch': (5, 5), 'derived_interval': (5, 5), 'state_transition_page': (3, 3), 'temporal_bridge_rare': (4, 3)}
 
 
 def certify(item, position):

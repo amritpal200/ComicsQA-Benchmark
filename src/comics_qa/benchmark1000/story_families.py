@@ -26,7 +26,7 @@ from .io import digest, member, publish, read, separate, stable, verify_manifest
 
 VERSION = 'story_families.4'
 VERSIONS = ('story_families.1', 'story_families.2', 'story_families.3', VERSION, 'story_events.1', 'story_expand.1',
-            'story_experimental.1', 'freegen.1', 'story_relational.1', 'story_sets.1', 'story_deep.1')
+            'story_experimental.1', 'freegen.1', 'story_relational.1', 'story_sets.1', 'story_deep.1', 'story_deep.2')
 CLOSED = ('closed_assumed', 'closed_audited', 'closed_verified')
 ITEM = 'comics_qa.benchmark1000.story_item.1'
 STORE = 'comics_qa.benchmark1000.story_store.1'
@@ -34,7 +34,7 @@ FAMILIES = ('quote_speaker_choice', 'quote_speaker_open', 'quote_order', 'conver
             'event_actor_choice', 'event_order', 'script_error', 'speaker_table', 'name_trap', 'line_of_character',
             'next_line_speaker', 'page_line_order', 'free_generation',
             'clue_puzzle', 'relation_walk', 'same_speaker', 'relation_check', 'clue_puzzle_line', 'partner_set', 'shared_set',
-            'joint_speaker_switch', 'derived_interval')
+            'joint_speaker_switch', 'derived_interval', 'state_transition_page', 'temporal_bridge_rare')
 LETTERS = 'ABCD'
 DEFAULTS = {'min_words': 4, 'min_chars': 16, 'max_similarity': 0.6, 'per_family': 12, 'per_answer_identity': 3,
             'order_lines': 4, 'seed': 0, 'pairs_per_kind': 3}

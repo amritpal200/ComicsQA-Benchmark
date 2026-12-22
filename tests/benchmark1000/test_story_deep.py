@@ -68,3 +68,25 @@ class DeepTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+@unittest.skipUnless(HAVE, 'benchmark data not available')
+class DeepV2Tests(unittest.TestCase):
+    def test_state_and_bridge_verified_and_tampering_rejected(self):
+        from comics_qa.benchmark1000.story_check import check
+        from comics_qa.benchmark1000.story_deep import chapter2
+        from comics_qa.benchmark1000.story_names import settings
+        g, v, rich, cfg = load('bleach__c001')
+        cfg = settings(dict(cfg))
+        items = chapter2(g, v, rich, cfg)['items']
+        fams = {i['family'] for i in items}
+        self.assertEqual(fams, {'state_transition_page', 'temporal_bridge_rare'})
+        for item in items: self.assertEqual(check(item, g, v, rich, cfg), {'verified': True, 'errors': []})
+        st = next(i for i in items if i['family'] == 'state_transition_page')
+        bad = copy.deepcopy(st); bad['answer']['value'] -= 1
+        self.assertIn('answer', check(bad, g, v, rich, cfg)['errors'])
+        br = next(i for i in items if i['family'] == 'temporal_bridge_rare')
+        self.assertEqual(br['answer']['value'], 'Karin')
+        self.assertNotIn(br['answer']['identity_id'], br['evidence']['main_characters'])
+        bad = copy.deepcopy(br); bad['answer']['identity_id'] = br['evidence']['main_characters'][0]
+        self.assertIn('answer', check(bad, g, v, rich, cfg)['errors'])
