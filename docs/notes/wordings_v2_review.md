@@ -1,6 +1,6 @@
 # Question wordings wordings.2: review page
 
-Generated from real checked benchmark items (`wording.review`); config `configs/benchmark1000/wordings_v2.json` sha256 `c2031c87d51f63f4`.
+Generated from real checked benchmark items (`wording.review`); config `configs/benchmark1000/wordings_v2.json` sha256 `21510baa1ebfaa03`.
 
 For each type, one real question is shown with every wording. Only the question sentence changes; the options, the
 counting rule and the answer hint after it are identical for every wording and are printed once. Wording numbers
@@ -224,71 +224,71 @@ are those stored on released questions.
 ## line_of_character (10 wordings; used for: line_of_character)
 Note: never presupposes that the character speaks; the option '<name> says nothing on that page' is part of {choices}
 
-**Example** `cqa:83db90dbfe12cfe84fe388bd` (tokyo-ghoul__c002), answer: `"B"` = Ogura says nothing on that page
+**Example** `cqa:33c04cf5e08ac22f9d38a773` (hell-s-paradise-jigokuraku__c002), answer: `"A"` = Aza Chobe says nothing on that page
 
-- Canonical (current): On the page where someone says "the rice feels like i'm kneading glue in my mouth.", which of these does Ogura say? Choose one: A) "don't be a picky eater!!"; B) Ogura says nothing on that page; C) "it's not just the fish."; D) "the miso soup tastes like machine oil.".
-- Fixed text after every wording: Choose one: A) "don't be a picky eater!!"; B) Ogura says nothing on that page; C) "it's not just the fish."; D) "the miso soup tastes like machine oil.".
+- Canonical (current): On the page where someone says "i would've chosen that life, if i could.", which of these does Aza Chobe say? Choose one: A) Aza Chobe says nothing on that page; B) "so even without wielding a sword..."; C) "...those born into the yamada clan inherently subsist on the dead."; D) "...and makes medicine from the corpses of those executed.".
+- Fixed text after every wording: Choose one: A) Aza Chobe says nothing on that page; B) "so even without wielding a sword..."; C) "...those born into the yamada clan inherently subsist on the dead."; D) "...and makes medicine from the corpses of those executed.".
 
-1. On the page where someone says "the rice feels like i'm kneading glue in my mouth.", what, if anything, does Ogura say?
-2. What, if anything, does Ogura say on the page where someone says "the rice feels like i'm kneading glue in my mouth."?
-3. Find the page containing "the rice feels like i'm kneading glue in my mouth." Which option correctly describes what Ogura says on that page?
-4. On the page where someone says "the rice feels like i'm kneading glue in my mouth.", which option is true about Ogura's dialogue?
-5. Look at the page where someone says "the rice feels like i'm kneading glue in my mouth." Which of these describes what Ogura says there, if anything?
-6. Which option matches Ogura's dialogue on the page where someone says "the rice feels like i'm kneading glue in my mouth."?
-7. Someone says "the rice feels like i'm kneading glue in my mouth." Which option correctly describes Ogura's speech on that same page?
-8. On the page with the line "the rice feels like i'm kneading glue in my mouth.", does Ogura say one of these lines or nothing at all?
-9. Consider the page where someone says "the rice feels like i'm kneading glue in my mouth." Which statement about Ogura's dialogue on that page is correct?
-10. Which option correctly gives what Ogura says, if anything, on the page where someone says "the rice feels like i'm kneading glue in my mouth."?
+1. On the page where someone says "i would've chosen that life, if i could.", what, if anything, does Aza Chobe say?
+2. What, if anything, does Aza Chobe say on the page where someone says "i would've chosen that life, if i could."?
+3. Find the page containing "i would've chosen that life, if i could." Which option correctly describes what Aza Chobe says on that page?
+4. On the page where someone says "i would've chosen that life, if i could.", which option is true about Aza Chobe's dialogue?
+5. Look at the page where someone says "i would've chosen that life, if i could." Which of these describes what Aza Chobe says there, if anything?
+6. Which option matches Aza Chobe's dialogue on the page where someone says "i would've chosen that life, if i could."?
+7. Someone says "i would've chosen that life, if i could." Which option correctly describes Aza Chobe's speech on that same page?
+8. On the page with the line "i would've chosen that life, if i could.", does Aza Chobe say one of these lines or nothing at all?
+9. Consider the page where someone says "i would've chosen that life, if i could." Which statement about Aza Chobe's dialogue on that page is correct?
+10. Which option correctly gives what Aza Chobe says, if anything, on the page where someone says "i would've chosen that life, if i could."?
 
-**Example** `cqa:d6cfc145b99aa364976fb890` (assassination-classroom__c001), answer: `"C"` = "hey, terasaka! what did you give nagisa?"
+**Example** `cqa:cdb85e8c76599660ac89c693` (my-hero-academia__c001), answer: `"B"` = "i can't breathe! my body... getting weak..."
 
-- Canonical (current): On the page where someone says "yeah! we did it!", which of these does Kayano say? Choose one: A) Kayano says nothing on that page; B) "i bet he wasn't expecting that!!"; C) "hey, terasaka! what did you give nagisa?"; D) "don't worry, it's just a little explosion...".
-- Fixed text after every wording: Choose one: A) Kayano says nothing on that page; B) "i bet he wasn't expecting that!!"; C) "hey, terasaka! what did you give nagisa?"; D) "don't worry, it's just a little explosion...".
+- Canonical (current): On the page where someone says "i'm just hijacking your body. calm down.", which of these does Izuku say? Choose one: A) Izuku says nothing on that page; B) "i can't breathe! my body... getting weak..."; C) "it'll only hurt for about 45 seconds... then it'll all be over."; D) "no point in trying that. i'm fluid, you see!!".
+- Fixed text after every wording: Choose one: A) Izuku says nothing on that page; B) "i can't breathe! my body... getting weak..."; C) "it'll only hurt for about 45 seconds... then it'll all be over."; D) "no point in trying that. i'm fluid, you see!!".
 
-1. On the page where someone says "yeah! we did it!", what, if anything, does Kayano say?
-2. What, if anything, does Kayano say on the page where someone says "yeah! we did it!"?
-3. Find the page containing "yeah! we did it!" Which option correctly describes what Kayano says on that page?
-4. On the page where someone says "yeah! we did it!", which option is true about Kayano's dialogue?
-5. Look at the page where someone says "yeah! we did it!" Which of these describes what Kayano says there, if anything?
-6. Which option matches Kayano's dialogue on the page where someone says "yeah! we did it!"?
-7. Someone says "yeah! we did it!" Which option correctly describes Kayano's speech on that same page?
-8. On the page with the line "yeah! we did it!", does Kayano say one of these lines or nothing at all?
-9. Consider the page where someone says "yeah! we did it!" Which statement about Kayano's dialogue on that page is correct?
-10. Which option correctly gives what Kayano says, if anything, on the page where someone says "yeah! we did it!"?
+1. On the page where someone says "i'm just hijacking your body. calm down.", what, if anything, does Izuku say?
+2. What, if anything, does Izuku say on the page where someone says "i'm just hijacking your body. calm down."?
+3. Find the page containing "i'm just hijacking your body. calm down." Which option correctly describes what Izuku says on that page?
+4. On the page where someone says "i'm just hijacking your body. calm down.", which option is true about Izuku's dialogue?
+5. Look at the page where someone says "i'm just hijacking your body. calm down." Which of these describes what Izuku says there, if anything?
+6. Which option matches Izuku's dialogue on the page where someone says "i'm just hijacking your body. calm down."?
+7. Someone says "i'm just hijacking your body. calm down." Which option correctly describes Izuku's speech on that same page?
+8. On the page with the line "i'm just hijacking your body. calm down.", does Izuku say one of these lines or nothing at all?
+9. Consider the page where someone says "i'm just hijacking your body. calm down." Which statement about Izuku's dialogue on that page is correct?
+10. Which option correctly gives what Izuku says, if anything, on the page where someone says "i'm just hijacking your body. calm down."?
 
-## speaker_table (8 wordings; used for: speaker_table)
+## speaker_table (8 wordings; used for: speaker_table, speaker_table_long)
 
-**Example** `cqa:16331e514e42f79ad5950c2d` (kuroko-s-basketball__c001), answer: `["B", "B", "A", "C"]`
+**Example** `cqa:751bfbb3fbfbe8c3fbc0fde4` (black-clover__c002), answer: `["D", "D", "A", "C", "B", "C", "B", "A"]`
 
-- Canonical (current): Who says each of these lines? Options: A) Riko Aida; B) Taiga Kagami; C) Tetsuya Kuroko; D) Takeda. Lines: (1) "your strength's totally odorless." (2) "stop messing around!! you hear me?!" (3) "and he's practically reached his max potential..." (4) "as you are now, you can't measure up to them." Answer with one letter per line, in order.
+- Canonical (current): Who says each of these lines? Options: A) William; B) Sekke; C) Yami Sukehiro; D) Asta. Lines: (1) "his neck is thick!" (2) "i need to fight someone who looks strong and impress the captains!" (3) "it's the most basic method of moving about for a mage." (4) "...his physical ability is that good." (5) "don't hold back. i'm ready for ya!" (6) "you better appreciate your saved life." (7) "this is easy! just relax and go." (8) "the match is over when a competitor gives up or can't fight anymore." Answer with one letter per line, in order.
 - Fixed text after every wording: Answer with one letter per line, in order.
 
-1. Who says each of these lines? Options: A) Riko Aida; B) Taiga Kagami; C) Tetsuya Kuroko; D) Takeda. Lines: (1) "your strength's totally odorless." (2) "stop messing around!! you hear me?!" (3) "and he's practically reached his max potential..." (4) "as you are now, you can't measure up to them."
-2. Match each line to its speaker. Speakers: A) Riko Aida; B) Taiga Kagami; C) Tetsuya Kuroko; D) Takeda. Lines: (1) "your strength's totally odorless." (2) "stop messing around!! you hear me?!" (3) "and he's practically reached his max potential..." (4) "as you are now, you can't measure up to them."
-3. Each of these lines is said by one of these characters: A) Riko Aida; B) Taiga Kagami; C) Tetsuya Kuroko; D) Takeda. Give the speaker of each line. Lines: (1) "your strength's totally odorless." (2) "stop messing around!! you hear me?!" (3) "and he's practically reached his max potential..." (4) "as you are now, you can't measure up to them."
-4. Lines: (1) "your strength's totally odorless." (2) "stop messing around!! you hear me?!" (3) "and he's practically reached his max potential..." (4) "as you are now, you can't measure up to them." For each line, which of these characters says it? Options: A) Riko Aida; B) Taiga Kagami; C) Tetsuya Kuroko; D) Takeda.
-5. Assign a speaker to every line below. Possible speakers: A) Riko Aida; B) Taiga Kagami; C) Tetsuya Kuroko; D) Takeda. Lines: (1) "your strength's totally odorless." (2) "stop messing around!! you hear me?!" (3) "and he's practically reached his max potential..." (4) "as you are now, you can't measure up to them."
-6. Here are some lines from this chapter and some characters (A) Riko Aida; B) Taiga Kagami; C) Tetsuya Kuroko; D) Takeda). Identify who says each line. Lines: (1) "your strength's totally odorless." (2) "stop messing around!! you hear me?!" (3) "and he's practically reached his max potential..." (4) "as you are now, you can't measure up to them."
-7. Read these lines: (1) "your strength's totally odorless." (2) "stop messing around!! you hear me?!" (3) "and he's practically reached his max potential..." (4) "as you are now, you can't measure up to them." Which of these characters says each one? Options: A) Riko Aida; B) Taiga Kagami; C) Tetsuya Kuroko; D) Takeda.
-8. For every line, pick its speaker from these options: A) Riko Aida; B) Taiga Kagami; C) Tetsuya Kuroko; D) Takeda. Lines: (1) "your strength's totally odorless." (2) "stop messing around!! you hear me?!" (3) "and he's practically reached his max potential..." (4) "as you are now, you can't measure up to them."
+1. Who says each of these lines? Options: A) William; B) Sekke; C) Yami Sukehiro; D) Asta. Lines: (1) "his neck is thick!" (2) "i need to fight someone who looks strong and impress the captains!" (3) "it's the most basic method of moving about for a mage." (4) "...his physical ability is that good." (5) "don't hold back. i'm ready for ya!" (6) "you better appreciate your saved life." (7) "this is easy! just relax and go." (8) "the match is over when a competitor gives up or can't fight anymore."
+2. Match each line to its speaker. Speakers: A) William; B) Sekke; C) Yami Sukehiro; D) Asta. Lines: (1) "his neck is thick!" (2) "i need to fight someone who looks strong and impress the captains!" (3) "it's the most basic method of moving about for a mage." (4) "...his physical ability is that good." (5) "don't hold back. i'm ready for ya!" (6) "you better appreciate your saved life." (7) "this is easy! just relax and go." (8) "the match is over when a competitor gives up or can't fight anymore."
+3. Each of these lines is said by one of these characters: A) William; B) Sekke; C) Yami Sukehiro; D) Asta. Give the speaker of each line. Lines: (1) "his neck is thick!" (2) "i need to fight someone who looks strong and impress the captains!" (3) "it's the most basic method of moving about for a mage." (4) "...his physical ability is that good." (5) "don't hold back. i'm ready for ya!" (6) "you better appreciate your saved life." (7) "this is easy! just relax and go." (8) "the match is over when a competitor gives up or can't fight anymore."
+4. Lines: (1) "his neck is thick!" (2) "i need to fight someone who looks strong and impress the captains!" (3) "it's the most basic method of moving about for a mage." (4) "...his physical ability is that good." (5) "don't hold back. i'm ready for ya!" (6) "you better appreciate your saved life." (7) "this is easy! just relax and go." (8) "the match is over when a competitor gives up or can't fight anymore." For each line, which of these characters says it? Options: A) William; B) Sekke; C) Yami Sukehiro; D) Asta.
+5. Assign a speaker to every line below. Possible speakers: A) William; B) Sekke; C) Yami Sukehiro; D) Asta. Lines: (1) "his neck is thick!" (2) "i need to fight someone who looks strong and impress the captains!" (3) "it's the most basic method of moving about for a mage." (4) "...his physical ability is that good." (5) "don't hold back. i'm ready for ya!" (6) "you better appreciate your saved life." (7) "this is easy! just relax and go." (8) "the match is over when a competitor gives up or can't fight anymore."
+6. Here are some lines from this chapter and some characters (A) William; B) Sekke; C) Yami Sukehiro; D) Asta). Identify who says each line. Lines: (1) "his neck is thick!" (2) "i need to fight someone who looks strong and impress the captains!" (3) "it's the most basic method of moving about for a mage." (4) "...his physical ability is that good." (5) "don't hold back. i'm ready for ya!" (6) "you better appreciate your saved life." (7) "this is easy! just relax and go." (8) "the match is over when a competitor gives up or can't fight anymore."
+7. Read these lines: (1) "his neck is thick!" (2) "i need to fight someone who looks strong and impress the captains!" (3) "it's the most basic method of moving about for a mage." (4) "...his physical ability is that good." (5) "don't hold back. i'm ready for ya!" (6) "you better appreciate your saved life." (7) "this is easy! just relax and go." (8) "the match is over when a competitor gives up or can't fight anymore." Which of these characters says each one? Options: A) William; B) Sekke; C) Yami Sukehiro; D) Asta.
+8. For every line, pick its speaker from these options: A) William; B) Sekke; C) Yami Sukehiro; D) Asta. Lines: (1) "his neck is thick!" (2) "i need to fight someone who looks strong and impress the captains!" (3) "it's the most basic method of moving about for a mage." (4) "...his physical ability is that good." (5) "don't hold back. i'm ready for ya!" (6) "you better appreciate your saved life." (7) "this is easy! just relax and go." (8) "the match is over when a competitor gives up or can't fight anymore."
 
 ## next_appearance (10 wordings; used for: next_appearance)
 
-**Example** `cqa:45a478a1cf905fd35e486f23` (assassination-classroom__c002), answer: `21`
+**Example** `cqa:03375d4366eb924cdcfe6a1f` (spy-x-family__c001), answer: `51`
 
-- Canonical (current): After Nagisa appears on page 20, on which later page is this character next drawn?
+- Canonical (current): After Loid Forger appears on page 46, on which later page is this character next drawn?
 - Fixed text after every wording: (none)
 
-1. After Nagisa appears on page 20, on which later page is this character next drawn?
-2. Nagisa is drawn on page 20. What is the first later page on which Nagisa is drawn again?
-3. On which page after page 20 is Nagisa drawn next?
-4. Starting from page 20, where Nagisa is drawn, find the first later page that shows Nagisa again. Which page is it?
-5. What is the first page after page 20 that contains a drawing of Nagisa?
-6. Nagisa appears in a drawing on page 20. Give the next page on which Nagisa is drawn.
-7. Looking forward from page 20, on which page is Nagisa drawn for the first time again?
-8. After page 20, on which page does Nagisa next appear in a drawing?
-9. Find the first later page after page 20 on which Nagisa is drawn. Which page is it?
-10. Page 20 shows Nagisa. Which is the next page that shows Nagisa?
+1. After Loid Forger appears on page 46, on which later page is this character next drawn?
+2. Loid Forger is drawn on page 46. What is the first later page on which Loid Forger is drawn again?
+3. On which page after page 46 is Loid Forger drawn next?
+4. Starting from page 46, where Loid Forger is drawn, find the first later page that shows Loid Forger again. Which page is it?
+5. What is the first page after page 46 that contains a drawing of Loid Forger?
+6. Loid Forger appears in a drawing on page 46. Give the next page on which Loid Forger is drawn.
+7. Looking forward from page 46, on which page is Loid Forger drawn for the first time again?
+8. After page 46, on which page does Loid Forger next appear in a drawing?
+9. Find the first later page after page 46 on which Loid Forger is drawn. Which page is it?
+10. Page 46 shows Loid Forger. Which is the next page that shows Loid Forger?
 
 ## quote_speaker_next_page (5 wordings; used for: quote_speaker_next_page)
 
@@ -542,31 +542,59 @@ Note: order in which moments are SHOWN in the chapter; the canonical 'happen' co
 ## joint_speaker_switch (6 wordings; used for: joint_speaker_switch)
 Note: the ending (speaks next / next drawn) is the fixed tail, so both members of a contrast pair keep their own question with the same wording
 
-**Example** `deep:032` (bleach__c001), answer: `27`
+**Example** `cqa:9bb288a3b900759a42efeab8` (kuroko-s-basketball__c001), answer: `19`
 
-- Canonical (current): Consider the speakers of "check out the brain on smelly!!" and "...it hasn't come this way...". Find the first page after both lines where both of these speakers speak. Exactly one other character also speaks on that page. On which later page does that character speak next?
+- Canonical (current): Consider the speakers of "one, two... we're up to ten." and "basketball in japan's pretty much the same...". Find the first page after both lines where both of these speakers speak. Exactly one other character also speaks on that page. On which later page does that character speak next?
 - Fixed text after every wording: On which later page does that character speak next?
 
-1. Consider the speakers of "check out the brain on smelly!!" and "...it hasn't come this way..." Find the first page after both lines where both of these speakers speak. Exactly one other character also speaks on that page.
-2. Two characters say "check out the brain on smelly!!" and "...it hasn't come this way..." After both lines, find the first page where both of them speak. On that page exactly one other character also speaks.
-3. Think of the characters who say "check out the brain on smelly!!" and "...it hasn't come this way..." Go to the first page, after both lines, on which both of these characters speak. Exactly one other character speaks on that page as well.
-4. Start from the lines "check out the brain on smelly!!" and "...it hasn't come this way..." Their two speakers both speak again on a later page; take the first such page after both lines. Exactly one other character also speaks there.
-5. Find the first page after the lines "check out the brain on smelly!!" and "...it hasn't come this way..." where the speakers of both lines speak. Besides those two, exactly one other character speaks on that page.
-6. The lines "check out the brain on smelly!!" and "...it hasn't come this way..." have two different speakers. Look for the first page after both lines where both speakers have dialogue. One other character, and only one, also speaks on that page.
+1. Consider the speakers of "one, two... we're up to ten." and "basketball in japan's pretty much the same..." Find the first page after both lines where both of these speakers speak. Exactly one other character also speaks on that page.
+2. Two characters say "one, two... we're up to ten." and "basketball in japan's pretty much the same..." After both lines, find the first page where both of them speak. On that page exactly one other character also speaks.
+3. Think of the characters who say "one, two... we're up to ten." and "basketball in japan's pretty much the same..." Go to the first page, after both lines, on which both of these characters speak. Exactly one other character speaks on that page as well.
+4. Start from the lines "one, two... we're up to ten." and "basketball in japan's pretty much the same..." Their two speakers both speak again on a later page; take the first such page after both lines. Exactly one other character also speaks there.
+5. Find the first page after the lines "one, two... we're up to ten." and "basketball in japan's pretty much the same..." where the speakers of both lines speak. Besides those two, exactly one other character speaks on that page.
+6. The lines "one, two... we're up to ten." and "basketball in japan's pretty much the same..." have two different speakers. Look for the first page after both lines where both speakers have dialogue. One other character, and only one, also speaks on that page.
 
 ## derived_interval (6 wordings; used for: derived_interval)
 
-**Example** `deep:083` (kagurabachi__c001), answer: `2`
+**Example** `cqa:c7ed8e263ec1bf4e83982354` (bakuman__c002), answer: `2`
 
-- Canonical (current): Consider the speakers of "what's up with him today?" (the first speaker) and "where are the guards?!" (the second speaker). Find the first page after both lines where both speakers speak. Then find the first later page where the first speaker speaks and the second speaker is not drawn. How many different characters speak on the pages strictly between those two pages? Count the two speakers too if they speak there.
+- Canonical (current): Consider the speakers of "and when that situation continues for seven years, it's no surprise that he'd want to hang himself." (the first speaker) and "huh? what, even you get jealous, saiko?" (the second speaker). Find the first page after both lines where both speakers speak. Then find the first later page where the first speaker speaks and the second speaker is not drawn. How many different characters speak on the pages strictly between those two pages? Count the two speakers too if they speak there.
 - Fixed text after every wording: (none)
 
-1. Consider the speakers of "what's up with him today?" (the first speaker) and "where are the guards?!" (the second speaker). Find the first page after both lines where both speakers speak. Then find the first later page where the first speaker speaks and the second speaker is not drawn. How many different characters speak on the pages strictly between those two pages? Count the two speakers too if they speak there.
-2. Call the speaker of "what's up with him today?" the first speaker and the speaker of "where are the guards?!" the second speaker. After both lines, find the first page where both of them speak. From there, find the first later page where the first speaker speaks and the second speaker is not drawn. How many different characters speak on the pages strictly between these two pages, counting the two speakers if they speak there?
-3. The first speaker says "what's up with him today?"; the second speaker says "where are the guards?!" Page one: the first page after both lines where both speakers speak. Page two: the first later page where the first speaker speaks and the second speaker is not drawn. Strictly between page one and page two, how many different characters speak? Include the two speakers if they speak there.
-4. Let the first speaker be whoever says "what's up with him today?" and the second speaker whoever says "where are the guards?!" Find the first page after both lines on which both speak, and then the first later page on which the first speaker speaks while the second speaker is not drawn. Count the different characters who speak on the pages strictly between those two pages, the two speakers included if they speak there.
-5. Find the first page after the lines "what's up with him today?" (first speaker) and "where are the guards?!" (second speaker) where both speakers speak. Then find the first later page where the first speaker speaks but the second speaker is not drawn. How many different characters speak strictly between those two pages? Count the two speakers as well if they speak there.
-6. Two pages mark an interval. The start is the first page after the lines "what's up with him today?" and "where are the guards?!" where both of their speakers speak. The end is the first later page where the speaker of "what's up with him today?" speaks and the speaker of "where are the guards?!" is not drawn. How many different characters speak on the pages strictly between the start and the end, including those two speakers if they speak there?
+1. Consider the speakers of "and when that situation continues for seven years, it's no surprise that he'd want to hang himself." (the first speaker) and "huh? what, even you get jealous, saiko?" (the second speaker). Find the first page after both lines where both speakers speak. Then find the first later page where the first speaker speaks and the second speaker is not drawn. How many different characters speak on the pages strictly between those two pages? Count the two speakers too if they speak there.
+2. Call the speaker of "and when that situation continues for seven years, it's no surprise that he'd want to hang himself." the first speaker and the speaker of "huh? what, even you get jealous, saiko?" the second speaker. After both lines, find the first page where both of them speak. From there, find the first later page where the first speaker speaks and the second speaker is not drawn. How many different characters speak on the pages strictly between these two pages, counting the two speakers if they speak there?
+3. The first speaker says "and when that situation continues for seven years, it's no surprise that he'd want to hang himself."; the second speaker says "huh? what, even you get jealous, saiko?" Page one: the first page after both lines where both speakers speak. Page two: the first later page where the first speaker speaks and the second speaker is not drawn. Strictly between page one and page two, how many different characters speak? Include the two speakers if they speak there.
+4. Let the first speaker be whoever says "and when that situation continues for seven years, it's no surprise that he'd want to hang himself." and the second speaker whoever says "huh? what, even you get jealous, saiko?" Find the first page after both lines on which both speak, and then the first later page on which the first speaker speaks while the second speaker is not drawn. Count the different characters who speak on the pages strictly between those two pages, the two speakers included if they speak there.
+5. Find the first page after the lines "and when that situation continues for seven years, it's no surprise that he'd want to hang himself." (first speaker) and "huh? what, even you get jealous, saiko?" (second speaker) where both speakers speak. Then find the first later page where the first speaker speaks but the second speaker is not drawn. How many different characters speak strictly between those two pages? Count the two speakers as well if they speak there.
+6. Two pages mark an interval. The start is the first page after the lines "and when that situation continues for seven years, it's no surprise that he'd want to hang himself." and "huh? what, even you get jealous, saiko?" where both of their speakers speak. The end is the first later page where the speaker of "and when that situation continues for seven years, it's no surprise that he'd want to hang himself." speaks and the speaker of "huh? what, even you get jealous, saiko?" is not drawn. How many different characters speak on the pages strictly between the start and the end, including those two speakers if they speak there?
+
+## state_transition_page (6 wordings; used for: state_transition_page)
+
+**Example** `cqa:06a21dcd0676c2f83d8c29fe` (assassination-classroom__c002), answer: `15`
+
+- Canonical (current): Consider the speaker of "a coconut i bought in hawaii.". Find the first page after this line where that speaker is drawn but says nothing. On which later page does that speaker speak next?
+- Fixed text after every wording: (none)
+
+1. Consider the speaker of "a coconut i bought in hawaii." Find the first page after this line where that speaker is drawn but says nothing. On which later page does that speaker speak next?
+2. Someone says "a coconut i bought in hawaii." After this line, find the first page where that speaker is drawn but says nothing. On which later page does that speaker speak next?
+3. Follow the speaker of "a coconut i bought in hawaii." First find the first page after this line where they are drawn but say nothing. Then find the first later page where they speak. Which page is that?
+4. Find the first page after "a coconut i bought in hawaii." where the speaker of that line is drawn but says nothing. What is the first later page where that speaker speaks?
+5. After the line "a coconut i bought in hawaii.", its speaker is drawn but says nothing on some later page. Starting from the first such page, on which later page does that speaker speak next?
+6. Take the speaker of "a coconut i bought in hawaii." and the first page after this line where that speaker is drawn but says nothing. On which page after that does the speaker next speak?
+
+## temporal_bridge_rare (6 wordings; used for: temporal_bridge_rare)
+
+**Example** `cqa:77cbb6ca33bf0a60950623f5` (jujutsu-kaisen__c002), answer: `"Sukuna"`
+
+- Canonical (current): Consider the speakers of "this guy went to buy souvenirs!" (the first speaker) and "let me explain from the top." (the second speaker). On the pages strictly between these two lines, exactly one other character speaks on a page where the first speaker also speaks, and later on a page where the second speaker also speaks. Who is this character?
+- Fixed text after every wording: (none)
+
+1. Consider the speakers of "this guy went to buy souvenirs!" (the first speaker) and "let me explain from the top." (the second speaker). On the pages strictly between these two lines, exactly one other character speaks on a page where the first speaker also speaks, and later on a page where the second speaker also speaks. Who is this character?
+2. Look at the pages strictly between the lines "this guy went to buy souvenirs!" (first speaker) and "let me explain from the top." (second speaker). Exactly one other character speaks on a page where the first speaker also speaks and, on a later page, where the second speaker also speaks. Name this character.
+3. Consider the pages strictly between the lines "this guy went to buy souvenirs!" and "let me explain from the top." Which character, other than the speakers of these two lines, speaks on a page where the speaker of "this guy went to buy souvenirs!" also speaks and then on a later page where the speaker of "let me explain from the top." also speaks? Exactly one character fits.
+4. Exactly one character links the speakers of "this guy went to buy souvenirs!" and "let me explain from the top.": on the pages strictly between these two lines, this character (not one of those two speakers) speaks on a page where the speaker of "this guy went to buy souvenirs!" also speaks, and later on a page where the speaker of "let me explain from the top." also speaks. Who is it?
+5. The first speaker says "this guy went to buy souvenirs!"; the second speaker says "let me explain from the top." Strictly between these two lines, one other character speaks on a page where the first speaker also speaks and afterwards on a page where the second speaker also speaks. Only one character fits. Who?
+6. On the pages strictly between "this guy went to buy souvenirs!" and "let me explain from the top.", find the one character other than their two speakers who speaks on a page where the speaker of "this guy went to buy souvenirs!" also speaks, and later on a page where the speaker of "let me explain from the top." also speaks. Who is it?
 
 ## next_line_speaker (8 wordings; used for: next_line_speaker)
 
@@ -597,6 +625,272 @@ Note: the ending (speaks next / next drawn) is the fixed tail, so both members o
 4. Here are four lines from the same page in mixed order. Restore their reading order: A) "...so don't get lost!"; B) "people really do disappear up there..."; C) "i'll be plenty careful."; D) "to get to mount sagiri, you first have to cross that mountain.".
 5. Reading the page in the usual order, which of these four lines comes first, which next, and so on? A) "...so don't get lost!"; B) "people really do disappear up there..."; C) "i'll be plenty careful."; D) "to get to mount sagiri, you first have to cross that mountain.".
 6. Order these four lines from a single page as a reader reads them, first to last: A) "...so don't get lost!"; B) "people really do disappear up there..."; C) "i'll be plenty careful."; D) "to get to mount sagiri, you first have to cross that mountain.".
+
+## name_speaker_depictions (2 wordings; used for: name_speaker_depictions)
+
+**Example** `cqa:264aaba81891e435208c171a` (blue-exorcist__c002), answer: `3`
+
+- Canonical (current): How many depictions of the speaker of the only text region containing the name form "Fujimoto" on page 46 appear on that same page?
+- Fixed text after every wording: (none)
+
+1. On page 46, exactly one piece of text contains the name "Fujimoto". How many times is its speaker drawn on that page?
+2. Only one piece of text on page 46 contains the name "Fujimoto". How many drawings of its speaker are on the same page?
+
+## quote_order_long (5 wordings; used for: quote_order_long)
+
+**Example** `cqa:0b929988a7ffda597c230f04` (spy-x-family__c002), answer: `["A", "F", "H", "C", "D", "E", "B", "G"]`
+
+- Canonical (current): Put these eight lines in the order they appear in the chapter, first to last: A) "you're 27 years old now, aren't you?"; B) "may i ask you to help me do that, just this once?"; C) "where is she learning these words?"; D) "both parents deceased. one brother, several years younger."; E) "i know it's a lot to ask, but... i'd like to take you to a party."; F) "may i have the honor of taking your life?"; G) "instead of parting ways after the interview..."; H) "if we can find dirt on them, we can use it for leverage.". Answer with the eight letters.
+- Fixed text after every wording: Answer with the eight letters.
+
+1. Put these eight lines in the order they appear in the chapter, first to last: A) "you're 27 years old now, aren't you?"; B) "may i ask you to help me do that, just this once?"; C) "where is she learning these words?"; D) "both parents deceased. one brother, several years younger."; E) "i know it's a lot to ask, but... i'd like to take you to a party."; F) "may i have the honor of taking your life?"; G) "instead of parting ways after the interview..."; H) "if we can find dirt on them, we can use it for leverage.".
+2. These eight lines come from different pages of the chapter. Order them by where they appear, first to last: A) "you're 27 years old now, aren't you?"; B) "may i ask you to help me do that, just this once?"; C) "where is she learning these words?"; D) "both parents deceased. one brother, several years younger."; E) "i know it's a lot to ask, but... i'd like to take you to a party."; F) "may i have the honor of taking your life?"; G) "instead of parting ways after the interview..."; H) "if we can find dirt on them, we can use it for leverage.".
+3. A) "you're 27 years old now, aren't you?"; B) "may i ask you to help me do that, just this once?"; C) "where is she learning these words?"; D) "both parents deceased. one brother, several years younger."; E) "i know it's a lot to ask, but... i'd like to take you to a party."; F) "may i have the honor of taking your life?"; G) "instead of parting ways after the interview..."; H) "if we can find dirt on them, we can use it for leverage.". In what order do these eight lines appear in the chapter, from first to last?
+4. Reading the chapter from the start, in which order do you meet these eight lines? A) "you're 27 years old now, aren't you?"; B) "may i ask you to help me do that, just this once?"; C) "where is she learning these words?"; D) "both parents deceased. one brother, several years younger."; E) "i know it's a lot to ask, but... i'd like to take you to a party."; F) "may i have the honor of taking your life?"; G) "instead of parting ways after the interview..."; H) "if we can find dirt on them, we can use it for leverage.".
+5. These eight lines are shuffled. Restore the order in which they appear in the chapter: A) "you're 27 years old now, aren't you?"; B) "may i ask you to help me do that, just this once?"; C) "where is she learning these words?"; D) "both parents deceased. one brother, several years younger."; E) "i know it's a lot to ask, but... i'd like to take you to a party."; F) "may i have the honor of taking your life?"; G) "instead of parting ways after the interview..."; H) "if we can find dirt on them, we can use it for leverage.".
+
+## event_order_long (4 wordings; used for: event_order_long)
+
+**Example** `cqa:885194908f0ef8ab655ad782` (tokyo-ghoul__c001), answer: `["A", "C", "D", "F", "B", "E"]`
+
+- Canonical (current): Put these six moments in the order they are shown in the chapter, first to last: A) On the left, someone with short dark hair, wearing a dark jacket over a striped shirt, sits slumped with a distressed expression, his face flushed and eyes wide. B) To her right, someone with short dark hair and a school uniform—dark jacket over a collared shirt—stands slightly hunched, holding a wrapped object close to his chest with both hands. C) On the left, someone with short, dark hair, wearing a dark vest over a light collared shirt, stands with their back mostly to the viewer, facing right. D) On the left, someone with short, dark hair and wide, circular eyes is shown in a state of shock or surprise, mouth open in a wide, jagged grin. E) In the background on the left, someone with long dark hair stands, wearing a light-colored dress with puffed sleeves and dark stockings. F) On the left, someone with shoulder-length dark hair and bangs sits in a chair, leaning forward with her hands clasped near her chest. Answer with the six letters.
+- Fixed text after every wording: Answer with the six letters.
+
+1. Put these six moments in the order they are shown in the chapter, first to last: A) On the left, someone with short dark hair, wearing a dark jacket over a striped shirt, sits slumped with a distressed expression, his face flushed and eyes wide. B) To her right, someone with short dark hair and a school uniform—dark jacket over a collared shirt—stands slightly hunched, holding a wrapped object close to his chest with both hands. C) On the left, someone with short, dark hair, wearing a dark vest over a light collared shirt, stands with their back mostly to the viewer, facing right. D) On the left, someone with short, dark hair and wide, circular eyes is shown in a state of shock or surprise, mouth open in a wide, jagged grin. E) In the background on the left, someone with long dark hair stands, wearing a light-colored dress with puffed sleeves and dark stockings. F) On the left, someone with shoulder-length dark hair and bangs sits in a chair, leaning forward with her hands clasped near her chest.
+2. In what order are these six moments presented in the chapter, from first to last? A) On the left, someone with short dark hair, wearing a dark jacket over a striped shirt, sits slumped with a distressed expression, his face flushed and eyes wide. B) To her right, someone with short dark hair and a school uniform—dark jacket over a collared shirt—stands slightly hunched, holding a wrapped object close to his chest with both hands. C) On the left, someone with short, dark hair, wearing a dark vest over a light collared shirt, stands with their back mostly to the viewer, facing right. D) On the left, someone with short, dark hair and wide, circular eyes is shown in a state of shock or surprise, mouth open in a wide, jagged grin. E) In the background on the left, someone with long dark hair stands, wearing a light-colored dress with puffed sleeves and dark stockings. F) On the left, someone with shoulder-length dark hair and bangs sits in a chair, leaning forward with her hands clasped near her chest.
+3. These six moments are drawn on different pages. Order them by where they appear in the chapter, first to last: A) On the left, someone with short dark hair, wearing a dark jacket over a striped shirt, sits slumped with a distressed expression, his face flushed and eyes wide. B) To her right, someone with short dark hair and a school uniform—dark jacket over a collared shirt—stands slightly hunched, holding a wrapped object close to his chest with both hands. C) On the left, someone with short, dark hair, wearing a dark vest over a light collared shirt, stands with their back mostly to the viewer, facing right. D) On the left, someone with short, dark hair and wide, circular eyes is shown in a state of shock or surprise, mouth open in a wide, jagged grin. E) In the background on the left, someone with long dark hair stands, wearing a light-colored dress with puffed sleeves and dark stockings. F) On the left, someone with shoulder-length dark hair and bangs sits in a chair, leaning forward with her hands clasped near her chest.
+4. These six moments are shuffled. Restore the order in which the chapter shows them: A) On the left, someone with short dark hair, wearing a dark jacket over a striped shirt, sits slumped with a distressed expression, his face flushed and eyes wide. B) To her right, someone with short dark hair and a school uniform—dark jacket over a collared shirt—stands slightly hunched, holding a wrapped object close to his chest with both hands. C) On the left, someone with short, dark hair, wearing a dark vest over a light collared shirt, stands with their back mostly to the viewer, facing right. D) On the left, someone with short, dark hair and wide, circular eyes is shown in a state of shock or surprise, mouth open in a wide, jagged grin. E) In the background on the left, someone with long dark hair stands, wearing a light-colored dress with puffed sleeves and dark stockings. F) On the left, someone with shoulder-length dark hair and bangs sits in a chair, leaning forward with her hands clasped near her chest.
+
+## script_error_long (4 wordings; used for: script_error_long)
+
+**Example** `cqa:3f230488287dc0342bae225d` (kuroko-s-basketball__c001), answer: `[2, 9]`
+
+- Canonical (current): Here are ten lines from this chapter, each shown with a speaker name. Exactly two of the names are wrong (they were swapped with each other). Which two lines have the wrong speaker? (1) Riko Aida: "and i can't even tell how much potential he's got..." (2) Riko Aida: "i'm not playing basketball just to have fun." (3) Taiga Kagami: "yours should be the scent of a real weakling, but..." (4) Taiga Kagami: "i'm pretty good at sizing up opponents too." (5) Tetsuya Kuroko: "i also wanted to face you." (6) Tetsuya Kuroko: "as well as your dunk." (7) Taiga Kagami: "strong opponents're better than weak ones!" (8) Riko Aida: "he was teiko middle school's invisible passing specialist!" (9) Taiga Kagami: "by employing misdirection, one can draw attention away from oneself and get the opponent to focus on the ball and other players." (10) Tetsuya Kuroko: "yeah. i'll do my best." Answer with the two line numbers.
+- Fixed text after every wording: Answer with the two line numbers.
+
+1. Here are ten lines from this chapter, each shown with a speaker name. Exactly two of the names are wrong (they were swapped with each other). Which two lines have the wrong speaker? (1) Riko Aida: "and i can't even tell how much potential he's got..." (2) Riko Aida: "i'm not playing basketball just to have fun." (3) Taiga Kagami: "yours should be the scent of a real weakling, but..." (4) Taiga Kagami: "i'm pretty good at sizing up opponents too." (5) Tetsuya Kuroko: "i also wanted to face you." (6) Tetsuya Kuroko: "as well as your dunk." (7) Taiga Kagami: "strong opponents're better than weak ones!" (8) Riko Aida: "he was teiko middle school's invisible passing specialist!" (9) Taiga Kagami: "by employing misdirection, one can draw attention away from oneself and get the opponent to focus on the ball and other players." (10) Tetsuya Kuroko: "yeah. i'll do my best."
+2. Someone wrote down who says these ten lines from the chapter, but swapped the speaker names of exactly two lines. Which two lines have the wrong speaker? (1) Riko Aida: "and i can't even tell how much potential he's got..." (2) Riko Aida: "i'm not playing basketball just to have fun." (3) Taiga Kagami: "yours should be the scent of a real weakling, but..." (4) Taiga Kagami: "i'm pretty good at sizing up opponents too." (5) Tetsuya Kuroko: "i also wanted to face you." (6) Tetsuya Kuroko: "as well as your dunk." (7) Taiga Kagami: "strong opponents're better than weak ones!" (8) Riko Aida: "he was teiko middle school's invisible passing specialist!" (9) Taiga Kagami: "by employing misdirection, one can draw attention away from oneself and get the opponent to focus on the ball and other players." (10) Tetsuya Kuroko: "yeah. i'll do my best."
+3. Check this script against the chapter. Two of the ten speaker names were exchanged with each other, so exactly two lines are wrongly attributed. Which two? (1) Riko Aida: "and i can't even tell how much potential he's got..." (2) Riko Aida: "i'm not playing basketball just to have fun." (3) Taiga Kagami: "yours should be the scent of a real weakling, but..." (4) Taiga Kagami: "i'm pretty good at sizing up opponents too." (5) Tetsuya Kuroko: "i also wanted to face you." (6) Tetsuya Kuroko: "as well as your dunk." (7) Taiga Kagami: "strong opponents're better than weak ones!" (8) Riko Aida: "he was teiko middle school's invisible passing specialist!" (9) Taiga Kagami: "by employing misdirection, one can draw attention away from oneself and get the opponent to focus on the ball and other players." (10) Tetsuya Kuroko: "yeah. i'll do my best."
+4. The ten lines below come from this chapter. In exactly two of them the speaker names were swapped with each other. Find those two lines. (1) Riko Aida: "and i can't even tell how much potential he's got..." (2) Riko Aida: "i'm not playing basketball just to have fun." (3) Taiga Kagami: "yours should be the scent of a real weakling, but..." (4) Taiga Kagami: "i'm pretty good at sizing up opponents too." (5) Tetsuya Kuroko: "i also wanted to face you." (6) Tetsuya Kuroko: "as well as your dunk." (7) Taiga Kagami: "strong opponents're better than weak ones!" (8) Riko Aida: "he was teiko middle school's invisible passing specialist!" (9) Taiga Kagami: "by employing misdirection, one can draw attention away from oneself and get the opponent to focus on the ball and other players." (10) Tetsuya Kuroko: "yeah. i'll do my best."
+
+## relation_check_long (4 wordings; used for: relation_check_long)
+
+**Example** `cqa:f5e6cdfb9c3aa27eb4fa5288` (food-wars-shokugeki-no-soma__c002), answer: `[7, 8]`
+
+- Canonical (current): Read these eight statements about the chapter. (1) The character who says "miss erina tastes a variety of high-class egg dishes every day. what on earth could he present, in the face of that?" also speaks on the page where someone says "heh heh... what an eager girl you are.". (2) The character who says "it's not what i thought at all!" is drawn on the page where someone says "you are free to make anything, as long as it features eggs.". (3) The character who says "get your hands off her!" is drawn on the page where someone says "i will go once i change.". (4) The character who says "and, oh god, do i really feel out of place." is drawn on the page where someone says "she also has the most refined palate known to man...". (5) The character who says "do you honestly think that will excuse you..." is drawn on the page where someone says "all i've gotta do is make you say it's good, right?". (6) The character who says "god! every last one of you." also speaks on the page where someone says "those who pass this stage will then-". (7) The character who says "top restaurants in japan have begged erina nakiri ever since she was little to taste test for them!" is drawn on the page where someone says "i have been given the duty of overseeing today's transfer exam.". (8) The character who says "there's the pot where he's steaming rice, but what's next to it?" is drawn on the page where someone says "we're just a little low-end family restaurant in-". Which statements are false? Answer with their numbers.
+- Fixed text after every wording: Answer with their numbers.
+
+1. Read these eight statements about the chapter. (1) The character who says "miss erina tastes a variety of high-class egg dishes every day. what on earth could he present, in the face of that?" also speaks on the page where someone says "heh heh... what an eager girl you are." (2) The character who says "it's not what i thought at all!" is drawn on the page where someone says "you are free to make anything, as long as it features eggs." (3) The character who says "get your hands off her!" is drawn on the page where someone says "i will go once i change." (4) The character who says "and, oh god, do i really feel out of place." is drawn on the page where someone says "she also has the most refined palate known to man..." (5) The character who says "do you honestly think that will excuse you..." is drawn on the page where someone says "all i've gotta do is make you say it's good, right?" (6) The character who says "god! every last one of you." also speaks on the page where someone says "those who pass this stage will then-". (7) The character who says "top restaurants in japan have begged erina nakiri ever since she was little to taste test for them!" is drawn on the page where someone says "i have been given the duty of overseeing today's transfer exam." (8) The character who says "there's the pot where he's steaming rice, but what's next to it?" is drawn on the page where someone says "we're just a little low-end family restaurant in-". Which statements are false?
+2. Here are eight statements about this chapter, and at least one of them is false. (1) The character who says "miss erina tastes a variety of high-class egg dishes every day. what on earth could he present, in the face of that?" also speaks on the page where someone says "heh heh... what an eager girl you are." (2) The character who says "it's not what i thought at all!" is drawn on the page where someone says "you are free to make anything, as long as it features eggs." (3) The character who says "get your hands off her!" is drawn on the page where someone says "i will go once i change." (4) The character who says "and, oh god, do i really feel out of place." is drawn on the page where someone says "she also has the most refined palate known to man..." (5) The character who says "do you honestly think that will excuse you..." is drawn on the page where someone says "all i've gotta do is make you say it's good, right?" (6) The character who says "god! every last one of you." also speaks on the page where someone says "those who pass this stage will then-". (7) The character who says "top restaurants in japan have begged erina nakiri ever since she was little to taste test for them!" is drawn on the page where someone says "i have been given the duty of overseeing today's transfer exam." (8) The character who says "there's the pot where he's steaming rice, but what's next to it?" is drawn on the page where someone says "we're just a little low-end family restaurant in-". Which ones are false?
+3. Check these eight statements against the chapter. (1) The character who says "miss erina tastes a variety of high-class egg dishes every day. what on earth could he present, in the face of that?" also speaks on the page where someone says "heh heh... what an eager girl you are." (2) The character who says "it's not what i thought at all!" is drawn on the page where someone says "you are free to make anything, as long as it features eggs." (3) The character who says "get your hands off her!" is drawn on the page where someone says "i will go once i change." (4) The character who says "and, oh god, do i really feel out of place." is drawn on the page where someone says "she also has the most refined palate known to man..." (5) The character who says "do you honestly think that will excuse you..." is drawn on the page where someone says "all i've gotta do is make you say it's good, right?" (6) The character who says "god! every last one of you." also speaks on the page where someone says "those who pass this stage will then-". (7) The character who says "top restaurants in japan have begged erina nakiri ever since she was little to taste test for them!" is drawn on the page where someone says "i have been given the duty of overseeing today's transfer exam." (8) The character who says "there's the pot where he's steaming rice, but what's next to it?" is drawn on the page where someone says "we're just a little low-end family restaurant in-". Which of them are false?
+4. Eight statements about this chapter follow. (1) The character who says "miss erina tastes a variety of high-class egg dishes every day. what on earth could he present, in the face of that?" also speaks on the page where someone says "heh heh... what an eager girl you are." (2) The character who says "it's not what i thought at all!" is drawn on the page where someone says "you are free to make anything, as long as it features eggs." (3) The character who says "get your hands off her!" is drawn on the page where someone says "i will go once i change." (4) The character who says "and, oh god, do i really feel out of place." is drawn on the page where someone says "she also has the most refined palate known to man..." (5) The character who says "do you honestly think that will excuse you..." is drawn on the page where someone says "all i've gotta do is make you say it's good, right?" (6) The character who says "god! every last one of you." also speaks on the page where someone says "those who pass this stage will then-". (7) The character who says "top restaurants in japan have begged erina nakiri ever since she was little to taste test for them!" is drawn on the page where someone says "i have been given the duty of overseeing today's transfer exam." (8) The character who says "there's the pot where he's steaming rice, but what's next to it?" is drawn on the page where someone says "we're just a little low-end family restaurant in-". Find every false statement.
+
+## text_total (4 wordings; used for: text_total)
+
+**Example** `cqa:00cdb178fc6714f982d3c056` (tokyo-ghoul__c001), answer: `20`
+
+- Canonical (current): How many pieces of dialogue or narration text are there in total on pages 32 to 36, both included? This includes text in speech bubbles, thought bubbles and narration boxes. Do not count sound effects or text that is part of the drawing, such as signs, book covers or labels.
+- Fixed text after every wording: This includes text in speech bubbles, thought bubbles and narration boxes. Do not count sound effects or text that is part of the drawing, such as signs, book covers or labels.
+
+1. How many pieces of dialogue or narration text are there in total on pages 32 to 36, both included?
+2. Count the pieces of dialogue or narration text on every page from page 32 to page 36, both included. What is the total?
+3. Taken together, how many pieces of dialogue or narration text do pages 32 to 36, both included, contain?
+4. Add up the pieces of dialogue or narration text on pages 32 to 36, both included. What is the sum?
+
+## apps_total (4 wordings; used for: apps_total)
+
+**Example** `cqa:1eb0b951f5576f952db8b5be` (blue-exorcist__c002), answer: `29`
+
+- Canonical (current): How many times are characters drawn in total on pages 50 to 54, both included? Count every character drawn, including people in the background and in crowds. If the same character appears in several panels, count each drawing separately.
+- Fixed text after every wording: Count every character drawn, including people in the background and in crowds. If the same character appears in several panels, count each drawing separately.
+
+1. How many times are characters drawn in total on pages 50 to 54, both included?
+2. Count the character drawings on every page from page 50 to page 54, both included. What is the total?
+3. Taken together, how many character drawings do pages 50 to 54, both included, contain?
+4. Add up the character drawings on pages 50 to 54, both included. What is the sum?
+
+## most_texts_page (4 wordings; used for: most_texts_page)
+
+**Example** `cqa:79fa3520257f52e7afc903ee` (black-clover__c001), answer: `35`
+
+- Canonical (current): Which page from page 26 to page 35, both included, has the most pieces of dialogue or narration text? This includes text in speech bubbles, thought bubbles and narration boxes. Do not count sound effects or text that is part of the drawing, such as signs, book covers or labels.
+- Fixed text after every wording: This includes text in speech bubbles, thought bubbles and narration boxes. Do not count sound effects or text that is part of the drawing, such as signs, book covers or labels.
+
+1. Which page from page 26 to page 35, both included, has the most pieces of dialogue or narration text?
+2. Compare all pages from page 26 to page 35, both included. Which one has the most pieces of dialogue or narration text?
+3. Between page 26 and page 35, both included, one page has more pieces of dialogue or narration text than any other. Which page is it?
+4. Look at pages 26 to 35, both included. On which of them is the number of pieces of dialogue or narration text highest?
+
+## most_apps_page (4 wordings; used for: most_apps_page)
+
+**Example** `cqa:78c55fc7f638d846ee1fa54f` (oshi-no-ko__c001), answer: `22`
+
+- Canonical (current): On which page from page 13 to page 22, both included, are characters drawn the most times? Count every character drawn, including people in the background and in crowds. If the same character appears in several panels, count each drawing separately.
+- Fixed text after every wording: Count every character drawn, including people in the background and in crowds. If the same character appears in several panels, count each drawing separately.
+
+1. On which page from page 13 to page 22, both included, are characters drawn the most times?
+2. Compare all pages from page 13 to page 22, both included. Which one has the most character drawings?
+3. Between page 13 and page 22, both included, one page has more character drawings than any other. Which page is it?
+4. Look at pages 13 to 22, both included. On which of them is the number of character drawings highest?
+
+## character_pages (3 wordings; used for: character_pages)
+Note: {does} ... {what} is 'is ... drawn' or 'does ... speak'
+
+**Example** `cqa:ed2cad264840d8ffdafe9eaa` (chainsaw-man__c002), answer: `[8, 12]`
+
+- Canonical (current): On which pages from page 4 to page 13, both included, is POCHITA drawn? Give all of these page numbers.
+- Fixed text after every wording: Give all of these page numbers.
+
+1. On which pages from page 4 to page 13, both included, is POCHITA drawn?
+2. Go through every page from page 4 to page 13, both included. On which of them is POCHITA drawn?
+3. Look only at pages 4 to 13, both included. On which pages is POCHITA drawn?
+
+## all_pages_set (4 wordings; used for: all_pages_set)
+
+**Example** `cqa:a7fc385e386a847b66c5445b` (blue-exorcist__c002), answer: `["Mephisto", "Rin"]`
+
+- Canonical (current): Which named characters are drawn on all of pages 19, 23 and 26? Name all of them.
+- Fixed text after every wording: (none)
+
+1. Which named characters are drawn on all of pages 19, 23 and 26? Name all of them.
+2. Name every named character who is drawn on each of these pages: 19, 23 and 26.
+3. Look at pages 19, 23 and 26. Which named characters are drawn on every one of them? Give a complete list.
+4. List all named characters that pages 19, 23 and 26 have in common, that is, those drawn on every one of these pages.
+
+## panel_partner (4 wordings; used for: panel_partner)
+
+**Example** `cqa:b2d1874ef46cde6a85fe2eb6` (hunter-x-hunter__c001), answer: `"Kite"`
+
+- Canonical (current): Look at the panel where someone says "...so i live with my aunt.". Besides the speaker, which other character is drawn in that panel?
+- Fixed text after every wording: (none)
+
+1. Look at the panel where someone says "...so i live with my aunt." Besides the speaker, which other character is drawn in that panel?
+2. In the panel with the line "...so i live with my aunt.", one character is drawn besides the speaker. Who is it?
+3. Someone says "...so i live with my aunt." Which character other than the speaker is drawn in the same panel?
+4. Find the panel that contains the line "...so i live with my aunt." Who is drawn in it, apart from the speaker?
+
+## panel_set (3 wordings; used for: panel_set)
+
+**Example** `cqa:9797c1a80f478df739406bec` (assassination-classroom__c001), answer: `["Kayano", "Nagisa"]`
+
+- Canonical (current): Look at the panel where someone says "don't worry, it's just a little explosion...". Besides the speaker, which other characters are drawn in that panel? Name all of them.
+- Fixed text after every wording: (none)
+
+1. Look at the panel where someone says "don't worry, it's just a little explosion..." Besides the speaker, which other characters are drawn in that panel? Name all of them.
+2. Someone says "don't worry, it's just a little explosion..." Name every character other than the speaker who is drawn in the same panel.
+3. Find the panel that contains the line "don't worry, it's just a little explosion..." List all characters drawn in it, apart from the speaker.
+
+## panel_count (3 wordings; used for: panel_count)
+
+**Example** `cqa:4db9bc0507d8d06e161fc386` (jujutsu-kaisen__c001), answer: `6`
+
+- Canonical (current): Look at the panel where someone says "he threw it like a baseball pitch.". How many characters are drawn in that panel? Count the speaker and people in the background too.
+- Fixed text after every wording: Count the speaker and people in the background too.
+
+1. Look at the panel where someone says "he threw it like a baseball pitch." How many characters are drawn in that panel?
+2. Someone says "he threw it like a baseball pitch." How many characters are drawn in the panel with this line?
+3. Find the panel that contains the line "he threw it like a baseball pitch." Count the characters drawn in it. How many are there?
+
+## panel_switch (3 wordings; used for: panel_switch)
+
+**Example** `cqa:960645d42f671f52dea0c254` (jujutsu-kaisen__c001), answer: `14`
+
+- Canonical (current): In the panel where someone says "sorry for using a battle of strength against a sprinter.", exactly one other character is drawn besides the speaker. On which later page does that other character speak next?
+- Fixed text after every wording: (none)
+
+1. In the panel where someone says "sorry for using a battle of strength against a sprinter.", exactly one other character is drawn besides the speaker. On which later page does that other character speak next?
+2. Find the panel with the line "sorry for using a battle of strength against a sprinter." Exactly one character other than the speaker is drawn in it. What is the first later page where that other character speaks?
+3. Someone says "sorry for using a battle of strength against a sprinter." The same panel shows exactly one other character. On which later page does that other character speak next?
+
+## last_drawn_page (3 wordings; used for: last_drawn_page)
+
+**Example** `cqa:00e998dba0947c29e10dce86` (jujutsu-kaisen__c001), answer: `49`
+
+- Canonical (current): On page 37, someone says "i think you died properly, grandpa.". On which page from page 42 to page 51, both included, is this speaker drawn for the last time?
+- Fixed text after every wording: (none)
+
+1. On page 37, someone says "i think you died properly, grandpa." On which page from page 42 to page 51, both included, is this speaker drawn for the last time?
+2. Someone says "i think you died properly, grandpa." on page 37. Look at the pages from page 42 to page 51, both included. Which is the last of them that shows this speaker?
+3. Take the character who says "i think you died properly, grandpa." on page 37. What is the last page from page 42 to page 51, both included, on which this character is drawn?
+
+## texts_on_first_page (2 wordings; used for: texts_on_first_page)
+
+**Example** `cqa:7858e5743592400d5191474b` (hell-s-paradise-jigokuraku__c001), answer: `3`
+
+- Canonical (current): On page 15, someone says "i'm losing my edge, even.". Find the first page from page 16 to page 25, both included, where this speaker speaks. How many separate pieces of text does this speaker say on that page?
+- Fixed text after every wording: (none)
+
+1. On page 15, someone says "i'm losing my edge, even." Find the first page from page 16 to page 25, both included, where this speaker speaks. How many separate pieces of text does this speaker say on that page?
+2. Take the character who says "i'm losing my edge, even." on page 15. Go to the first page from page 16 to page 25, both included, where this character speaks. How many separate pieces of text does the character say there?
+
+## nth_speaking_page (3 wordings; used for: nth_speaking_page)
+
+**Example** `cqa:c6c2f201ac3093f0143583cd` (food-wars-shokugeki-no-soma__c002), answer: `20`
+
+- Canonical (current): On page 18, someone says "so we can make anything we want, right?". Look at the pages from page 19 to page 22, both included, where this speaker speaks. Which page is the second one?
+- Fixed text after every wording: (none)
+
+1. On page 18, someone says "so we can make anything we want, right?" Look at the pages from page 19 to page 22, both included, where this speaker speaks. Which page is the second one?
+2. Someone says "so we can make anything we want, right?" on page 18. Among the pages from page 19 to page 22, both included, what is the second page on which this speaker speaks?
+3. Take the character who says "so we can make anything we want, right?" on page 18. Going through the pages from page 19 to page 22, both included, which is the second page where this character speaks?
+
+## switch_next_page (1 wordings; used for: switch_next_page)
+
+**Example** `cqa:93a2110f2a601f81359abc8e` (blue-exorcist__c002), answer: `18`
+
+- Canonical (current): On page 6, someone says "welcome to true cross academy.". Find the first page from page 17 to page 26, both included, where this speaker speaks. Exactly one other character is drawn on that page. On which later page does that other character speak next?
+- Fixed text after every wording: (none)
+
+1. On page 6, someone says "welcome to true cross academy." Find the first page from page 17 to page 26, both included, where this speaker speaks. Exactly one other character is drawn on that page. On which later page does that other character speak next?
+
+## next_speaking_page (3 wordings; used for: next_speaking_page)
+
+**Example** `cqa:93b79090765c96629b40f50b` (hell-s-paradise-jigokuraku__c001), answer: `60`
+
+- Canonical (current): On page 59, someone says "...and compete for your pardon?". On which later page does this speaker speak next?
+- Fixed text after every wording: (none)
+
+1. On page 59, someone says "...and compete for your pardon?" On which later page does this speaker speak next?
+2. Someone says "...and compete for your pardon?" on page 59. What is the first later page where the same character speaks again?
+3. Take the character who says "...and compete for your pardon?" on page 59. Which is the next page where this character speaks?
+
+## who_speaks_first (1 wordings; used for: who_speaks_first)
+
+**Example** `cqa:a95dc521c38aa8af049c569a` (chainsaw-man__c001), answer: `"no"`
+
+- Canonical (current): On page 16, someone says "this is what i'll dream of when i fall asleep tonight..." (the first speaker). On page 50, someone says "looks like someone beat us to the punch." (the second speaker). Look at the pages from page 51 to page 55, both included. Does the first speaker speak on an earlier page than the second speaker?
+- Fixed text after every wording: (none)
+
+1. On page 16, someone says "this is what i'll dream of when i fall asleep tonight..." (the first speaker). On page 50, someone says "looks like someone beat us to the punch." (the second speaker). Look at the pages from page 51 to page 55, both included. Does the first speaker speak on an earlier page than the second speaker?
+
+## pages_between_first (1 wordings; used for: pages_between_first)
+
+**Example** `cqa:441efea3abeda16e0d1146c4` (blue-exorcist__c002), answer: `1`
+
+- Canonical (current): On page 47, someone says "i don't ever want anyone to die for me again!!" (the first speaker). On page 46, someone says "what was father fujimoto like..." (the second speaker). From page 53 to page 56, both included, find the first page where the first speaker speaks and the first page where the second speaker speaks. How many pages lie strictly between those two pages?
+- Fixed text after every wording: (none)
+
+1. On page 47, someone says "i don't ever want anyone to die for me again!!" (the first speaker). On page 46, someone says "what was father fujimoto like..." (the second speaker). From page 53 to page 56, both included, find the first page where the first speaker speaks and the first page where the second speaker speaks. How many pages lie strictly between those two pages?
+
+## pages_both_drawn (2 wordings; used for: pages_both_drawn)
+
+**Example** `cqa:9d07708ea0b0375c1c87bbf2` (hell-s-paradise-jigokuraku__c001), answer: `[51, 53, 57, 58, 59, 60]`
+
+- Canonical (current): On page 15, someone says "i'm losing my edge, even." (the first speaker). On page 50, someone says "you must first travel to the other side." (the second speaker). On which pages from page 51 to page 60, both included, are both of these speakers drawn? Give all of these page numbers.
+- Fixed text after every wording: Give all of these page numbers.
+
+1. On page 15, someone says "i'm losing my edge, even." (the first speaker). On page 50, someone says "you must first travel to the other side." (the second speaker). On which pages from page 51 to page 60, both included, are both of these speakers drawn?
+2. On page 15, someone says "i'm losing my edge, even." (the first speaker). On page 50, someone says "you must first travel to the other side." (the second speaker). Go through the pages from page 51 to page 60, both included. Which of them show both speakers?
+
+## two_nth_pages (2 wordings; used for: two_nth_pages)
+
+**Example** `cqa:4e056cf355e83c05baba01ce` (blue-exorcist__c002), answer: `[49, 50]`
+
+- Canonical (current): On page 47, someone says "...want to be strong." (the first speaker). On page 46, someone says "what was father fujimoto like..." (the second speaker). Look only at the pages from page 48 to page 57, both included. Find the second page where the first speaker speaks and the third page where the second speaker speaks. Give these two page numbers in increasing order.
+- Fixed text after every wording: Give these two page numbers in increasing order.
+
+1. On page 47, someone says "...want to be strong." (the first speaker). On page 46, someone says "what was father fujimoto like..." (the second speaker). Look only at the pages from page 48 to page 57, both included. Find the second page where the first speaker speaks and the third page where the second speaker speaks.
+2. On page 47, someone says "...want to be strong." (the first speaker). On page 46, someone says "what was father fujimoto like..." (the second speaker). Within the pages from page 48 to page 57, both included, what is the second page where the first speaker speaks, and what is the third page where the second speaker speaks?
 
 ## clues sentences (rotated separately inside puzzles)
 

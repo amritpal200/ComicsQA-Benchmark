@@ -223,22 +223,24 @@ def load(root):
     return doc['items'], doc['removed']
 
 
-def recheck(bench_root, store):
-    """Fresh independent check of every saved item (pool_fix_check)."""
+def _recheck_chapter(task):
     from comics_qa.tasks.graph.crl.artifacts import load_world
     from comics_qa.tasks.graph.crl.rich_contract import load_optional
     from .pool_fix_check import check
     from .story_names import overlay
+    roots, cid, cfg, group = task
+    g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins); v = overlay(v, cfg)
+    return [{'item_id': i['item_id'], 'family': family(i), **check(i, g, v, rich, cfg)} for i in group]
+
+
+def recheck(bench_root, store):
+    """Fresh independent check of every saved item (pool_fix_check); COMICSQA_JOBS worker processes, same result order."""
+    from .story_families import _map
     config = read(Path(store) / 'config.json'); cfg = config['settings']; items, _ = load(store)
     root = Path(bench_root).resolve(); roots = [root / p for p in ('evidence/ckg/v1', 'evidence/name_visibility/v1', 'evidence/ckg3/v1')]
     by_chapter = defaultdict(list)
     for item in items: by_chapter[item['chapter_id']].append(item)
-    results = []
-    for cid in sorted(by_chapter):
-        g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins); v = overlay(v, cfg)
-        for item in by_chapter[cid]:
-            r = check(item, g, v, rich, cfg)
-            results.append({'item_id': item['item_id'], 'family': family(item), **r})
+    results = [r for part in _map(_recheck_chapter, [(roots, cid, cfg, by_chapter[cid]) for cid in sorted(by_chapter)]) for r in part]
     return {'schema': 'comics_qa.benchmark1000.pool_fix_check.1', 'store_manifest_sha256': digest(Path(store) / 'manifest.json'),
             'verified': sum(r['verified'] for r in results), 'rejected': sum(not r['verified'] for r in results),
             'errors': dict(Counter(e.split(':')[0] for r in results for e in r['errors'])), 'items': results}

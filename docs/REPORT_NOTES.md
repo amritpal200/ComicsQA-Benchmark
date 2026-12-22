@@ -68,7 +68,7 @@ rejected if equal, contained, containing, or ≥ 0.6 similar.
 | next_speech_partner | The character who says "…" speaks again later; on that page, which other named character is drawn? | name (3 dependent steps) |
 | shared_character | Which named character is drawn on both the page of line X and the page of line Y? | name |
 | clue_puzzle | One named character fits all clues (drawn / not drawn / speaks on pages of given lines) | name or letter (long relational) |
-| same_speaker, relation_check | Which line is said by the same character…? / Which of five statements are true? | letter / set |
+| same_speaker, relation_check | Which line is said by the same character…? / Which of five statements are false? | letter / set |
 | event_order, event_actor_choice | order of story moments; who does an event | letters / letter (AI-audited events) |
 | pool: count_apps | How many times are characters drawn on page N? (definition included) | number |
 | pool: count_texts | How many pieces of dialogue or narration text are on page N? (sound effects excluded) | number |
@@ -79,6 +79,14 @@ rejected if equal, contained, containing, or ≥ 0.6 similar.
 | constraint_set *(added 2026-12)* | Which named characters are drawn on page 10 and are speakers on page 36? Name all of them. | list of names |
 | text_difference *(added 2026-12)* | How many more pieces of dialogue or narration text are on page A than on page B? | number |
 | apps_difference *(added 2026-12)* | How many more times are characters drawn on page A than on page B? | number |
+| joint_speaker_switch *(P2)* | first page after two quoted lines where both speakers speak; the only other speaker there: on which later page does that person speak next? | page |
+| derived_interval *(P2)* | how many different characters speak strictly between two pages that must first be found | number |
+| state_transition_page, temporal_bridge_rare *(P2)* | next speaking page after a silent appearance / who links two speakers over time (never a main character) | page / name |
+| quote_order_long, event_order_long *(P2)* | put 6, 8 or 10 lines (6 moments) in chapter order | letters |
+| speaker_table_long, script_error_long, relation_check_long *(P2)* | 8 lines and 4 speakers / 10 lines, two swapped names / 8 statements | letters / set |
+| text_total, apps_total, most_texts_page, most_apps_page *(P2)* | totals over 5 pages / which of 10 pages has the most | number / page |
+| character_pages, all_pages_set *(P2)* | on which of 10 pages is X drawn (does X speak) / who is drawn on all of 3 or 4 pages | set / names |
+| panel_partner, panel_set, panel_count, panel_switch *(P2)* | who else (how many) is in the panel with this line / when does that other person speak next | name(s) / number / page |
 
 Lists of names are scored exactly (all names, no extra) for the official score. A partial score (names found divided
 by gold names plus wrong extra names) is reported next to it as extra information.
@@ -109,6 +117,9 @@ certificate, checked independently).
 | 2026-12-04 | **Names are shown as the chapter writes them** (full name if all its parts are written somewhere, else the written part, e.g. "Kayano") | showing a full name the chapter never writes can confuse a model |
 | 2026-12-04 | **Three name scores:** chapter score (official; share of the chapter-written name), ground-truth score (share of the human full name), unwritten-name-part flag | a part of a name is neither fully right nor fully wrong; answers using unwritten parts reveal memory or missed OCR |
 | 2026-12-04 | Every name in a question/answer stores its full name, chapter name and the pages of each written form (public or hidden decided later) | analysis and transparency |
+| 2026-12-23 | Panel questions use MAGI-3 panel boxes as correct; a box counts as inside at 90% or more, unclear boxes reject the question | 8 of 8 sampled panels were right on the page |
+| 2026-12-23 | Older rule-like questions rewritten in natural sentences; the answer is recomputed from the new sentence only | 137 of 137 old answers confirmed; 134 questions after removing 3 repeats |
+| 2026-12-23 | Questions that a picture-free cheat could solve are corrected, not filtered | next_appearance: "the next page" fell from 72% to 25% |
 | 2026-12-18 | A page whose only audit warning is `box_outside_image` (a human box drawn a few pixels past the image border) counts as completely annotated (P2) | geometry warning, not a missing annotation; 590 of 1,003 'incomplete' speaker pages were blocked only by it |
 | 2026-12-18 | **Deep dependent-chain questions** (P2): joint_speaker_switch (two speakers -> first page both speak -> the only other speaker -> that person's next speaking page) and derived_interval (page interval found from earlier answers; count distinct speakers inside); every step independently recomputed, shortcut answers ('follow A or B') excluded | test reasoning where each step depends on the previous result; discovery showed other planned families are dominated by main-character answers or too rare |
 | 2026-12-18 | **Several wordings per question type** (wordings.2: 269 question wordings for 32 types + 30 clue/statement sentences), assigned in a balanced seeded rotation; canonical question, proof, answer and ID unchanged; contrast pairs share a wording | models may overfit to one fixed sentence; the stored wording number allows measuring sensitivity to wording |
@@ -130,6 +141,9 @@ certificate, checked independently).
 | 2026-12-04 | Names v2 (test runs on 6 chapters, every generator) | 92 full names / 87 chapter forms; all re-checks 100%; gold answers: official 100, chapter 100, ground truth ~82 |
 | 2026-12-04 | Final stores of these changes (user-run, commit 6a0e040) | story_v7 1,508 · story_relational_v4 948 · story_sets_v1 139 · pool_fix_v1 2,441 · page_families_v1 1,231; every independent re-check 100% |
 | 2026-12-04 | Names v2 stores (user-run, commit 29cb677) | story_v8 1,508 · relational_v5 948 · sets_v2 139 · page_v2 1,231 · pool_fix_v2 2,441 · events_v3 393 · expand_v3 434 · experimental_v3 416; counts unchanged, every re-check 100%; only the shown names changed |
+| 2026-12-23 | P2 and P3 stores (all re-checks 100%) | deep 146 + 114 · longer versions 577 · six-moment order 165 · page ranges 465 · panels 379 · natural rewrites 134 |
+| 2026-12-23 | Local candidate v0.5 | **10,662 questions** (10,175 official, 487 experimental), 50 chapters; official: perception 4,734 · multi-hop 1,825 · dialogue 1,024 · character 943 · story order 869 · event 558 · contrast 222; correct answers score 100% |
+| 2026-12-23 | Picture-free cheats (best one per question type) | 23.2% of the official questions; only the types added in P2/P3: 15.2%; before the corrections, older build: 26.4% |
 
 Release v0 categories: perception 3,203 · multi_hop 1,260 · dialogue 1,047 · story_order 882 · character 427 ·
 event 394 · contrast 221.
@@ -176,8 +190,6 @@ page 32? …" (6).
 
 ## 9. Still to do
 
-- Agreed 2026-12-04: several wordings per question type (wording robustness), bigger multi-page versions of each type, natural rewording of the older rule-like questions (answers re-verified).
-- Shortcut and bias checks (text-only and frequency baselines, answer-letter balance), X5 (harder variants, image edits),
-  optional X4 free generation.
-- The final `build-release` and `export-public` run only once all changes are finished; human verification comes last.
-- Later decisions: public vs hidden answers, license, citation.
+- User approval of the wordings (`docs/notes/wordings_v2_review.md`).
+- Human verification of flagged questions (AI-written event descriptions first), then the final public build.
+- Open choices: X4 (more model-written questions), X5 (image edits, harder variants), public vs hidden answers, license, citation.
