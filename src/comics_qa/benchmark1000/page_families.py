@@ -142,7 +142,7 @@ def chapter(g, v, cfg):
     return constraint_set(ch, cfg) + difference(ch, cfg, 'text_difference') + difference(ch, cfg, 'apps_difference')
 
 
-def run(bench_root, out, chapters=None, overrides=None):
+def run(bench_root, out, chapters=None, overrides=None, chapter_fn=None, version=VERSION):
     from comics_qa.tasks.graph.crl.artifacts import load_world
     from comics_qa.tasks.graph.crl.rich_contract import load_optional
     from .page_families_check import check
@@ -153,20 +153,20 @@ def run(bench_root, out, chapters=None, overrides=None):
     out = separate(out, roots + [root / 'core'])
     available = read(roots[0] / 'manifest.json')['config']['chapters']; chosen = sorted(chapters or available)
     if not set(chosen) <= set(available): raise ValueError('Unknown chapter scope')
-    config = {'schema': STORE, 'version': VERSION, 'chapters': chosen, 'settings': cfg,
+    config = {'schema': STORE, 'version': version, 'chapters': chosen, 'settings': cfg,
               'source_manifests_sha256': {str(p): digest(p / 'manifest.json') for p in roots},
-              'code_sha256': {p.name: digest(p) for p in Path(__file__).parent.glob('page_families*.py')}}
+              'code_sha256': {p.name: digest(p) for p in Path(__file__).parent.glob('page_*.py')}}
     items, rejected = [], []
     for cid in chosen:
         g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins); v = overlay(v, cfg)
-        for item in chapter(g, v, cfg):
+        for item in (chapter_fn or chapter)(g, v, cfg):
             r = check(item, g, v, rich, cfg)
             if r['verified']: items.append(item)
             else: rejected.append({'item_id': item['item_id'], 'errors': r['errors']})
     out.mkdir(parents=True, exist_ok=True)
     publish(out / 'config.json', config)
     publish(out / 'items.json', {'schema': STORE, 'items': items, 'rejected': rejected})
-    report = {'schema': STORE, 'version': VERSION, 'items': len(items), 'rejected': len(rejected),
+    report = {'schema': STORE, 'version': version, 'items': len(items), 'rejected': len(rejected),
               'families': dict(sorted(Counter(i['family'] for i in items).items())),
               'answer_sizes': dict(sorted(Counter(len(i['answer']['value']) for i in items if i['family'] == 'constraint_set').items()))}
     publish(out / 'report.json', report)

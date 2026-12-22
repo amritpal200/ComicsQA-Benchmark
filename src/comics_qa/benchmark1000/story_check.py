@@ -109,6 +109,17 @@ def check(item, g, v, rich, cfg, events=None):
         errors += _check_complexity(item, position)
         if re.search(r'\bpages? \d', re.sub(r'"[^"]*"', '', item.get('question', '')), re.I): errors.append('page_number_in_question')
         return {'verified': not errors, 'errors': errors}
+    if item['family'] in ('quote_order_long', 'speaker_table_long', 'script_error_long', 'relation_check_long', 'clue_puzzle_line_long', 'event_order_long'):
+        from .story_wide_check import check_wide, check_wide_events  # wide versions (story_wide.1, P2); existing families unchanged
+        if item['family'] == 'event_order_long':
+            errors += check_wide_events(item, position, _event_gate(item['evidence'].get('events', []), facts, position, events or {}))
+        else: errors += check_wide(item, g, v, facts, lines, cfg)
+        errors += _check_complexity(item, position)
+        return {'verified': not errors, 'errors': errors}
+    if item['family'] in ('panel_partner', 'panel_set', 'panel_count', 'panel_switch'):
+        from .story_panel_check import check_panel  # panel-level questions (story_panel.1, P2); existing families unchanged
+        errors += check_panel(item, g, v, facts, lines, cfg) + _check_complexity(item, position)
+        return {'verified': not errors, 'errors': errors}
     if item['family'] in ('partner_set', 'shared_set'):
         from .story_sets_check import check_sets  # multi-answer families (story_sets.1); existing families unchanged
         errors += check_sets(item, g, v, facts, lines)
@@ -267,10 +278,9 @@ def _replace_subject(statement, by):
     return None if i < 0 else statement[:i] + by + statement[i + len('the outlined character'):]
 
 
-def _check_event(item, facts, vis, position, events, closed=None):
-    """Event items: confirmed facts (yes for subject, no for control) and human page/presence facts."""
+def _event_gate(saved, facts, position, events):
+    """Every saved event is a confirmed fact (yes for the subject, no for the control) about a human-identified box."""
     errors = []
-    saved = item['evidence'].get('events', [])
     for e in saved:
         f = events.get(e.get('fact_id'))
         if f is None or f != e: errors.append('event_not_confirmed:' + str(e.get('fact_id'))); continue
@@ -278,6 +288,13 @@ def _check_event(item, facts, vis, position, events, closed=None):
         char = [x for x in facts.values() if x['rel'] == 'is_char' and x['args'][0] == f['appearance_id']]
         if len(char) != 1 or char[0]['args'][1] != f['identity_id']: errors.append('event_identity')
         if f['page_id'] not in position: errors.append('event_page')
+    return errors
+
+
+def _check_event(item, facts, vis, position, events, closed=None):
+    """Event items: confirmed facts (yes for subject, no for control) and human page/presence facts."""
+    saved = item['evidence'].get('events', [])
+    errors = _event_gate(saved, facts, position, events)
     if errors: return errors
     options = item.get('options', [])
     if item['family'] == 'event_actor_choice':
@@ -334,7 +351,10 @@ RULES = {'quote_speaker_open': (1, 1), 'quote_speaker_choice': (1, 1), 'name_tra
          'quote_order': (None, 1), 'speaker_table': (None, 1), 'script_error': (None, 1), 'event_order': (None, 1),
          'clue_puzzle': (None, 2), 'relation_walk': (5, 5), 'same_speaker': (None, 2), 'relation_check': (5, 2),
          'clue_puzzle_line': (None, 3), 'partner_set': (2, 2), 'shared_set': (3, 2),
-         'joint_speaker_switch': (5, 5), 'derived_interval': (5, 5), 'state_transition_page': (3, 3), 'temporal_bridge_rare': (4, 3)}
+         'joint_speaker_switch': (5, 5), 'derived_interval': (5, 5), 'state_transition_page': (3, 3), 'temporal_bridge_rare': (4, 3),
+         'quote_order_long': (None, 1), 'speaker_table_long': (None, 1), 'script_error_long': (None, 1), 'event_order_long': (None, 1),
+         'panel_partner': (2, 2), 'panel_set': (2, 2), 'panel_count': (2, 2), 'panel_switch': (3, 3),
+         'relation_check_long': (8, 2), 'clue_puzzle_line_long': (None, 3)}
 
 
 def certify(item, position):
@@ -348,7 +368,7 @@ def certify(item, position):
     if any(p not in position for p in pages): return {'operations': None, 'depth': None, 'pages': [], 'page_span': None}
     pages = sorted(pages, key=position.get)
     ops = rule[0] if rule[0] is not None else len(ev.get('events') or ev.get('lines', []))
-    if item['family'] == 'clue_puzzle_line': ops = len(ev.get('clues', [])) + 1  # clues + finding the line's speaker
+    if item['family'] in ('clue_puzzle_line', 'clue_puzzle_line_long'): ops = len(ev.get('clues', [])) + 1  # clues + finding the line's speaker
     span = position[pages[-1]] - position[pages[0]] + 1 if pages else None
     return {'operations': ops, 'depth': rule[1], 'pages': pages, 'page_span': span}
 

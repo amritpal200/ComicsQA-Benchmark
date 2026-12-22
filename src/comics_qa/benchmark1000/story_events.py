@@ -132,7 +132,10 @@ def event_order(w, facts, cfg):
 def chapter(g, v, rich, facts, cfg):
     from .story_check import check
     w = World(g, v, rich); lines = w.lines(cfg)
-    items = event_actor_choice(w, lines, facts, cfg) + event_order(w, facts, cfg)
+    if cfg.get('long_order'):  # opt-in (P2): only the six-moment ordering questions, in their own store
+        from .story_wide import event_order_long
+        items = event_order_long(w, facts, cfg)
+    else: items = event_actor_choice(w, lines, facts, cfg) + event_order(w, facts, cfg)
     for item in items:
         # Event facts are model output (captions + independent verifier); until a human audit, every item says so.
         item['verification'] = {**item['verification'], 'human': 'required',

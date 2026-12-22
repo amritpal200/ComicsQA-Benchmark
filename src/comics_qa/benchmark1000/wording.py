@@ -20,7 +20,7 @@ from .io import digest, stable
 SCHEMA = 'comics_qa.benchmark1000.wordings.2'
 SLOT = re.compile(r'\{(\w+)\}')
 END = '.!?…'
-GROUP = {'page': r'(\d+)', 'page_a': r'(\d+)', 'page_b': r'(\d+)', 'quote': r'"(.*?)"', 'quote_a': r'"(.*?)"', 'quote_b': r'"(.*?)"',
+GROUP = {'does': r'(is|does)', 'what': r'(drawn|speak)', 'page_c': r'(\d+)', 'page': r'(\d+)', 'page_a': r'(\d+)', 'page_b': r'(\d+)', 'quote': r'"(.*?)"', 'quote_a': r'"(.*?)"', 'quote_b': r'"(.*?)"',
          'choices': r'(.+)'}
 COND_S = {'drawn': 'is drawn on page {n}', 'speaker': 'is a speaker on page {n}'}
 COND_P = {'drawn': 'are drawn on page {n}', 'speaker': 'are speakers on page {n}'}

@@ -83,6 +83,15 @@ Current stage: **Story/event category supply targets met; independent review ide
   bridge; answer name not inside a quote). Independent checks added to story_deep_check.py. Pilot 5 chapters: 28 items
   (18 + 10), check-story 28/28; release smoke 28 with wordings (6 + 6 added to wordings_v2), render 0 errors. Tests: 1 new;
   suite 297 (ortools only). Full run: user (story_deep2_v1); add to release_sources after it exists.
+- 2026-12-23 **User: carry out the whole plan alone, decide small things, log them** -> review file
+  `docs/notes/work_log_2026-12-23.md`. Jobs run in detached screens, logs in `ComicsQA_Benchmark/logs/`.
+- 2026-12-23 **P2 stores built and re-checked (all 100%)**: story_deep2_v1 114 · story_wide_v1 577 (quote_order_long 288,
+  relation_check_long 141, script_error_long 84, speaker_table_long 64; five-clue puzzles 0 -> dropped) · story_events_long_v1
+  165 (AI event facts, human check needed) · page_wide_v1 465 · story_panel_v1 379 (magi3 panels as correct).
+- 2026-12-23 **P3 done**: natural_rewrite_v1 134 questions replace 137 older ones (3 asked the same). The checker reads only the
+  new sentence and recomputes the answer: 137/137 old answers confirmed; 2 yes/no items swap the people (answer now 'no').
+- 2026-12-23 wordings_v2 extended to 60 types / 376 wordings; scorer handles orders beyond four letters and reports extra
+  partial scores; env `COMICSQA_JOBS` runs story builds and re-checks in parallel (identical output). Release list -> v0.5.
 - P4 **Shortcut and bias checks** (majority answer per type, main-character guess, option-position/length tricks,
   later a text-only model).
 - P5 Older open items: review gap 1(d) story->P11 bridge, X4 free generation, X2, X5 (below).

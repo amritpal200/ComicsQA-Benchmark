@@ -16,7 +16,8 @@ the human full name (`full_name`) and the forms written in the chapter (`written
 - unwritten name part: the reply gives a correct part of the name that the chapter never writes (memory, or missed OCR).
 A part that is not unique to the character in the chapter (a shared surname) identifies nobody and scores 0.
 Lists of characters ('Name all of them'): per-name scores summed and divided by (gold names + wrong extra names);
-officially correct only with every chapter name complete and no extra name. All of these are reported; `--details`
+officially correct only with every chapter name complete and no extra name. Orders, one-letter-per-line tables and number
+sets are officially exact too; an extra partial score is reported for them (`partial_other`). All of these are reported; `--details`
 writes them per question.
 """
 import argparse
@@ -28,6 +29,7 @@ from collections import defaultdict
 
 LETTERS = re.compile(r'(?<![A-Za-z])([A-D])(?![A-Za-z])')
 INTS = re.compile(r'-?\d+')
+ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 
 
 def norm(text):
@@ -100,6 +102,29 @@ def partial(kind, answer, reply):
     return name_scores(kind, answer, reply)['chapter']
 
 
+def order_letters(text, n):
+    """Letters of an ordering reply; questions with more than four items use letters beyond D."""
+    text = text.upper() if len(text) <= 2 * n + 10 else text
+    return LETTERS.findall(text) if n <= 4 else re.findall('(?<![A-Za-z])([A-%s])(?![A-Za-z])' % ALPHABET[n - 1], text)
+
+
+def partial_other(kind, answer, reply):
+    """Extra partial score in [0, 1], never official. order_letters: share of item pairs in the right order (a missing or
+    repeated letter gets no credit); letters_per_line: share of lines with the right letter; set: shared / all numbers."""
+    text, gold = extract(reply), answer['value']
+    if kind == 'order_letters':
+        got = order_letters(text, len(gold)); at = {x: got.index(x) for x in gold if got.count(x) == 1}
+        pairs = [(a, b) for i, a in enumerate(gold) for b in gold[i + 1:]]
+        return sum(a in at and b in at and at[a] < at[b] for a, b in pairs) / len(pairs)
+    if kind == 'letters_per_line':
+        got = LETTERS.findall(text.upper() if len(text) <= 2 * len(gold) + 10 else text)
+        return sum(a == b for a, b in zip(got, gold)) / len(gold) if len(got) == len(gold) else 0.0
+    if kind == 'set':
+        got, want = {int(x) for x in INTS.findall(text)}, set(gold)
+        return len(got & want) / len(got | want) if got | want else 1.0
+    return None
+
+
 def correct(kind, answer, reply):
     """True if the extracted reply matches the gold answer of this kind."""
     text = extract(reply); value = answer['value']
@@ -108,7 +133,8 @@ def correct(kind, answer, reply):
     if kind == 'choice':
         found = LETTERS.findall(text.upper() if len(text) <= 3 else text)
         return bool(found) and found[0] == value
-    if kind in ('order_letters', 'letters_per_line'):
+    if kind == 'order_letters': return order_letters(text, len(value)) == list(value)
+    if kind == 'letters_per_line':
         return LETTERS.findall(text.upper() if len(text) <= 2 * len(value) + 10 else text) == list(value)
     if kind == 'order_numbers':
         return [int(x) for x in INTS.findall(text)] == list(value)
@@ -145,13 +171,16 @@ def score(questions, answers, predictions):
         pred[p.get('id')] = p.get('prediction')
     unknown = set(pred) - set(gold)
     groups = defaultdict(lambda: [0, 0]); extra = defaultdict(lambda: [0.0, 0])
-    names = defaultdict(lambda: [0.0, 0.0, 0, 0]); details = []
+    names = defaultdict(lambda: [0.0, 0.0, 0, 0]); details = []; other = defaultdict(lambda: [0.0, 0])
     for q in questions:
         a = gold[q['id']]
         ok = q['id'] in pred and correct(q['answer_kind'], a['answer'], pred[q['id']])
         part = partial(q['answer_kind'], a['answer'], pred.get(q['id'], ''))
         if part is not None:
             for k in ('all', 'track:' + q['track']): extra[k][0] += part; extra[k][1] += 1
+        extra_part = partial_other(q['answer_kind'], a['answer'], pred.get(q['id'], ''))
+        if extra_part is not None:
+            k = q['answer_kind'] + '/' + ('official' if q['track'] == 'official' else q['track']); other[k][0] += extra_part; other[k][1] += 1
         ns = name_scores(q['answer_kind'], a['answer'], pred.get(q['id'], ''))
         if ns is not None:
             for k in ('all', 'track:' + q['track'], 'kind:' + q['answer_kind']):
@@ -173,6 +202,7 @@ def score(questions, answers, predictions):
             'missing_predictions': sum(q['id'] not in pred for q in questions),
             'unknown_prediction_ids': len(unknown), 'scores': table,
             'extra_partial_character_list': {k: {'partial_score': round(100.0 * s / n, 2), 'total': n} for k, (s, n) in sorted(extra.items())},
+            'extra_partial_other': {k: {'partial_score': round(100.0 * s / n, 2), 'total': n} for k, (s, n) in sorted(other.items())},
             'names': {k: {'ground_truth_score': round(100.0 * g / n, 2), 'chapter_score': round(100.0 * c / n, 2),
                           'unwritten_name_part': u, 'total': n} for k, (g, c, u, n) in sorted(names.items())},
             'details': details}
@@ -200,6 +230,8 @@ def main(argv=None):
         print('%-55s chapter %6.2f  ground truth %6.2f  unwritten part %d  (%d)' % ('names / ' + k, v['chapter_score'], v['ground_truth_score'], v['unwritten_name_part'], v['total']))
     for k, v in result['extra_partial_character_list'].items():
         print('%-55s %6.2f  (%d questions; extra, not official)' % ('partial score, lists of names / ' + k, v['partial_score'], v['total']))
+    for k, v in result['extra_partial_other'].items():
+        print('%-55s %6.2f  (%d questions; extra, not official)' % ('partial score, ' + k, v['partial_score'], v['total']))
     return 0
 
 

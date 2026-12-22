@@ -28,6 +28,17 @@ class ScorerTests(unittest.TestCase):
             self.assertEqual(S.correct('character', kayano, 'Final answer: ' + reply), ok, reply)
             self.assertEqual(S.name_scores('character', kayano, 'Final answer: ' + reply), {'ground_truth': gt, 'chapter': ch, 'unwritten_part': unwritten})
 
+    def test_long_orders_and_partial_scores(self):
+        gold = {'value': list('EFIHJADGCB')}
+        self.assertTrue(S.correct('order_letters', gold, 'I think so.\nFinal answer: E, F, I, H, J, A, D, G, C, B'))
+        self.assertFalse(S.correct('order_letters', gold, 'Final answer: E, F, I, H, J, A, D, G, B, C'))
+        self.assertAlmostEqual(S.partial_other('order_letters', gold, 'Final answer: E, F, I, H, J, A, D, G, B, C'), 44 / 45)
+        self.assertEqual(S.partial_other('order_letters', gold, 'Final answer: ' + ', '.join(gold['value'][::-1])), 0)
+        self.assertAlmostEqual(S.partial_other('order_letters', {'value': list('BDAC')}, 'Final answer: B, D, A'), 3 / 6)
+        self.assertEqual(S.partial_other('letters_per_line', {'value': list('AACB')}, 'Final answer: A, A, C, D'), 0.75)
+        self.assertEqual(S.partial_other('letters_per_line', {'value': list('AACB')}, 'Final answer: A, A, C'), 0)
+        self.assertAlmostEqual(S.partial_other('set', {'value': [2, 4]}, 'Final answer: 2, 4, 5'), 2 / 3)
+
     def test_letters_and_numbers(self):
         self.assertTrue(S.correct('choice', {'value': 'B'}, 'Final answer: B'))
         self.assertTrue(S.correct('choice', {'value': 'B'}, 'Final answer: b'))

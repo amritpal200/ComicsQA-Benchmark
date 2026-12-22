@@ -18,15 +18,17 @@ re-verified by `story_check` (separate implementation) before publication.
 """
 import difflib
 import fcntl
+import os
 import random
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from comics_qa.evidence.graph.rich.model import normalize
 from .io import digest, member, publish, read, separate, stable, verify_manifest
 
 VERSION = 'story_families.4'
 VERSIONS = ('story_families.1', 'story_families.2', 'story_families.3', VERSION, 'story_events.1', 'story_expand.1',
-            'story_experimental.1', 'freegen.1', 'story_relational.1', 'story_sets.1', 'story_deep.1', 'story_deep.2')
+            'story_experimental.1', 'freegen.1', 'story_relational.1', 'story_sets.1', 'story_deep.1', 'story_deep.2', 'story_wide.1', 'story_panel.1')
 CLOSED = ('closed_assumed', 'closed_audited', 'closed_verified')
 ITEM = 'comics_qa.benchmark1000.story_item.1'
 STORE = 'comics_qa.benchmark1000.story_store.1'
@@ -34,7 +36,9 @@ FAMILIES = ('quote_speaker_choice', 'quote_speaker_open', 'quote_order', 'conver
             'event_actor_choice', 'event_order', 'script_error', 'speaker_table', 'name_trap', 'line_of_character',
             'next_line_speaker', 'page_line_order', 'free_generation',
             'clue_puzzle', 'relation_walk', 'same_speaker', 'relation_check', 'clue_puzzle_line', 'partner_set', 'shared_set',
-            'joint_speaker_switch', 'derived_interval', 'state_transition_page', 'temporal_bridge_rare')
+            'joint_speaker_switch', 'derived_interval', 'state_transition_page', 'temporal_bridge_rare',
+            'quote_order_long', 'speaker_table_long', 'script_error_long', 'relation_check_long', 'clue_puzzle_line_long', 'event_order_long',
+            'panel_partner', 'panel_set', 'panel_count', 'panel_switch')
 LETTERS = 'ABCD'
 DEFAULTS = {'min_words': 4, 'min_chars': 16, 'max_similarity': 0.6, 'per_family': 12, 'per_answer_identity': 3,
             'order_lines': 4, 'seed': 0, 'pairs_per_kind': 3}
@@ -512,10 +516,26 @@ def chapter(g, v, rich, cfg):
             'counts': dict(Counter(i['family'] for i in kept))}
 
 
-def run(bench_root, out, chapters=None, overrides=None, chapter_fn=None, version=VERSION):
-    """Story store build. chapter_fn/version let other family sets (e.g. story_expand) reuse it; defaults are unchanged."""
+def _jobs():
+    """Worker processes for whole-chapter work (env COMICSQA_JOBS, default 1). Results and their order do not depend on it."""
+    return max(1, int(os.environ.get('COMICSQA_JOBS', '1')))
+
+
+def _map(fn, tasks):
+    if _jobs() == 1 or len(tasks) < 2: return [fn(t) for t in tasks]
+    with ProcessPoolExecutor(min(_jobs(), len(tasks))) as pool: return list(pool.map(fn, tasks))
+
+
+def _build_chapter(task):
     from comics_qa.tasks.graph.crl.artifacts import load_world
     from comics_qa.tasks.graph.crl.rich_contract import load_optional
+    roots, cid, cfg, fn, path, sha = task
+    g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins); v = overlay(v, cfg)
+    publish(path, {'config_sha256': sha, 'payload': (fn or chapter)(g, v, rich, cfg)})
+
+
+def run(bench_root, out, chapters=None, overrides=None, chapter_fn=None, version=VERSION):
+    """Story store build. chapter_fn/version let other family sets (e.g. story_expand) reuse it; defaults are unchanged."""
     cfg = dict(DEFAULTS, **(overrides or {}))
     root = Path(bench_root).resolve(); roots = [root / p for p in ('evidence/ckg/v1', 'evidence/name_visibility/v1', 'evidence/ckg3/v1')]
     out = separate(out, roots + [root / 'core'])
@@ -529,16 +549,12 @@ def run(bench_root, out, chapters=None, overrides=None, chapter_fn=None, version
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         publish(out / 'config.json', config)
         outputs, report = {}, {'chapters': {}, 'families': Counter(), 'rejected': 0}
+        paths = {cid: out / 'chapters' / (cid + '.json') for cid in chosen}
+        _map(_build_chapter, [(roots, cid, cfg, chapter_fn, paths[cid], stable(config)) for cid in chosen if not paths[cid].exists()])
         for cid in chosen:
-            path = out / 'chapters' / (cid + '.json')
-            if path.exists():
-                saved = read(path)
-                if saved['config_sha256'] != stable(config): raise ValueError('Stale story checkpoint')
-                result = saved['payload']
-            else:
-                g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins); v = overlay(v, cfg)
-                result = (chapter_fn or chapter)(g, v, rich, cfg)
-                publish(path, {'config_sha256': stable(config), 'payload': result})
+            path = paths[cid]; saved = read(path)
+            if saved['config_sha256'] != stable(config): raise ValueError('Stale story checkpoint')
+            result = saved['payload']
             outputs[str(path.relative_to(out))] = digest(path)
             for item in result['items']:
                 name = 'candidates/' + stable(item['item_id']) + '.json'; publish(out / name, item); outputs[name] = digest(out / name)
@@ -551,11 +567,26 @@ def run(bench_root, out, chapters=None, overrides=None, chapter_fn=None, version
     return report
 
 
-def recheck(bench_root, store):
-    """Fresh independent check of every saved item against the current evidence files."""
+def _recheck_chapter(task):
     from comics_qa.tasks.graph.crl.artifacts import load_world
     from comics_qa.tasks.graph.crl.rich_contract import load_optional
     from .story_check import check, check_pair
+    roots, cid, cfg, group, pairs, events = task
+    g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins); v = overlay(v, cfg)
+    snapshots = {'graph': stable(g), 'visibility': stable(v), 'rich': stable(rich)}
+    results = []
+    for item in group:
+        result = check(item, g, v, rich, cfg, events=events)
+        if 'contrast' in item:
+            errors = check_pair(pairs[item['contrast']['pair_id']])
+            if errors: result = {'verified': False, 'errors': result['errors'] + errors}
+        if item['source']['snapshots'] != snapshots: result = {'verified': False, 'errors': result['errors'] + ['stale_snapshot']}
+        results.append({'item_id': item['item_id'], **result})
+    return results
+
+
+def recheck(bench_root, store):
+    """Fresh independent check of every saved item against the current evidence files."""
     config = read(Path(store) / 'config.json'); items = load(store); cfg = config['settings']
     events = None
     if 'facts_root' in config:  # event stores: re-read the confirmed facts they were built from
@@ -564,18 +595,12 @@ def recheck(bench_root, store):
     root = Path(bench_root).resolve(); roots = [root / p for p in ('evidence/ckg/v1', 'evidence/name_visibility/v1', 'evidence/ckg3/v1')]
     by_chapter = defaultdict(list)
     for item in items: by_chapter[item['chapter_id']].append(item)
-    results = []
-    for cid, group in sorted(by_chapter.items()):
-        g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins); v = overlay(v, cfg)
-        snapshots = {'graph': stable(g), 'visibility': stable(v), 'rich': stable(rich)}
-        for item in group:
-            result = check(item, g, v, rich, cfg, events=events)
-            if 'contrast' in item:
-                pair = [i for i in items if i.get('contrast', {}).get('pair_id') == item['contrast']['pair_id']]
-                errors = check_pair(pair)
-                if errors: result = {'verified': False, 'errors': result['errors'] + errors}
-            if item['source']['snapshots'] != snapshots: result = {'verified': False, 'errors': result['errors'] + ['stale_snapshot']}
-            results.append({'item_id': item['item_id'], **result})
+    pairs = defaultdict(list)  # over the whole store, so a pair split across chapters is still seen
+    for item in items:
+        if 'contrast' in item: pairs[item['contrast']['pair_id']].append(item)
+    tasks = [(roots, cid, cfg, group, {i['contrast']['pair_id']: pairs[i['contrast']['pair_id']] for i in group if 'contrast' in i}, events)
+             for cid, group in sorted(by_chapter.items())]
+    results = [r for part in _map(_recheck_chapter, tasks) for r in part]
     return {'schema': 'comics_qa.benchmark1000.story_check.1', 'store_manifest_sha256': digest(Path(store) / 'manifest.json'),
             'verified': sum(r['verified'] for r in results), 'rejected': sum(not r['verified'] for r in results), 'items': results}
 

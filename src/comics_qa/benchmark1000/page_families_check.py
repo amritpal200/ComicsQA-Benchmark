@@ -20,6 +20,12 @@ WORDING = {
 
 
 def check(item, g, v, rich, cfg):
+    if item.get('version') == 'natural_rewrite.1':
+        from .natural_rewrite_check import check as check_rewrite  # P3 rewrites of the older rule-like questions
+        return check_rewrite(item, g, v, rich, cfg)
+    if item.get('version') == 'page_wide.1':
+        from .page_wide_check import check as check_wide  # multi-page families; page_families.1 unchanged
+        return check_wide(item, g, v, rich, cfg)
     errors = []
     pages = g['page_ids']; cov = {(c['page_id'], c['family']): c['status'] for c in g['coverage']}
     closed = lambda p, fs: all(cov.get((p, f)) in CLOSED for f in fs)

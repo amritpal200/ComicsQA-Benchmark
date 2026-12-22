@@ -25,7 +25,7 @@ from pathlib import Path
 from .io import digest, publish, read, separate, stable
 
 SCHEMA = 'comics_qa.benchmark.item.1'
-VERSION = 'comicsqa.v0.4'  # v0.1: comparison fix; v0.2: name_pages, options_removable/open_answer; v0.3: unnamed-people rule;
+VERSION = 'comicsqa.v0.5'  # v0.1: comparison fix; v0.2: name_pages, options_removable/open_answer; v0.3: unnamed-people rule;
 # v0.4: pool_fix corrections (count wording/definitions, comparison gap, 4 options for pool character questions), other-series options
 STORY_STORE = 'comics_qa.benchmark1000.story_store.1'
 
@@ -150,6 +150,8 @@ OPEN_NO = {'conversation_partner': CHOICE_UNNAMED, 'next_speech_partner': CHOICE
            'line_of_character': 'answer is one of the shown lines or "says nothing"',
            'same_speaker': 'answer is one of the shown lines', 'clue_puzzle_line': 'answer is one of the shown lines',
            'quote_order': 'options are the lines to order', 'event_order': 'options are the moments to order',
+           'quote_order_long': 'options are the lines to order', 'event_order_long': 'options are the moments to order',
+           'clue_puzzle_line_long': 'answer is one of the shown lines',
            'page_line_order': 'options are the lines to order'}
 
 
@@ -219,6 +221,12 @@ def build(sources_path, bench_root, out, names_path, wordings_path=None, wording
     fixes = {s['name']: _fix_items(Path(s['store']).resolve(), bench_root) for s in plan['sources'] if s['kind'] == 'pool_fix'}
     replaced = {i['replaces']: (n, 'replaced') for n, f in fixes.items() for i in f[0]} | \
                {r['item_id']: (n, 'removed:' + r['reason']) for n, f in fixes.items() for r in f[3]}
+    # Older rule-like questions rewritten in natural wording (P3): the page store names the records it replaces.
+    for s in plan['sources']:
+        if s['kind'] == 'page':
+            doc = read(Path(s['store']) / 'items.json')
+            replaced.update({i['replaces']: (s['name'], 'replaced') for i in doc['items'] if i.get('replaces')})
+            replaced.update({r['item_id']: (s['name'], 'removed:' + r['reason'].split(':')[0]) for r in doc.get('removed', [])})
     for s in plan['sources']:
         root = Path(s['store']).resolve()
         if s['kind'] == 'story':
@@ -234,7 +242,7 @@ def build(sources_path, bench_root, out, names_path, wordings_path=None, wording
                             'check': info, 'check_report_sha256': digest(s['check']) if s.get('check') else None})
         # Contrast-pair members first, so an exact duplicate keeps the pair intact and drops the standalone copy.
         for item in sorted(items, key=lambda i: 'contrast' not in i):
-            if s['kind'] == 'pool' and item['item_id'] in replaced:
+            if s['kind'] in ('pool', 'proof') and item['item_id'] in replaced:
                 excluded[s['name'] + ':' + replaced[item['item_id']][1] + '_by:' + replaced[item['item_id']][0]] += 1; continue
             if item['item_id'] not in ok and stable(item) not in ok: excluded[s['name'] + ':failed_check'] += 1; continue
             if item.get('admission') == 'proposal': excluded[s['name'] + ':unadmitted'] += 1; continue

@@ -33,7 +33,11 @@ LEGACY_FAMILIES = {
 STORY = 'comics_qa.benchmark1000.story_item.1'
 PAGE = 'comics_qa.benchmark1000.page_item.1'  # page_families.1 (2026-12-03)
 PAGE_FAMILIES = {'constraint_set': ('character', 'page_presence'), 'text_difference': ('perception', 'box_count'),
-                 'apps_difference': ('perception', 'box_count')}
+                 'apps_difference': ('perception', 'box_count'), 'text_total': ('perception', 'box_count'), 'apps_total': ('perception', 'box_count'),
+                 'most_texts_page': ('perception', 'box_count'), 'most_apps_page': ('perception', 'box_count'),
+                 'character_pages': ('character', 'page_presence'), 'all_pages_set': ('character', 'page_presence'),
+                 **{f: ('multi_hop', 'page_presence') for f in ('last_drawn_page', 'texts_on_first_page', 'nth_speaking_page', 'switch_next_page',
+                    'next_speaking_page', 'who_speaks_first', 'pages_between_first', 'pages_both_drawn', 'two_nth_pages')}}
 STORY_FAMILIES = {'quote_speaker_choice': ('dialogue', 'none'), 'quote_speaker_open': ('dialogue', 'none'),
                   'quote_order': ('story_order', 'none'), 'conversation_partner': ('character', 'page_presence'),
                   'next_speech_partner': ('multi_hop', 'page_presence'), 'shared_character': ('multi_hop', 'page_presence'),
@@ -46,7 +50,12 @@ STORY_FAMILIES = {'quote_speaker_choice': ('dialogue', 'none'), 'quote_speaker_o
                   'clue_puzzle_line': ('multi_hop', 'page_presence'),
                   'partner_set': ('character', 'page_presence'), 'shared_set': ('multi_hop', 'page_presence'),
                   'joint_speaker_switch': ('multi_hop', 'page_presence'), 'derived_interval': ('multi_hop', 'page_presence'),
-                  'state_transition_page': ('multi_hop', 'page_presence'), 'temporal_bridge_rare': ('multi_hop', 'page_presence')}
+                  'state_transition_page': ('multi_hop', 'page_presence'), 'temporal_bridge_rare': ('multi_hop', 'page_presence'),
+                  'quote_order_long': ('story_order', 'none'), 'speaker_table_long': ('dialogue', 'none'), 'script_error_long': ('dialogue', 'none'),
+                  'relation_check_long': ('multi_hop', 'page_presence'), 'clue_puzzle_line_long': ('multi_hop', 'page_presence'),
+                  'event_order_long': ('event', 'none'),
+                  'panel_partner': ('character', 'panel_presence'), 'panel_set': ('character', 'panel_presence'),
+                  'panel_count': ('perception', 'box_count'), 'panel_switch': ('multi_hop', 'panel_presence')}
 BOX_WORDS = re.compile(r'text regions?|depictions?', re.I)
 PRESENCE_WORDS = re.compile(r'\bdrawn\b|\bappears?\b|\bshown\b', re.I)
 PROCEDURAL = re.compile(r'search only|use only pages|start immediately before|condition one|'
@@ -77,7 +86,7 @@ def page_answer(item):
 
 
 def anchor(item, question):
-    if item['schema'] == STORY and item['family'] == 'event_order': return 'event'
+    if item['schema'] == STORY and item['family'] in ('event_order', 'event_order_long'): return 'event'
     canonical = item['legacy'].get('canonical', '') if item['schema'] == LEGACY else ''
     if '"' in question or 'name form' in question: return 'quote'
     if RELATIVE.search(question): return 'relative'

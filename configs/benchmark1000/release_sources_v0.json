@@ -1,6 +1,6 @@
 {
   "schema": "comics_qa.benchmark.release_sources.1",
-  "version": "comicsqa.v0.4",
+  "version": "comicsqa.v0.5",
   "decided": "2026-12-01: keep every question that passes its checks; newest version of each store only",
   "sources": [
     {"name": "pool_v1", "kind": "pool", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/pool_v1", "check": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/pool_v1.proofs.json", "track": "official"},
@@ -14,6 +14,12 @@
     {"name": "story_expand_v3", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/story_expand_v3", "track": "official"},
     {"name": "story_relational_v5", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/story_relational_v5", "track": "official"},
     {"name": "story_deep_v1", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/story_deep_v1", "track": "official"},
+    {"name": "story_deep2_v1", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/story_deep2_v1", "track": "official"},
+    {"name": "story_wide_v1", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/story_wide_v1", "track": "official"},
+    {"name": "story_events_long_v1", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/story_events_long_v1", "track": "official"},
+    {"name": "story_panel_v1", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/story_panel_v1", "track": "official"},
+    {"name": "page_wide_v1", "kind": "page", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/page_wide_v1", "track": "official"},
+    {"name": "natural_rewrite_v1", "kind": "page", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/natural_rewrite_v1", "track": "official"},
     {"name": "story_experimental_v3", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/story_experimental_v3", "track": "experimental"},
     {"name": "freegen_pilot_full", "kind": "story", "store": "/data/151-3/comics/ComicsQA_Benchmark/reports/benchmark1000/freegen_pilot_full", "track": "experimental"}
   ],

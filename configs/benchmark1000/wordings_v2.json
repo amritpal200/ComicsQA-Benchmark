@@ -26,9 +26,13 @@
   },
   "families": {
     "count_texts": {
-      "applies_to": ["count_texts"],
+      "applies_to": [
+        "count_texts"
+      ],
       "canonical": "How many pieces of dialogue or narration text are on page {page}?",
-      "tails": [" TEXT_RULE"],
+      "tails": [
+        " TEXT_RULE"
+      ],
       "wordings": [
         "How many pieces of dialogue or narration text are on page {page}?",
         "How many pieces of dialogue or narration text does page {page} contain?",
@@ -45,9 +49,13 @@
       ]
     },
     "count_apps": {
-      "applies_to": ["count_apps"],
+      "applies_to": [
+        "count_apps"
+      ],
       "canonical": "How many times are characters drawn on page {page}?",
-      "tails": [" APPS_RULE"],
+      "tails": [
+        " APPS_RULE"
+      ],
       "wordings": [
         "How many times are characters drawn on page {page}?",
         "How many individual character drawings are there on page {page}?",
@@ -64,9 +72,13 @@
       ]
     },
     "line_count": {
-      "applies_to": ["line_count"],
+      "applies_to": [
+        "line_count"
+      ],
       "canonical": "How many text regions on page {page} have {name} as their speaker?",
-      "tails": [""],
+      "tails": [
+        ""
+      ],
       "display_tail": " Count each separate piece of text once, however many sentences or printed lines it contains.",
       "wordings": [
         "How many separate pieces of text on page {page} have {name} as their speaker?",
@@ -84,9 +96,13 @@
       ]
     },
     "compare_text_count": {
-      "applies_to": ["compare_text_count"],
+      "applies_to": [
+        "compare_text_count"
+      ],
       "canonical": "Compared with page {page_b}, does page {page_a} contain more pieces of dialogue or narration text, fewer, or the same number?",
-      "tails": [" TEXT_RULE"],
+      "tails": [
+        " TEXT_RULE"
+      ],
       "wordings": [
         "Compared with page {page_b}, does page {page_a} contain more pieces of dialogue or narration text, fewer, or the same number?",
         "Does page {page_a} have more, fewer, or the same number of pieces of dialogue or narration text as page {page_b}?",
@@ -101,9 +117,13 @@
       ]
     },
     "text_difference": {
-      "applies_to": ["text_difference"],
+      "applies_to": [
+        "text_difference"
+      ],
       "canonical": "How many more pieces of dialogue or narration text are on page {page_a} than on page {page_b}?",
-      "tails": [" TEXT_RULE"],
+      "tails": [
+        " TEXT_RULE"
+      ],
       "wordings": [
         "How many more pieces of dialogue or narration text are on page {page_a} than on page {page_b}?",
         "Page {page_a} has more pieces of dialogue or narration text than page {page_b}. How many more?",
@@ -118,9 +138,13 @@
       ]
     },
     "apps_difference": {
-      "applies_to": ["apps_difference"],
+      "applies_to": [
+        "apps_difference"
+      ],
       "canonical": "How many more times are characters drawn on page {page_a} than on page {page_b}?",
-      "tails": [" APPS_RULE"],
+      "tails": [
+        " APPS_RULE"
+      ],
       "wordings": [
         "How many more times are characters drawn on page {page_a} than on page {page_b}?",
         "Page {page_a} has more character drawings than page {page_b}. How many more?",
@@ -135,9 +159,13 @@
       ]
     },
     "quote_speaker_depictions": {
-      "applies_to": ["quote_speaker_depictions"],
+      "applies_to": [
+        "quote_speaker_depictions"
+      ],
       "canonical": "How many depictions of the speaker of the text region reading {quote} on page {page} appear on that same page?",
-      "tails": [""],
+      "tails": [
+        ""
+      ],
       "wordings": [
         "How many depictions of the speaker of the text region reading {quote} on page {page} appear on that same page?",
         "On page {page}, someone says {quote}. How many times is that speaker drawn on page {page}?",
@@ -150,9 +178,16 @@
       ]
     },
     "who_says": {
-      "applies_to": ["quote_speaker_choice", "quote_speaker_open", "name_trap"],
+      "applies_to": [
+        "quote_speaker_choice",
+        "quote_speaker_open",
+        "name_trap"
+      ],
       "canonical": "Who says {quote}?",
-      "tails": ["", " Choose one: {choices}."],
+      "tails": [
+        "",
+        " Choose one: {choices}."
+      ],
       "wordings": [
         "Who says {quote}?",
         "Identify the speaker of {quote}.",
@@ -169,9 +204,14 @@
       ]
     },
     "quote_speaker": {
-      "applies_to": ["quote_speaker"],
+      "applies_to": [
+        "quote_speaker"
+      ],
       "canonical": "Who is the speaker of the text region reading {quote} on page {page}?",
-      "tails": ["", " Choose one: {choices}."],
+      "tails": [
+        "",
+        " Choose one: {choices}."
+      ],
       "wordings": [
         "Who is the speaker of the text region reading {quote} on page {page}?",
         "On page {page}, who says {quote}?",
@@ -184,9 +224,13 @@
       ]
     },
     "single_speaker": {
-      "applies_to": ["single_speaker"],
+      "applies_to": [
+        "single_speaker"
+      ],
       "canonical": "Who is the speaker of the only dialogue text region on page {page}?",
-      "tails": [""],
+      "tails": [
+        ""
+      ],
       "wordings": [
         "Who is the speaker of the only dialogue text region on page {page}?",
         "Page {page} has only one piece of dialogue. Who says it?",
@@ -196,9 +240,13 @@
       ]
     },
     "name_speaker": {
-      "applies_to": ["name_speaker"],
+      "applies_to": [
+        "name_speaker"
+      ],
       "canonical": "Who is the speaker of the only text region containing the name form {quote} on page {page}?",
-      "tails": [""],
+      "tails": [
+        ""
+      ],
       "wordings": [
         "Who is the speaker of the only text region containing the name form {quote} on page {page}?",
         "On page {page}, exactly one piece of text contains the name {quote}. Who says it?",
@@ -206,9 +254,13 @@
       ]
     },
     "script_error": {
-      "applies_to": ["script_error"],
+      "applies_to": [
+        "script_error"
+      ],
       "canonical": "Here are six lines from this chapter, each shown with a speaker name. Exactly two of the names are wrong (they were swapped with each other). Which two lines have the wrong speaker? {rows}",
-      "tails": [" Answer with the two line numbers."],
+      "tails": [
+        " Answer with the two line numbers."
+      ],
       "wordings": [
         "Here are six lines from this chapter, each shown with a speaker name. Exactly two of the names are wrong (they were swapped with each other). Which two lines have the wrong speaker? {rows}",
         "Someone wrote down who says these six lines from the chapter, but swapped the speaker names of exactly two lines. Which two lines have the wrong speaker? {rows}",
@@ -221,10 +273,14 @@
       ]
     },
     "line_of_character": {
-      "applies_to": ["line_of_character"],
+      "applies_to": [
+        "line_of_character"
+      ],
       "note": "never presupposes that the character speaks; the option '<name> says nothing on that page' is part of {choices}",
       "canonical": "On the page where someone says {quote}, which of these does {name} say?",
-      "tails": [" Choose one: {choices}."],
+      "tails": [
+        " Choose one: {choices}."
+      ],
       "wordings": [
         "On the page where someone says {quote}, what, if anything, does {name} say?",
         "What, if anything, does {name} say on the page where someone says {quote}?",
@@ -239,9 +295,14 @@
       ]
     },
     "speaker_table": {
-      "applies_to": ["speaker_table"],
+      "applies_to": [
+        "speaker_table",
+        "speaker_table_long"
+      ],
       "canonical": "Who says each of these lines? Options: {options}. Lines: {lines}",
-      "tails": [" Answer with one letter per line, in order."],
+      "tails": [
+        " Answer with one letter per line, in order."
+      ],
       "wordings": [
         "Who says each of these lines? Options: {options}. Lines: {lines}",
         "Match each line to its speaker. Speakers: {options}. Lines: {lines}",
@@ -254,9 +315,13 @@
       ]
     },
     "next_appearance": {
-      "applies_to": ["next_appearance"],
+      "applies_to": [
+        "next_appearance"
+      ],
       "canonical": "After {name} appears on page {page}, on which later page is this character next drawn?",
-      "tails": [""],
+      "tails": [
+        ""
+      ],
       "wordings": [
         "After {name} appears on page {page}, on which later page is this character next drawn?",
         "{name} is drawn on page {page}. What is the first later page on which {name} is drawn again?",
@@ -271,9 +336,13 @@
       ]
     },
     "quote_speaker_next_page": {
-      "applies_to": ["quote_speaker_next_page"],
+      "applies_to": [
+        "quote_speaker_next_page"
+      ],
       "canonical": "After page {page}, on which page is the speaker of the text region reading {quote} on page {page} next drawn?",
-      "tails": [""],
+      "tails": [
+        ""
+      ],
       "wordings": [
         "After page {page}, on which page is the speaker of the text region reading {quote} on page {page} next drawn?",
         "On page {page}, someone says {quote}. What is the first later page on which that character is drawn?",
@@ -283,9 +352,14 @@
       ]
     },
     "character_constraints": {
-      "applies_to": ["character_constraints"],
+      "applies_to": [
+        "character_constraints"
+      ],
       "canonical": "Which named character {conditions}?",
-      "tails": ["", " Choose one: {choices}."],
+      "tails": [
+        "",
+        " Choose one: {choices}."
+      ],
       "wordings": [
         "Which named character {cond_s}?",
         "Who is the named character that {cond_s}?",
@@ -298,9 +372,13 @@
       ]
     },
     "constraint_set": {
-      "applies_to": ["constraint_set"],
+      "applies_to": [
+        "constraint_set"
+      ],
       "canonical": "Which named characters {conditions}? Name all of them.",
-      "tails": [""],
+      "tails": [
+        ""
+      ],
       "wordings": [
         "Which named characters {cond_p}? Name all of them.",
         "Name every named character who {cond_s}.",
@@ -315,9 +393,14 @@
       ]
     },
     "conversation_partner": {
-      "applies_to": ["conversation_partner"],
+      "applies_to": [
+        "conversation_partner"
+      ],
       "canonical": "Someone says {quote}. Which other named character is drawn on the same page as this line?",
-      "tails": ["", " Choose one: {choices}."],
+      "tails": [
+        "",
+        " Choose one: {choices}."
+      ],
       "wordings": [
         "Someone says {quote}. Which other named character is drawn on the same page as this line?",
         "On the page where someone says {quote}, which named character other than the speaker is drawn?",
@@ -332,9 +415,13 @@
       ]
     },
     "partner_set": {
-      "applies_to": ["partner_set"],
+      "applies_to": [
+        "partner_set"
+      ],
       "canonical": "Someone says {quote}. Which other named characters are drawn on the same page as this line? Name all of them.",
-      "tails": [""],
+      "tails": [
+        ""
+      ],
       "wordings": [
         "Someone says {quote}. Which other named characters are drawn on the same page as this line? Name all of them.",
         "On the page where someone says {quote}, which named characters other than the speaker are drawn? Name all of them.",
@@ -349,9 +436,13 @@
       ]
     },
     "same_speaker": {
-      "applies_to": ["same_speaker"],
+      "applies_to": [
+        "same_speaker"
+      ],
       "canonical": "Which of these lines is said by the same character who says {quote}?",
-      "tails": [" Choose one: {choices}."],
+      "tails": [
+        " Choose one: {choices}."
+      ],
       "wordings": [
         "Which of these lines is said by the same character who says {quote}?",
         "The character who says {quote} also says one of these lines. Which one?",
@@ -366,9 +457,13 @@
       ]
     },
     "relation_check": {
-      "applies_to": ["relation_check"],
+      "applies_to": [
+        "relation_check"
+      ],
       "canonical": "Read these five statements about the chapter. {statements} Which statements are false?",
-      "tails": [" Answer with their numbers."],
+      "tails": [
+        " Answer with their numbers."
+      ],
       "wordings": [
         "Read these five statements about the chapter. {statements} Which statements are false?",
         "Here are five statements about this chapter, and at least one of them is false. {statements} Which ones are false?",
@@ -381,9 +476,14 @@
       ]
     },
     "clue_puzzle": {
-      "applies_to": ["clue_puzzle"],
+      "applies_to": [
+        "clue_puzzle"
+      ],
       "canonical": "One named character fits all of these clues. {clues} Who is it?",
-      "tails": ["", " Choose one: {choices}."],
+      "tails": [
+        "",
+        " Choose one: {choices}."
+      ],
       "wordings": [
         "One named character fits all of these clues. {clues} Who is it?",
         "Exactly one named character fits every clue below. {clues} Who is it?",
@@ -396,9 +496,13 @@
       ]
     },
     "clue_puzzle_line": {
-      "applies_to": ["clue_puzzle_line"],
+      "applies_to": [
+        "clue_puzzle_line"
+      ],
       "canonical": "One named character fits all of these clues. {clues} Which of these lines is said by that character?",
-      "tails": [" Choose one: {choices}."],
+      "tails": [
+        " Choose one: {choices}."
+      ],
       "wordings": [
         "One named character fits all of these clues. {clues} Which of these lines is said by that character?",
         "Exactly one named character fits every clue below. {clues} Which of these lines does that character say?",
@@ -411,9 +515,14 @@
       ]
     },
     "next_speech_partner": {
-      "applies_to": ["next_speech_partner"],
+      "applies_to": [
+        "next_speech_partner"
+      ],
       "canonical": "The character who says {quote} speaks again later in the chapter. On the next page where this character speaks, which other named character is drawn?",
-      "tails": ["", " Choose one: {choices}."],
+      "tails": [
+        "",
+        " Choose one: {choices}."
+      ],
       "wordings": [
         "The character who says {quote} speaks again later in the chapter. On the next page where this character speaks, which other named character is drawn?",
         "Find the first later page where the speaker of {quote} speaks again. Which other named character is drawn on that page?",
@@ -428,9 +537,13 @@
       ]
     },
     "shared_set": {
-      "applies_to": ["shared_set"],
+      "applies_to": [
+        "shared_set"
+      ],
       "canonical": "Which named characters are drawn both on the page where someone says {quote_a} and on the page where someone says {quote_b}? Name all of them.",
-      "tails": [""],
+      "tails": [
+        ""
+      ],
       "wordings": [
         "Which named characters are drawn both on the page where someone says {quote_a} and on the page where someone says {quote_b}? Name all of them.",
         "Someone says {quote_a} on one page and someone says {quote_b} on another. Name every named character drawn on both pages.",
@@ -445,9 +558,14 @@
       ]
     },
     "shared_character": {
-      "applies_to": ["shared_character"],
+      "applies_to": [
+        "shared_character"
+      ],
       "canonical": "Which named character is drawn both on the page where someone says {quote_a} and on the page where someone says {quote_b}?",
-      "tails": ["", " Choose one: {choices}."],
+      "tails": [
+        "",
+        " Choose one: {choices}."
+      ],
       "wordings": [
         "Which named character is drawn both on the page where someone says {quote_a} and on the page where someone says {quote_b}?",
         "Someone says {quote_a} on one page and someone says {quote_b} on another. Which named character is drawn on both pages?",
@@ -460,10 +578,14 @@
       ]
     },
     "quote_order": {
-      "applies_to": ["quote_order"],
+      "applies_to": [
+        "quote_order"
+      ],
       "note": "order of appearance in the chapter (presentation order), not story time",
       "canonical": "Put these lines in the order they appear in the chapter, first to last: {options}.",
-      "tails": [" Answer with the four letters."],
+      "tails": [
+        " Answer with the four letters."
+      ],
       "wordings": [
         "Put these lines in the order they appear in the chapter, first to last: {options}.",
         "Arrange these lines in the order in which they appear in the chapter, earliest first: {options}.",
@@ -476,10 +598,14 @@
       ]
     },
     "event_order": {
-      "applies_to": ["event_order"],
+      "applies_to": [
+        "event_order"
+      ],
       "note": "order in which moments are SHOWN in the chapter; the canonical 'happen' could be read as story time (flashbacks), so it is not used for display",
       "canonical": "Put these moments in the order they happen in the chapter, first to last: {options}",
-      "tails": [" Answer with the four letters."],
+      "tails": [
+        " Answer with the four letters."
+      ],
       "wordings": [
         "Put these moments in the order they are shown in the chapter, first to last: {options}",
         "In what order are these moments presented in the chapter, from first to last? {options}",
@@ -492,9 +618,13 @@
       ]
     },
     "event_actor_choice": {
-      "applies_to": ["event_actor_choice"],
+      "applies_to": [
+        "event_actor_choice"
+      ],
       "canonical": "On the page where someone says {quote}, {clause}?",
-      "tails": [" Choose one: {choices}."],
+      "tails": [
+        " Choose one: {choices}."
+      ],
       "wordings": [
         "On the page where someone says {quote}, {clause}?",
         "Look at the page with the line {quote}. On that page, {clause}?",
@@ -505,10 +635,15 @@
       ]
     },
     "joint_speaker_switch": {
-      "applies_to": ["joint_speaker_switch"],
+      "applies_to": [
+        "joint_speaker_switch"
+      ],
       "note": "the ending (speaks next / next drawn) is the fixed tail, so both members of a contrast pair keep their own question with the same wording",
       "canonical": "Consider the speakers of {quote_a} and {quote_b}. Find the first page after both lines where both of these speakers speak. Exactly one other character also speaks on that page.",
-      "tails": [" On which later page does that character speak next?", " On which later page is that character next drawn?"],
+      "tails": [
+        " On which later page does that character speak next?",
+        " On which later page is that character next drawn?"
+      ],
       "wordings": [
         "Consider the speakers of {quote_a} and {quote_b}. Find the first page after both lines where both of these speakers speak. Exactly one other character also speaks on that page.",
         "Two characters say {quote_a} and {quote_b}. After both lines, find the first page where both of them speak. On that page exactly one other character also speaks.",
@@ -519,9 +654,13 @@
       ]
     },
     "derived_interval": {
-      "applies_to": ["derived_interval"],
+      "applies_to": [
+        "derived_interval"
+      ],
       "canonical": "Consider the speakers of {quote_a} (the first speaker) and {quote_b} (the second speaker). Find the first page after both lines where both speakers speak. Then find the first later page where the first speaker speaks and the second speaker is not drawn. How many different characters speak on the pages strictly between those two pages? Count the two speakers too if they speak there.",
-      "tails": [""],
+      "tails": [
+        ""
+      ],
       "wordings": [
         "Consider the speakers of {quote_a} (the first speaker) and {quote_b} (the second speaker). Find the first page after both lines where both speakers speak. Then find the first later page where the first speaker speaks and the second speaker is not drawn. How many different characters speak on the pages strictly between those two pages? Count the two speakers too if they speak there.",
         "Call the speaker of {quote_a} the first speaker and the speaker of {quote_b} the second speaker. After both lines, find the first page where both of them speak. From there, find the first later page where the first speaker speaks and the second speaker is not drawn. How many different characters speak on the pages strictly between these two pages, counting the two speakers if they speak there?",
@@ -532,9 +671,13 @@
       ]
     },
     "state_transition_page": {
-      "applies_to": ["state_transition_page"],
+      "applies_to": [
+        "state_transition_page"
+      ],
       "canonical": "Consider the speaker of {quote}. Find the first page after this line where that speaker is drawn but says nothing. On which later page does that speaker speak next?",
-      "tails": [""],
+      "tails": [
+        ""
+      ],
       "wordings": [
         "Consider the speaker of {quote}. Find the first page after this line where that speaker is drawn but says nothing. On which later page does that speaker speak next?",
         "Someone says {quote}. After this line, find the first page where that speaker is drawn but says nothing. On which later page does that speaker speak next?",
@@ -545,9 +688,13 @@
       ]
     },
     "temporal_bridge_rare": {
-      "applies_to": ["temporal_bridge_rare"],
+      "applies_to": [
+        "temporal_bridge_rare"
+      ],
       "canonical": "Consider the speakers of {quote_a} (the first speaker) and {quote_b} (the second speaker). On the pages strictly between these two lines, exactly one other character speaks on a page where the first speaker also speaks, and later on a page where the second speaker also speaks. Who is this character?",
-      "tails": [""],
+      "tails": [
+        ""
+      ],
       "wordings": [
         "Consider the speakers of {quote_a} (the first speaker) and {quote_b} (the second speaker). On the pages strictly between these two lines, exactly one other character speaks on a page where the first speaker also speaks, and later on a page where the second speaker also speaks. Who is this character?",
         "Look at the pages strictly between the lines {quote_a} (first speaker) and {quote_b} (second speaker). Exactly one other character speaks on a page where the first speaker also speaks and, on a later page, where the second speaker also speaks. Name this character.",
@@ -558,9 +705,13 @@
       ]
     },
     "next_line_speaker": {
-      "applies_to": ["next_line_speaker"],
+      "applies_to": [
+        "next_line_speaker"
+      ],
       "canonical": "Right after someone says {quote}, who says the next line on the same page?",
-      "tails": [" Choose one: {choices}."],
+      "tails": [
+        " Choose one: {choices}."
+      ],
       "wordings": [
         "Right after someone says {quote}, who says the next line on the same page?",
         "Someone says {quote}. In reading order, who says the very next line on that page?",
@@ -573,9 +724,13 @@
       ]
     },
     "page_line_order": {
-      "applies_to": ["page_line_order"],
+      "applies_to": [
+        "page_line_order"
+      ],
       "canonical": "These four lines are on the same page. Put them in reading order, first to last: {options}.",
-      "tails": [" Answer with the four letters."],
+      "tails": [
+        " Answer with the four letters."
+      ],
       "wordings": [
         "These four lines are on the same page. Put them in reading order, first to last: {options}.",
         "All four lines come from one page. In what order are they read, first to last? {options}.",
@@ -583,6 +738,344 @@
         "Here are four lines from the same page in mixed order. Restore their reading order: {options}.",
         "Reading the page in the usual order, which of these four lines comes first, which next, and so on? {options}.",
         "Order these four lines from a single page as a reader reads them, first to last: {options}."
+      ]
+    },
+    "name_speaker_depictions": {
+      "applies_to": [
+        "name_speaker_depictions"
+      ],
+      "canonical": "How many depictions of the speaker of the only text region containing the name form {quote} on page {page} appear on that same page?",
+      "tails": [
+        ""
+      ],
+      "wordings": [
+        "On page {page}, exactly one piece of text contains the name {quote}. How many times is its speaker drawn on that page?",
+        "Only one piece of text on page {page} contains the name {quote}. How many drawings of its speaker are on the same page?"
+      ]
+    },
+    "quote_order_long": {
+      "applies_to": [
+        "quote_order_long"
+      ],
+      "canonical": "Put these {n} lines in the order they appear in the chapter, first to last: {options}.",
+      "tails": [
+        " Answer with the {n} letters."
+      ],
+      "wordings": [
+        "Put these {n} lines in the order they appear in the chapter, first to last: {options}.",
+        "These {n} lines come from different pages of the chapter. Order them by where they appear, first to last: {options}.",
+        "{options}. In what order do these {n} lines appear in the chapter, from first to last?",
+        "Reading the chapter from the start, in which order do you meet these {n} lines? {options}.",
+        "These {n} lines are shuffled. Restore the order in which they appear in the chapter: {options}."
+      ]
+    },
+    "event_order_long": {
+      "applies_to": [
+        "event_order_long"
+      ],
+      "canonical": "Put these {n} moments in the order they are shown in the chapter, first to last: {options}",
+      "tails": [
+        " Answer with the {n} letters."
+      ],
+      "wordings": [
+        "Put these {n} moments in the order they are shown in the chapter, first to last: {options}",
+        "In what order are these {n} moments presented in the chapter, from first to last? {options}",
+        "These {n} moments are drawn on different pages. Order them by where they appear in the chapter, first to last: {options}",
+        "These {n} moments are shuffled. Restore the order in which the chapter shows them: {options}"
+      ]
+    },
+    "script_error_long": {
+      "applies_to": [
+        "script_error_long"
+      ],
+      "canonical": "Here are ten lines from this chapter, each shown with a speaker name. Exactly two of the names are wrong (they were swapped with each other). Which two lines have the wrong speaker? {rows}",
+      "tails": [
+        " Answer with the two line numbers."
+      ],
+      "wordings": [
+        "Here are ten lines from this chapter, each shown with a speaker name. Exactly two of the names are wrong (they were swapped with each other). Which two lines have the wrong speaker? {rows}",
+        "Someone wrote down who says these ten lines from the chapter, but swapped the speaker names of exactly two lines. Which two lines have the wrong speaker? {rows}",
+        "Check this script against the chapter. Two of the ten speaker names were exchanged with each other, so exactly two lines are wrongly attributed. Which two? {rows}",
+        "The ten lines below come from this chapter. In exactly two of them the speaker names were swapped with each other. Find those two lines. {rows}"
+      ]
+    },
+    "relation_check_long": {
+      "applies_to": [
+        "relation_check_long"
+      ],
+      "canonical": "Read these eight statements about the chapter. {statements} Which statements are false?",
+      "tails": [
+        " Answer with their numbers."
+      ],
+      "wordings": [
+        "Read these eight statements about the chapter. {statements} Which statements are false?",
+        "Here are eight statements about this chapter, and at least one of them is false. {statements} Which ones are false?",
+        "Check these eight statements against the chapter. {statements} Which of them are false?",
+        "Eight statements about this chapter follow. {statements} Find every false statement."
+      ]
+    },
+    "text_total": {
+      "applies_to": [
+        "text_total"
+      ],
+      "canonical": "How many pieces of dialogue or narration text are there in total on pages {page_a} to {page_b}, both included?",
+      "tails": [
+        " TEXT_RULE"
+      ],
+      "wordings": [
+        "How many pieces of dialogue or narration text are there in total on pages {page_a} to {page_b}, both included?",
+        "Count the pieces of dialogue or narration text on every page from page {page_a} to page {page_b}, both included. What is the total?",
+        "Taken together, how many pieces of dialogue or narration text do pages {page_a} to {page_b}, both included, contain?",
+        "Add up the pieces of dialogue or narration text on pages {page_a} to {page_b}, both included. What is the sum?"
+      ]
+    },
+    "apps_total": {
+      "applies_to": [
+        "apps_total"
+      ],
+      "canonical": "How many times are characters drawn in total on pages {page_a} to {page_b}, both included?",
+      "tails": [
+        " APPS_RULE"
+      ],
+      "wordings": [
+        "How many times are characters drawn in total on pages {page_a} to {page_b}, both included?",
+        "Count the character drawings on every page from page {page_a} to page {page_b}, both included. What is the total?",
+        "Taken together, how many character drawings do pages {page_a} to {page_b}, both included, contain?",
+        "Add up the character drawings on pages {page_a} to {page_b}, both included. What is the sum?"
+      ]
+    },
+    "most_texts_page": {
+      "applies_to": [
+        "most_texts_page"
+      ],
+      "canonical": "Which page from page {page_a} to page {page_b}, both included, has the most pieces of dialogue or narration text?",
+      "tails": [
+        " TEXT_RULE"
+      ],
+      "wordings": [
+        "Which page from page {page_a} to page {page_b}, both included, has the most pieces of dialogue or narration text?",
+        "Compare all pages from page {page_a} to page {page_b}, both included. Which one has the most pieces of dialogue or narration text?",
+        "Between page {page_a} and page {page_b}, both included, one page has more pieces of dialogue or narration text than any other. Which page is it?",
+        "Look at pages {page_a} to {page_b}, both included. On which of them is the number of pieces of dialogue or narration text highest?"
+      ]
+    },
+    "most_apps_page": {
+      "applies_to": [
+        "most_apps_page"
+      ],
+      "canonical": "On which page from page {page_a} to page {page_b}, both included, are characters drawn the most times?",
+      "tails": [
+        " APPS_RULE"
+      ],
+      "wordings": [
+        "On which page from page {page_a} to page {page_b}, both included, are characters drawn the most times?",
+        "Compare all pages from page {page_a} to page {page_b}, both included. Which one has the most character drawings?",
+        "Between page {page_a} and page {page_b}, both included, one page has more character drawings than any other. Which page is it?",
+        "Look at pages {page_a} to {page_b}, both included. On which of them is the number of character drawings highest?"
+      ]
+    },
+    "character_pages": {
+      "applies_to": [
+        "character_pages"
+      ],
+      "note": "{does} ... {what} is 'is ... drawn' or 'does ... speak'",
+      "canonical": "On which pages from page {page_a} to page {page_b}, both included, {does} {name} {what}?",
+      "tails": [
+        " Give all of these page numbers."
+      ],
+      "wordings": [
+        "On which pages from page {page_a} to page {page_b}, both included, {does} {name} {what}?",
+        "Go through every page from page {page_a} to page {page_b}, both included. On which of them {does} {name} {what}?",
+        "Look only at pages {page_a} to {page_b}, both included. On which pages {does} {name} {what}?"
+      ]
+    },
+    "all_pages_set": {
+      "applies_to": [
+        "all_pages_set"
+      ],
+      "canonical": "Which named characters are drawn on all of pages {pages}? Name all of them.",
+      "tails": [
+        ""
+      ],
+      "wordings": [
+        "Which named characters are drawn on all of pages {pages}? Name all of them.",
+        "Name every named character who is drawn on each of these pages: {pages}.",
+        "Look at pages {pages}. Which named characters are drawn on every one of them? Give a complete list.",
+        "List all named characters that pages {pages} have in common, that is, those drawn on every one of these pages."
+      ]
+    },
+    "panel_partner": {
+      "applies_to": [
+        "panel_partner"
+      ],
+      "canonical": "Look at the panel where someone says {quote}. Besides the speaker, which other character is drawn in that panel?",
+      "tails": [
+        ""
+      ],
+      "wordings": [
+        "Look at the panel where someone says {quote}. Besides the speaker, which other character is drawn in that panel?",
+        "In the panel with the line {quote}, one character is drawn besides the speaker. Who is it?",
+        "Someone says {quote}. Which character other than the speaker is drawn in the same panel?",
+        "Find the panel that contains the line {quote}. Who is drawn in it, apart from the speaker?"
+      ]
+    },
+    "panel_set": {
+      "applies_to": [
+        "panel_set"
+      ],
+      "canonical": "Look at the panel where someone says {quote}. Besides the speaker, which other characters are drawn in that panel? Name all of them.",
+      "tails": [
+        ""
+      ],
+      "wordings": [
+        "Look at the panel where someone says {quote}. Besides the speaker, which other characters are drawn in that panel? Name all of them.",
+        "Someone says {quote}. Name every character other than the speaker who is drawn in the same panel.",
+        "Find the panel that contains the line {quote}. List all characters drawn in it, apart from the speaker."
+      ]
+    },
+    "panel_count": {
+      "applies_to": [
+        "panel_count"
+      ],
+      "canonical": "Look at the panel where someone says {quote}. How many characters are drawn in that panel?",
+      "tails": [
+        " Count the speaker and people in the background too."
+      ],
+      "wordings": [
+        "Look at the panel where someone says {quote}. How many characters are drawn in that panel?",
+        "Someone says {quote}. How many characters are drawn in the panel with this line?",
+        "Find the panel that contains the line {quote}. Count the characters drawn in it. How many are there?"
+      ]
+    },
+    "panel_switch": {
+      "applies_to": [
+        "panel_switch"
+      ],
+      "canonical": "In the panel where someone says {quote}, exactly one other character is drawn besides the speaker. On which later page does that other character speak next?",
+      "tails": [
+        ""
+      ],
+      "wordings": [
+        "In the panel where someone says {quote}, exactly one other character is drawn besides the speaker. On which later page does that other character speak next?",
+        "Find the panel with the line {quote}. Exactly one character other than the speaker is drawn in it. What is the first later page where that other character speaks?",
+        "Someone says {quote}. The same panel shows exactly one other character. On which later page does that other character speak next?"
+      ]
+    },
+    "last_drawn_page": {
+      "applies_to": [
+        "last_drawn_page"
+      ],
+      "canonical": "On page {page}, someone says {quote}. On which page from page {page_a} to page {page_b}, both included, is this speaker drawn for the last time?",
+      "tails": [
+        ""
+      ],
+      "wordings": [
+        "On page {page}, someone says {quote}. On which page from page {page_a} to page {page_b}, both included, is this speaker drawn for the last time?",
+        "Someone says {quote} on page {page}. Look at the pages from page {page_a} to page {page_b}, both included. Which is the last of them that shows this speaker?",
+        "Take the character who says {quote} on page {page}. What is the last page from page {page_a} to page {page_b}, both included, on which this character is drawn?"
+      ]
+    },
+    "texts_on_first_page": {
+      "applies_to": [
+        "texts_on_first_page"
+      ],
+      "canonical": "On page {page}, someone says {quote}. Find the first page from page {page_a} to page {page_b}, both included, where this speaker speaks. How many separate pieces of text does this speaker say on that page?",
+      "tails": [
+        ""
+      ],
+      "wordings": [
+        "On page {page}, someone says {quote}. Find the first page from page {page_a} to page {page_b}, both included, where this speaker speaks. How many separate pieces of text does this speaker say on that page?",
+        "Take the character who says {quote} on page {page}. Go to the first page from page {page_a} to page {page_b}, both included, where this character speaks. How many separate pieces of text does the character say there?"
+      ]
+    },
+    "nth_speaking_page": {
+      "applies_to": [
+        "nth_speaking_page"
+      ],
+      "canonical": "On page {page}, someone says {quote}. Look at the pages from page {page_a} to page {page_b}, both included, where this speaker speaks. Which page is the {k} one?",
+      "tails": [
+        ""
+      ],
+      "wordings": [
+        "On page {page}, someone says {quote}. Look at the pages from page {page_a} to page {page_b}, both included, where this speaker speaks. Which page is the {k} one?",
+        "Someone says {quote} on page {page}. Among the pages from page {page_a} to page {page_b}, both included, what is the {k} page on which this speaker speaks?",
+        "Take the character who says {quote} on page {page}. Going through the pages from page {page_a} to page {page_b}, both included, which is the {k} page where this character speaks?"
+      ]
+    },
+    "switch_next_page": {
+      "applies_to": [
+        "switch_next_page"
+      ],
+      "canonical": "On page {page}, someone says {quote}. Find the first page from page {page_a} to page {page_b}, both included, where this speaker speaks. Exactly one other character is drawn on that page. On which later page does that other character speak next?",
+      "tails": [
+        ""
+      ],
+      "wordings": [
+        "On page {page}, someone says {quote}. Find the first page from page {page_a} to page {page_b}, both included, where this speaker speaks. Exactly one other character is drawn on that page. On which later page does that other character speak next?"
+      ]
+    },
+    "next_speaking_page": {
+      "applies_to": [
+        "next_speaking_page"
+      ],
+      "canonical": "On page {page}, someone says {quote}. On which later page does this speaker speak next?",
+      "tails": [
+        ""
+      ],
+      "wordings": [
+        "On page {page}, someone says {quote}. On which later page does this speaker speak next?",
+        "Someone says {quote} on page {page}. What is the first later page where the same character speaks again?",
+        "Take the character who says {quote} on page {page}. Which is the next page where this character speaks?"
+      ]
+    },
+    "who_speaks_first": {
+      "applies_to": [
+        "who_speaks_first"
+      ],
+      "canonical": "On page {page}, someone says {quote_a} (the first speaker). On page {page_c}, someone says {quote_b} (the second speaker). Look at the pages from page {page_a} to page {page_b}, both included. Does the first speaker speak on an earlier page than the second speaker?",
+      "tails": [
+        ""
+      ],
+      "wordings": [
+        "On page {page}, someone says {quote_a} (the first speaker). On page {page_c}, someone says {quote_b} (the second speaker). Look at the pages from page {page_a} to page {page_b}, both included. Does the first speaker speak on an earlier page than the second speaker?"
+      ]
+    },
+    "pages_between_first": {
+      "applies_to": [
+        "pages_between_first"
+      ],
+      "canonical": "On page {page}, someone says {quote_a} (the first speaker). On page {page_c}, someone says {quote_b} (the second speaker). From page {page_a} to page {page_b}, both included, find the first page where the first speaker speaks and the first page where the second speaker speaks. How many pages lie strictly between those two pages?",
+      "tails": [
+        ""
+      ],
+      "wordings": [
+        "On page {page}, someone says {quote_a} (the first speaker). On page {page_c}, someone says {quote_b} (the second speaker). From page {page_a} to page {page_b}, both included, find the first page where the first speaker speaks and the first page where the second speaker speaks. How many pages lie strictly between those two pages?"
+      ]
+    },
+    "pages_both_drawn": {
+      "applies_to": [
+        "pages_both_drawn"
+      ],
+      "canonical": "On page {page}, someone says {quote_a} (the first speaker). On page {page_c}, someone says {quote_b} (the second speaker). On which pages from page {page_a} to page {page_b}, both included, are both of these speakers drawn?",
+      "tails": [
+        " Give all of these page numbers."
+      ],
+      "wordings": [
+        "On page {page}, someone says {quote_a} (the first speaker). On page {page_c}, someone says {quote_b} (the second speaker). On which pages from page {page_a} to page {page_b}, both included, are both of these speakers drawn?",
+        "On page {page}, someone says {quote_a} (the first speaker). On page {page_c}, someone says {quote_b} (the second speaker). Go through the pages from page {page_a} to page {page_b}, both included. Which of them show both speakers?"
+      ]
+    },
+    "two_nth_pages": {
+      "applies_to": [
+        "two_nth_pages"
+      ],
+      "canonical": "On page {page}, someone says {quote_a} (the first speaker). On page {page_c}, someone says {quote_b} (the second speaker). Look only at the pages from page {page_a} to page {page_b}, both included. Find the {k} page where the first speaker speaks and the {j} page where the second speaker speaks.",
+      "tails": [
+        " Give these two page numbers in increasing order."
+      ],
+      "wordings": [
+        "On page {page}, someone says {quote_a} (the first speaker). On page {page_c}, someone says {quote_b} (the second speaker). Look only at the pages from page {page_a} to page {page_b}, both included. Find the {k} page where the first speaker speaks and the {j} page where the second speaker speaks.",
+        "On page {page}, someone says {quote_a} (the first speaker). On page {page_c}, someone says {quote_b} (the second speaker). Within the pages from page {page_a} to page {page_b}, both included, what is the {k} page where the first speaker speaks, and what is the {j} page where the second speaker speaks?"
       ]
     }
   },

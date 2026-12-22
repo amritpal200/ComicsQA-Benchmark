@@ -296,6 +296,7 @@ def main(argv=None):
     ev_pilot.add_argument('--audit', type=Path, required=True)
     ev_pilot.add_argument('--chapter', action='append')
     ev_pilot.add_argument('--per-family', type=int, default=8)
+    ev_pilot.add_argument('--long-order', action='store_true', help='only event_order_long: order six moments (P2)')
     ev_pilot.add_argument('--display-names', type=Path, help='Display-name config (e.g. configs/benchmark1000/display_names_v1.json): full names only, role descriptions filtered')
     ev_pilot.add_argument('--out', type=Path, required=True)
     expand = sub.add_parser('expand-pilot', help='Expansion families X1: script error, speaker table, name trap, line of character')
@@ -358,6 +359,18 @@ def main(argv=None):
     deep.add_argument('--out', type=Path, required=True)
     deep.add_argument('--chapter', action='append')
     deep.add_argument('--families', choices=('v1', 'v2'), default='v1', help='v1: joint_speaker_switch, derived_interval; v2: state_transition_page, temporal_bridge_rare')
+    wide = sub.add_parser('wide-pilot', help='P2 wide versions (story_wide.1): longer orders, tables, script errors, statements, clues')
+    wide.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
+    wide.add_argument('--out', type=Path, required=True)
+    wide.add_argument('--chapter', action='append')
+    for name, text in (('page-wide-pilot', 'P2 multi-page perception/character questions (page_wide.1)'), ('panel-pilot', 'P2 panel-level questions (story_panel.1, MAGI-3 panels)')):
+        extra = sub.add_parser(name, help=text)
+        extra.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
+        extra.add_argument('--out', type=Path, required=True)
+        extra.add_argument('--chapter', action='append')
+    rewrite = sub.add_parser('natural-rewrite', help='P3: natural wording for the older rule-like questions, answers recomputed')
+    rewrite.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
+    rewrite.add_argument('--out', type=Path, required=True)
     disc = sub.add_parser('graph-discovery', help='P2 step 1: read-only inventory of deep reasoning paths (no questions written)')
     disc.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
     disc.add_argument('--out', type=Path, required=True)
@@ -464,7 +477,7 @@ def main(argv=None):
             result = {'output': str(args.out), **record_audit(args.facts, args.decisions, args.out, args.max_errors)}
         elif args.command == 'event-pilot':
             from .story_events import run as event_run
-            report = event_run(args.bench_root, args.facts, args.audit, args.out, args.chapter, _names(args, {'per_family': args.per_family}))
+            report = event_run(args.bench_root, args.facts, args.audit, args.out, args.chapter, _names(args, {'per_family': args.per_family, **({'long_order': True} if args.long_order else {})}))
             result = {'output': str(args.out), 'candidates': report['candidates'], 'families': report['families'], 'rejected': report['rejected']}
         elif args.command == 'expand-pilot':
             from .story_expand import run as expand_run
@@ -507,6 +520,21 @@ def main(argv=None):
             from .story_deep import run as deep_run, run2 as deep_run2
             report = (deep_run2 if args.families == 'v2' else deep_run)(args.bench_root, args.out, args.chapter)
             result = {'output': str(args.out), 'candidates': report['candidates'], 'families': report['families'], 'rejected': report['rejected']}
+        elif args.command == 'wide-pilot':
+            from .story_wide import run as wide_run
+            report = wide_run(args.bench_root, args.out, args.chapter)
+            result = {'output': str(args.out), 'candidates': report['candidates'], 'families': report['families'], 'rejected': report['rejected']}
+        elif args.command in ('page-wide-pilot', 'panel-pilot'):
+            from .page_wide import run as page_wide_run
+            from .story_panel import run as panel_run
+            report = (page_wide_run if args.command == 'page-wide-pilot' else panel_run)(args.bench_root, args.out, args.chapter)
+            result = {'output': str(args.out), 'items': report.get('items', report.get('candidates')), 'families': report['families'], 'rejected': report['rejected']}
+        elif args.command == 'natural-rewrite':
+            from .natural_rewrite import run as rewrite_run
+            b = args.bench_root / 'reports/benchmark1000'
+            report = rewrite_run(args.bench_root, args.out, [(b / 'pool_v1', b / 'pool_v1.proofs.json', 'pool'),
+                                 (b / 'branch_v1_admission', b / 'branch_v1_admission.check.json', 'proof'), (b / 'contrast_v1', b / 'contrast_v1.check.json', 'proof')])
+            result = {'output': str(args.out), **{k: report[k] for k in ('items', 'families', 'removed', 'answers_changed')}}
         elif args.command == 'graph-discovery':
             from .graph_discovery import run as discover
             report = discover(args.bench_root, args.out, args.chapter, args.relational_store, args.relax_geometry)
