@@ -80,6 +80,22 @@ class RealTests(unittest.TestCase):
         self.assertEqual(ask('next_speaking_page', q)['value'], 13)
         self.assertEqual(ask('next_speaking_page', q.replace('page 11', 'page 12'))['errors'], ['quote_not_found'])
 
+    def test_appearance_fix_and_balanced_options(self):
+        from comics_qa.benchmark1000.page_families import Chapter
+        from comics_qa.benchmark1000.page_families_check import check
+        from comics_qa.benchmark1000.appearance_fix import gaps
+        from comics_qa.benchmark1000.story_families import World, strong_first
+        ch = Chapter(self.w[0], self.w[1]); x, ((p, q), *_) = next(iter(gaps(ch).items()))
+        self.assertGreater(q, p + 1)
+        item = {'version': 'appearance_fix.1', 'family': 'next_appearance', 'chapter_id': 'bleach__c001', 'replaces': 'old', 'options': [],
+                'question': f'After {ch.names[x]} appears on page {p}, on which later page is this character next drawn?', 'evidence': {'identity_id': x},
+                'answer': {'type': 'page', 'value': q}, 'complexity': {'necessary_pages': ch.pages[p - 1:q]}}
+        self.tamper(check, item, lambda b: b['answer'].update(value=q + 1), self.page)
+        w = World(*self.w); by = sorted(w.names, key=lambda c: len(w.presence.get(c, ())))
+        self.assertEqual(strong_first(w, by[1:], by[0], {'balanced_options': True})[0], by[-1])
+        self.assertEqual(strong_first(w, by[1:], by[0], {}), by[1:])            # off by default
+        self.assertEqual(strong_first(w, by[:-1], by[-1], {'balanced_options': True}), by[:-1])  # the answer is the main character
+
 
 if __name__ == '__main__':
     unittest.main()

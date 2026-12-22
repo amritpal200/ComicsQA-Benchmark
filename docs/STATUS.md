@@ -92,6 +92,12 @@ Current stage: **Story/event category supply targets met; independent review ide
   new sentence and recomputes the answer: 137/137 old answers confirmed; 2 yes/no items swap the people (answer now 'no').
 - 2026-12-23 wordings_v2 extended to 60 types / 376 wordings; scorer handles orders beyond four letters and reports extra
   partial scores; env `COMICSQA_JOBS` runs story builds and re-checks in parallel (identical output). Release list -> v0.5.
+- 2026-12-23 **P4 bias checks** (`bias-report`, `bias_report.py`: picture-free cheats scored with the official scorer).
+  Findings on the older types and corrections (new store versions, old ones kept): next_appearance answer was page + 1 in 72%
+  -> appearance_fix_v1 replaces 93; line_of_character 'says nothing' always at B/D -> fixed; choice questions too often had the
+  main character as answer -> a more-drawn wrong option is offered when one is valid (`balanced_options`, `rebuild-balanced`):
+  story_v9, story_events_v4, story_expand_v4, story_experimental_v4 (same question counts, re-checks 100%); natural_rewrite_v2.
+- 2026-12-23 **P5 story->P11 bridge closed**: P11 (model paraphrases) is replaced by the checked P1 wordings.
 - P4 **Shortcut and bias checks** (majority answer per type, main-character guess, option-position/length tricks,
   later a text-only model).
 - P5 Older open items: review gap 1(d) story->P11 bridge, X4 free generation, X2, X5 (below).

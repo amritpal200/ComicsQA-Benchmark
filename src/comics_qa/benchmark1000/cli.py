@@ -371,6 +371,18 @@ def main(argv=None):
     rewrite = sub.add_parser('natural-rewrite', help='P3: natural wording for the older rule-like questions, answers recomputed')
     rewrite.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
     rewrite.add_argument('--out', type=Path, required=True)
+    bias = sub.add_parser('bias-report', help='P4: score picture-free cheats on a built release')
+    bias.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
+    bias.add_argument('--release', type=Path, required=True)
+    bias.add_argument('--display-names', type=Path, default=Path(__file__).resolve().parents[3] / 'configs/benchmark1000/display_names_v2.json')
+    bias.add_argument('--out', type=Path, required=True)
+    app = sub.add_parser('appearance-fix', help='P4 correction: next_appearance questions whose answer was simply the next page')
+    app.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
+    app.add_argument('--out', type=Path, required=True)
+    rebuild = sub.add_parser('rebuild-balanced', help='P4 correction: rebuild a story store with its own settings plus balanced options')
+    rebuild.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
+    rebuild.add_argument('--store', type=Path, required=True)
+    rebuild.add_argument('--out', type=Path, required=True)
     disc = sub.add_parser('graph-discovery', help='P2 step 1: read-only inventory of deep reasoning paths (no questions written)')
     disc.add_argument('--bench-root', type=Path, default=Path('/data/151-3/comics/ComicsQA_Benchmark'))
     disc.add_argument('--out', type=Path, required=True)
@@ -535,6 +547,24 @@ def main(argv=None):
             report = rewrite_run(args.bench_root, args.out, [(b / 'pool_v1', b / 'pool_v1.proofs.json', 'pool'),
                                  (b / 'branch_v1_admission', b / 'branch_v1_admission.check.json', 'proof'), (b / 'contrast_v1', b / 'contrast_v1.check.json', 'proof')])
             result = {'output': str(args.out), **{k: report[k] for k in ('items', 'families', 'removed', 'answers_changed')}}
+        elif args.command == 'bias-report':
+            from .bias_report import build as bias_build
+            report = bias_build(args.release, args.bench_root, args.display_names, args.out)
+            result = {'output': str(args.out), 'items': report['items'], 'best_cheat': report['official_accuracy_best_baseline_per_type'], 'flagged': report['flagged']}
+        elif args.command == 'appearance-fix':
+            from .appearance_fix import run as appearance_run
+            b = args.bench_root / 'reports/benchmark1000'
+            report = appearance_run(args.bench_root, args.out, b / 'pool_v1', b / 'pool_v1.proofs.json')
+            result = {'output': str(args.out), **{k: report[k] for k in ('items', 'not_replaced', 'gap')}}
+        elif args.command == 'rebuild-balanced':
+            import importlib
+            old = read(args.store / 'config.json'); version = old['version']; settings = {**old['settings'], 'balanced_options': True}
+            name = {'story_families.4': 'story_families', 'story_events.1': 'story_events', 'story_expand.1': 'story_expand', 'story_experimental.1': 'story_experimental'}[version]
+            build_store = importlib.import_module('.' + name, __package__).run
+            if name == 'story_events':
+                report = build_store(args.bench_root, old['facts_root'], args.bench_root / 'reports/benchmark1000/events_v1_audit', args.out, old['chapters'], settings)
+            else: report = build_store(args.bench_root, args.out, old['chapters'], settings)
+            result = {'output': str(args.out), 'candidates': report['candidates'], 'families': report['families'], 'rejected': report['rejected']}
         elif args.command == 'graph-discovery':
             from .graph_discovery import run as discover
             report = discover(args.bench_root, args.out, args.chapter, args.relational_store, args.relax_geometry)

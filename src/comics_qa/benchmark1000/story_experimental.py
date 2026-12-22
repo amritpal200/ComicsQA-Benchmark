@@ -11,7 +11,7 @@ import json
 from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
-from .story_families import LETTERS, World, key, make, names_in
+from .story_families import LETTERS, World, key, make, names_in, strong_first
 
 VERSION = 'story_experimental.1'
 FAMILIES = ('next_line_speaker', 'page_line_order')
@@ -49,6 +49,7 @@ def next_line_speaker(w, lines, order, cfg):
         if s2 is None or s2 not in w.names or s2 == l['speaker'] or per_identity[s2] >= cfg['per_answer_identity']: continue
         pool = [c for c in ([l['speaker']] if l['speaker'] in w.names else []) +
                 sorted(w.names, key=lambda c: (p not in w.presence[c], key(cfg['seed'], 'nls-x', l['text_id'], c))) if c != s2]
+        pool = strong_first(w, pool, s2, cfg)
         chosen, shown = [], {w.names[s2]}
         for c in pool:
             if w.names[c] not in shown: chosen.append(c); shown.add(w.names[c])

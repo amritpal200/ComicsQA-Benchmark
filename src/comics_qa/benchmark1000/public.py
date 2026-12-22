@@ -150,10 +150,12 @@ python comicsqa_score.py --data data --predictions predictions.jsonl --out score
 `predictions.jsonl`: one line per question, `{{"id": "...", "prediction": "<full model reply>"}}`. The scorer reads the
 last `Final answer:` line and scores exact matches per answer kind:
 
-- names: full name or any form in `accepted_forms`;
+- names: the whole name as the chapter writes it (`value`). Also reported, not official: the share of the chapter name and
+  of the human full name that was given, and whether the reply used a name part the chapter never writes;
 - letters: exact;
-- orders: exact sequence;
-- sets: order-free;
+- orders (4 to 10 items) and one-letter-per-line tables: exact; extra partial scores: item pairs in the right order,
+  lines with the right letter;
+- sets of numbers: exact, order-free; extra partial score: shared numbers divided by all numbers given or expected;
 - lists of characters ("Name all of them"): correct only with every name and no extra name; a partial score (names
   found divided by gold names plus wrong extra names) is reported separately as extra information;
 - numbers: exact.
@@ -178,18 +180,21 @@ kind, split and tag, are reported too.
 ## How the questions were built
 
 1. **Source facts:** human PopManga test annotations (character boxes, identities, names, speakers), OCR verified by two
-   models, and MAGI-v3 reading order and panels (used only in the experimental track).
+   models, and MAGI-v3 panel boxes (panel questions) and reading order (experimental track only).
 2. **Knowledge graph:** a chapter-level knowledge graph with provenance and trust tiers. Coverage certificates make sure
    "never / not drawn / says nothing" answers are only used where annotation is complete.
 3. **Generation:** questions are produced by executable programs or rule-based families. Each has an **independent checker**
    that recomputes the answer from the raw facts: uniqueness of the answer, necessity of each clue, distinct quotes (a
    quoted line matches exactly one bubble in the chapter) and no answer leakage.
-4. **Names:** names shown are full character names from the annotations; a name is only used if it is written somewhere in
-   the chapter. Role descriptions (for example "Orphanage Owner") are not used as names.
+4. **Wording:** each question type has several checked wordings, given out evenly and independently of the answer; `wording`
+   records which one was used, `canonical_question` (with the answers) the original sentence.
+5. **Names:** a character is shown the way the chapter writes the name (full name when all its parts are written somewhere,
+   else the written part); a name is only used if it is written somewhere in the chapter. Role descriptions (for example "Orphanage Owner") are not used as names.
 
 ## Tracks and flags
 
-- **official:** answers follow from human annotations / verified OCR.
+- **official:** answers follow from human annotations / verified OCR. Panel questions also use MAGI-v3 panel boxes, taken as
+  correct, and event questions use AI-written descriptions of human-identified characters (`uses_model_facts`, flags).
 - **experimental:** answers also rely on unaudited model facts (MAGI reading order within a page) or on model-written
   questions; reported separately.
 - `needs_human_verification` ({human:,} questions): facts checked by AI only (for example event descriptions); human review
@@ -212,7 +217,10 @@ families, is planned before public release.
 - **Small source:** 50 chapters, 2 per series. The text is English (translations of Japanese manga).
 - **Few nameable characters:** only characters whose name appears in the chapter are used as answers, so the answer
   space per chapter is small.
-- **Model facts:** reading order within a page comes from a model (MAGI-v3). It is used only in the experimental track.
+- **Model facts:** panel boxes and reading order within a page come from a model (MAGI-v3); reading order is used only in
+  the experimental track.
+- **Main characters:** they speak and appear most, so guessing the main character answers some open name questions; report
+  name accuracy next to this baseline.
 - **Images:** all images belong to their rights holders and are obtained through PopManga.
 
 ## License and citation

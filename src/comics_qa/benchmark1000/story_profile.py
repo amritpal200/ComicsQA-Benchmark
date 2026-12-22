@@ -36,6 +36,7 @@ PAGE_FAMILIES = {'constraint_set': ('character', 'page_presence'), 'text_differe
                  'apps_difference': ('perception', 'box_count'), 'text_total': ('perception', 'box_count'), 'apps_total': ('perception', 'box_count'),
                  'most_texts_page': ('perception', 'box_count'), 'most_apps_page': ('perception', 'box_count'),
                  'character_pages': ('character', 'page_presence'), 'all_pages_set': ('character', 'page_presence'),
+                 'next_appearance': ('character', 'page_presence'),
                  **{f: ('multi_hop', 'page_presence') for f in ('last_drawn_page', 'texts_on_first_page', 'nth_speaking_page', 'switch_next_page',
                     'next_speaking_page', 'who_speaks_first', 'pages_between_first', 'pages_both_drawn', 'two_nth_pages')}}
 STORY_FAMILIES = {'quote_speaker_choice': ('dialogue', 'none'), 'quote_speaker_open': ('dialogue', 'none'),

@@ -73,6 +73,20 @@ def rewrite(item, g, swap):
             'verification': {'proof': 'natural_rewrite_checked', 'human': 'pending', 'release': 'pending'}}
 
 
+def deeper(new, g, rich, cfg, solve):
+    """Bias check 2026-12-23: 'on which later page does this speaker speak next?' was the very next page in 14 of 15 cases. Ask
+    for the second or third such page of the following ten pages instead, when that page is not simply p + 2 or p + 3."""
+    m = re.fullmatch(r'On page (\d+), someone says "(.*)"\. On which later page does this speaker speak next\?', new['question'], re.S)
+    p = int(m[1]); last = min(p + 10, len(g['page_ids'])); best = None
+    for k in (3, 2):
+        q = NEW['nth_speaking_page'].format(p=p, q=m[2], a=p + 1, b=last, k=ORD[k])
+        r = solve({'family': 'nth_speaking_page', 'question': q}, g, rich, cfg)
+        if not r['errors'] and r['value'] != p + k: best = (q, r['value']); break
+    if best is None: return new
+    core = {'family': 'nth_speaking_page', 'chapter_id': new['chapter_id'], 'question': best[0], 'answer': {'type': 'page', 'value': best[1]}}
+    return {**new, **core, 'item_id': 'page:' + stable(core), 'fix': {**new['fix'], 'answer_changed': True, 'reason': 'answer_was_next_page'}}
+
+
 def run(bench_root, out, sources):
     """sources: [(store, proofs report, kind)] as in the release plan (kinds 'pool' and 'proof')."""
     from comics_qa.tasks.graph.crl.artifacts import load_world
@@ -97,6 +111,8 @@ def run(bench_root, out, sources):
             if parse(old['question'])[0] == 'who_speaks_first': swap = n_first % 2 == 1; n_first += 1
             new = rewrite(old, g, swap)
             r = solve(new, g, rich, cfg)
+            if new['family'] == 'next_speaking_page' and not r['errors'] and r['value'] == new['answer']['value'] == int(re.match(r'On page (\d+)', new['question'])[1]) + 1:
+                new = deeper(new, g, rich, cfg, solve); r = solve(new, g, rich, cfg)
             if r['errors'] or r['value'] != new['answer']['value']:
                 removed.append({'item_id': old['item_id'], 'family': new['family'], 'old_question': old['question'], 'old_answer': old['answer']['value'],
                                 'new_question': new['question'], 'recomputed': r['value'], 'errors': r['errors'], 'reason': 'not_reproduced'}); continue

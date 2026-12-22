@@ -278,7 +278,7 @@ def build(sources_path, bench_root, out, names_path, wordings_path=None, wording
                          'category': p['content_category'], 'family': item.get('family') or (item.get('legacy') or {}).get('family') or item.get('primary_group'),
                          'question_form': item.get('question_form'), 'tags': tags,
                          'complexity': {'necessary_pages': pages, 'story_hops': complexity.get('story_hops'), 'depth': p.get('depth')},
-                         'needs_human_verification': human, 'uses_model_facts': item.get('uses_model_facts', []),
+                         'needs_human_verification': human, 'uses_model_facts': item.get('uses_model_facts') or (['event_descriptions'] if str(item.get('family')).startswith('event_') else []),
                          'name_pages': _shown_names(item, answer, names), 'names': _name_record(item, answer, names),
                          'options_removable': removable, 'options_removable_reason': why_open, 'open_answer': open_answer,
                          'source': {'store': s['name'], 'item_id': item['item_id'], **({'replaces': item['replaces']} if item.get('replaces') else {})}})

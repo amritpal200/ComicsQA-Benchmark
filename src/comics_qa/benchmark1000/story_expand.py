@@ -10,7 +10,7 @@ Lines come from the story-family line pool (verified OCR, human dialogue, distin
 order is never claimed (decision E2). Checked by story_expand_check (separate implementation) via story_check.
 """
 from collections import Counter, defaultdict
-from .story_families import LETTERS, World, key, make, names_in
+from .story_families import LETTERS, World, key, make, names_in, strong_first
 
 VERSION = 'story_expand.1'
 FAMILIES = ('script_error', 'speaker_table', 'name_trap', 'line_of_character')
@@ -92,6 +92,7 @@ def name_trap(w, lines, cfg):
         t = named[0]
         pool = sorted((c for c in w.names if c not in (s, t) and not names_in(l['quote'], w.forms(c))
                        and w.names[c] not in (w.names[s], w.names[t])), key=lambda c: (c not in w.speaks, key(cfg['seed'], 'nt-x', l['text_id'], c)))
+        pool = strong_first(w, pool, s, cfg)
         chosen, shown = [], {w.names[s], w.names[t]}
         for c in pool:
             if w.names[c] not in shown: chosen.append(c); shown.add(w.names[c])
@@ -138,6 +139,8 @@ def line_of_character(w, lines, cfg):
         shown = sorted(shown, key=lambda l: key(cfg['seed'], 'lc-o', l['text_id']))
         texts = ['"' + l['quote'] + '"' for l in shown]
         slot = len(items) % 4
+        # The alternation above makes 'says nothing' right only for odd items, so len(items) % 4 put it at B or D every time.
+        if cfg.get('balanced_options'): slot = int(key(cfg['seed'], 'lc-slot', anchor['text_id']), 16) % 4
         texts.insert(slot, nothing(w.names[x])); shown.insert(slot, None)
         options = [{'letter': LETTERS[i], 'text_id': None if l is None else l['text_id'], 'text': t} for i, (l, t) in enumerate(zip(shown, texts))]
         gold = LETTERS[slot] if gold_line is None else LETTERS[shown.index(gold_line)]

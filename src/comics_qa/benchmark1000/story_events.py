@@ -15,7 +15,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from .io import digest, publish, read, separate, stable, verify_manifest
 from .story_names import overlay
-from .story_families import DEFAULTS as STORY_DEFAULTS, LETTERS, STORE, World, key, make, names_in
+from .story_families import DEFAULTS as STORY_DEFAULTS, LETTERS, STORE, World, key, make, names_in, strong_first
 
 VERSION = 'story_events.1'
 AUDIT = 'comics_qa.benchmark1000.event_audit.1'
@@ -88,6 +88,7 @@ def event_actor_choice(w, lines, facts, cfg):
         drawn = w.identified(page)
         pool = sorted((c for c in w.names if c not in drawn and w.names[c] != w.names[s]),
                       key=lambda c: (c not in w.speaks, key(cfg['seed'], f['fact_id'], c)))
+        pool = strong_first(w, pool, s, cfg)
         chosen, shown = [], {w.names[s]}
         for c in pool:
             if w.names[c] not in shown: chosen.append(c); shown.add(w.names[c])

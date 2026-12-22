@@ -153,6 +153,15 @@ def key(seed, *parts):
     return stable([seed, *parts])
 
 
+def strong_first(w, pool, gold, cfg):
+    """Opt-in (cfg['balanced_options'], bias check 2026-12-23): when some valid wrong option is drawn on more pages than the
+    answer, the most-drawn one is offered first. Otherwise 'pick the main character' solved 50-66% of these questions."""
+    if not cfg.get('balanced_options') or not pool: return pool
+    drawn = lambda c: len(w.presence.get(c, ()))
+    lead = max(pool, key=drawn)
+    return [lead] + [c for c in pool if c != lead] if drawn(lead) > drawn(gold) else pool
+
+
 def quote_speaker_choice(w, lines, cfg):
     items, per_identity = [], Counter()
     # Less frequent speakers first, so the <=30% frequent-name rule leaves enough items at selection.
@@ -450,6 +459,7 @@ def apply_choice_rule(w, items, cfg):
         near = {c: sum(p in w.presence.get(c, set()) for p in pages) for c in w.names}
         pool = sorted((c for c in w.names if c != gold and w.names[c] != w.names[gold] and wrong_option(w, item, c)),
                       key=lambda c: (-near[c], c not in w.speaks, key(cfg['seed'], 'cw', item['item_id'], c)))
+        pool = strong_first(w, [c for c in pool if not any(names_in(l['quote'], w.forms(c)) for l in item['evidence']['lines'])], gold, cfg)
         picked, shown = [], {w.names[gold]}
         for c in pool:
             if w.names[c] in shown or any(names_in(l['quote'], w.forms(c)) for l in item['evidence']['lines']): continue
@@ -479,7 +489,7 @@ def apply_choice_rule(w, items, cfg):
                        and w.names[c] not in {w.names[g] for g in golds}),
                       key=lambda c: (c not in w.speaks, key(cfg['seed'], 'cw-pair', pid, c)))
         pool = [c for c in pool if not any(names_in(m['evidence']['lines'][0]['quote'], w.forms(c)) for m in members)]
-        pool = pool[:2]
+        pool = strong_first(w, pool, max(golds, key=lambda c: len(w.presence.get(c, ()))), cfg)[:2]
         if len(pool) < 2 and outside: fill(pool, {w.names[c] for c in golds + pool}, 2, pid)
         if len(pool) < 2 or len({w.names[g] for g in golds}) != 2: drop_pairs.add(pid); continue
         order = sorted(golds + pool, key=lambda c: key(cfg['seed'], 'cw-pair-o', pid, c))

@@ -183,19 +183,23 @@ def load(root):
     return read(root / 'items.json')['items']
 
 
-def recheck(bench_root, store):
+def _recheck_chapter(task):
     from comics_qa.tasks.graph.crl.artifacts import load_world
     from comics_qa.tasks.graph.crl.rich_contract import load_optional
     from .page_families_check import check
     from .story_names import overlay
+    roots, cid, cfg, group = task
+    g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins); v = overlay(v, cfg)
+    return [{'item_id': i['item_id'], 'family': i['family'], **check(i, g, v, rich, cfg)} for i in group]
+
+
+def recheck(bench_root, store):
+    from .story_families import _map  # COMICSQA_JOBS worker processes
     cfg = read(Path(store) / 'config.json')['settings']; items = load(store)
     root = Path(bench_root).resolve(); roots = [root / p for p in ('evidence/ckg/v1', 'evidence/name_visibility/v1', 'evidence/ckg3/v1')]
     by_chapter = defaultdict(list)
     for i in items: by_chapter[i['chapter_id']].append(i)
-    results = []
-    for cid in sorted(by_chapter):
-        g, v, pins = load_world(roots[0], roots[1], cid); rich = load_optional(*roots, cid, pins); v = overlay(v, cfg)
-        for i in by_chapter[cid]: results.append({'item_id': i['item_id'], 'family': i['family'], **check(i, g, v, rich, cfg)})
+    results = [r for part in _map(_recheck_chapter, [(roots, cid, cfg, by_chapter[cid]) for cid in sorted(by_chapter)]) for r in part]
     return {'schema': 'comics_qa.benchmark1000.page_check.1', 'store_manifest_sha256': digest(Path(store) / 'manifest.json'),
             'verified': sum(r['verified'] for r in results), 'rejected': sum(not r['verified'] for r in results),
             'errors': dict(Counter(e.split(':')[0] for r in results for e in r['errors'])), 'items': results}
